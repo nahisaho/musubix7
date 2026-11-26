@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test discount.test.mjs",
+    "typecheck": "tsc --noEmit --strict --target es2022 discount.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

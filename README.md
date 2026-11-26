@@ -1,0 +1,87 @@
+# musubix7
+
+新規 TypeScript/Node.js・Python・Rust 開発向けの小さな SDD/TDD Agent Skill。Copilot CLI と Claude Code が同じ本体を読み、要件の不足確認、機能ごとの正本仕様、ネイティブ計画、Red→Green→Refactor、影響に応じた検証、引継ぎを行う。旧版 [musubix6](https://github.com/nahisaho/musubix6) の大きな証跡・実行基盤を移植していない。既存プロジェクトの逆仕様化・移行、公開・リリース、汎用文書校正は対象外。
+
+**境界:** AI は通常の要件・設計・実装を判断し「AI承認」と記す。不可逆・高リスクな同意や未解決の意図は blocker とする。人間承認を偽らない。スキルと補助スクリプトはエージェントの判断や実際の実行を保証せず、改ざん不能の security boundary ではない。
+
+## 導入と呼び出し
+
+前提: 対象プロジェクトの native なツール群。補助スクリプトは Node.js 22 以上、付属 TypeScript 実例は Node.js 24 以上と `npm ci` が必要。独自 installer はない。元の `.github/skills/sdd-tdd/` 全体を対象プロジェクトの同じ場所にコピーする。既存ファイルがあればバックアップして差分を確認し、無断上書きしない。
+
+| ホスト | 発見場所と利用 |
+|---|---|
+| Copilot CLI | `.github/skills/sdd-tdd/SKILL.md`。対象 root で `copilot skill list` に `sdd-tdd` が出ることを確認し、対話中に `/sdd-tdd` または自然言語で依頼する。 |
+| Claude Code | `.claude/skills/sdd-tdd/SKILL.md`。下記のリンクかコピーを用意し、対象 root で `claude` を起動、`/sdd-tdd` または自然言語で依頼する。モデルは Claude の利用可能な設定に従う。 |
+
+両ホストで使う場合、Unix 系シェルで対象 root から実行する。相対リンクは単一の共通本体を指す。
+
+```sh
+mkdir -p .claude/skills
+ln -s ../../.github/skills/sdd-tdd .claude/skills/sdd-tdd
+```
+
+Windows PowerShell や symlink が使えない環境では、同一内容をコピーする。コピーは独立して更新されないため、元本体の更新ごとにバックアップ・差分確認後に同期する。既存のコピーがあればこのコマンドをそのまま重ねない。
+
+```powershell
+New-Item -ItemType Directory -Force .claude/skills | Out-Null
+Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
+```
+
+各ホストで `新しい機能を SDD/TDD で開発して` と依頼し、スキルが読み込まれること、正本と実行結果を生成することを確認する。Copilot の発見は本リポジトリで実確認済み。Claude のコピーと参照解決はローカルテスト済みだが **Claude 実セッションは未検証**。発見順序・呼び出しは [Copilot CLI skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) と [Claude Code skills](https://code.claude.com/docs/en/skills) を参照。
+
+## 作業の流れ
+
+1. 欠けた意図だけを一問ずつ確認し、通常は妥当な仮定を AI が記録して自走する。機能ごとに `.sdd/specs/<feature>.md` を唯一の仕様とし、目的・除外・受入条件・例・反例・仮定・REQ ID・テスト対応・設計判断・AI承認を記す。
+2. ホストの計画機能に依存と完了条件・進捗を記す。runner はプロジェクトの標準を使い、assertion Red、同一テストの Green、必要な Refactor を確認する。
+3. 変更影響を判断し、テスト・仕様・実装を照合する。検証の段階と evidence の扱いは [検証手順](.github/skills/sdd-tdd/references/verification.md)、実例は [実行記録](docs/verification.md)。
+4. 完了前に必須チェックの結果とリスク比例レビューを確認し、引継ぎに実行済・再利用・未実施と未完了を残す。helper は宣言されたファイルの内容と手動記録を照合するだけで、自動影響解析や実行証明はしない。
+
+| 段階 | 実施範囲 |
+|---|---|
+| 編集時 | 影響するテストと必要な静的チェック |
+| 機能完了時 | 影響する結合・回帰テストと差分レビュー。共通設定・依存の変更や影響不明は拡大 |
+| 最終統合前 | プロジェクト全体の必須 test/typecheck/lint/format と必要なレビュー。対象 OS は明示 |
+
+同一入力・同一範囲の結果は再利用可能だが、**再実行**ではなく**再利用**と報告する。欠落・失敗・skip・未実施・stale は完了を妨げる。OS や外部依存など helper が見ない入力も担当者が確認する。
+
+## 検証の再現
+
+Linux/macOS/WSL シェルまたは Windows PowerShell でリポジトリ root から実行（Python は環境により `python3` を `python` / `py -3` に変更）。Node 24、Python 3、Cargo/Rust が必要。TypeScript のみ `npm ci` でローカル開発依存を復元する。
+
+```text
+node --test tests/evidence.test.mjs tests/skills.test.mjs
+node --check .github/skills/sdd-tdd/scripts/evidence.mjs
+cd examples/typescript
+npm ci
+npm test
+npm run typecheck
+cd ../python
+python3 -m unittest -v test_discount
+cd ../rust
+cargo test --offline
+cargo check --offline
+```
+
+このリポジトリは formatter/linter を設定していない。Rust の `cargo fmt` / `cargo clippy` は本実行環境に未導入のため実行していない。実際の対象プロジェクトに設定があれば必須のものを実行する。`--offline` は外部依存を持たない付属 Rust 例専用。別 OS の上記手順は再現用であり、実行済みを意味しない。
+
+## この実装セッションの設定
+
+実装は指定された分離 Copilot home で行った。CLI 1.0.116、`copilot config fusionTier` が `high`、`copilot config model` が `fusion` と読み戻された。依頼者の preflight では同一 CLI/home/起動フラグの `/model` picker が「Copilot Fusion ✓ ← High →」を表示し、events は `selectedModel=auto`、autopilot、allow-all を記録した。`session.fusion_resolved policy=standard` の tier との対応は公開定義未確認であり、High と矛盾すると断定しない。managed model 警告の原因も未確定。`fusionTier` は `reasoning-effort` や `autoTier` とは別である。
+
+再現時は自分の Git リポジトリで専用の state directory を指定する。以下は Unix 系シェルで root から実行する例。PowerShell では最初の行を `$env:COPILOT_HOME = Join-Path (Get-Location) '.git/copilot-runtime'` に置き換える。
+
+```sh
+export COPILOT_HOME="$PWD/.git/copilot-runtime"
+copilot config fusionTier high
+copilot config model fusion
+copilot config fusionTier
+copilot config model
+copilot --model fusion --autopilot --allow-all
+# 対話中に /model で High を確認する
+```
+
+`.git` 内の state や認証情報をコミットしない。`--allow-all` は広範な権限を付与するため信頼できる環境でのみ使う。`copilot config --local fusionTier high` は repository override 不可として拒否されたため、この実装では isolated home を使った。共有の `~/.copilot` や global 設定は変更していない。これは製品の必須設定ではない。
+
+## 実行環境の限界
+
+実行した native OS は Linux のみ。macOS、native Windows、WSL、Claude の実セッションは未実施。Linux 上のコピー検査をそれらの native 実行とみなさない。[実行記録](docs/verification.md) にコマンドと結果を残す。
