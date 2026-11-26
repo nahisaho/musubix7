@@ -143,3 +143,39 @@ I/O境界は前回同様 helper の manifest/current/宣言入力の内容読込
 編集loopの新規Git非依存回帰1件に続き、影響範囲の結合回帰・今回の統合確認として `node --test tests/evidence.test.mjs tests/skills.test.mjs && node --check .github/skills/sdd-tdd/scripts/evidence.mjs` を一度実行。exit 0、11件成功・失敗/skip 0（2285.461039ms）、構文検査成功。metadata/相対参照/Claudeコピー検査を含む。機能完了と統合前で同じ現在結果を共有し、別名で重複実行しない。製品動作変更なしなのでRedは作っていない。
 
 `git diff --exit-code 0e47d7e -- .github/skills/sdd-tdd/scripts/evidence.mjs examples/typescript examples/python examples/rust` で helper 本体と3言語成果・設定・lockが未変更と一括確認（exit 0）。3言語の既存テスト・型/コンパイル検査は再利用し、今回再実行したとはしない。旧benchmarkは履歴のまま、今回のtrace付き計測と混同しない。`git diff --check` 成功、ローカルMarkdown参照先チェック11ファイル・39リンク成功（anchor未検査）。formatter/linter未設定、Linux以外/Claude実セッション未検証、単一writer・非tamperproof等の既存限界は維持。分離COPILOT_HOMEで `high` / `fusion` を開始時に再読確認。設定・組織policy・他sessionは変更していない。
+
+## 完成後の差分 SDD/TDD（item6、issue #7）
+
+[issue #7](https://github.com/nahisaho/musubix7/issues/7) の対象は、musubix7 で作成・完成し仕様・テスト・完了記録があるプロジェクトの継続開発。仕様のない既存プロジェクトの逆仕様化は対象外。製品の開始点は `c29f1eb26b32cdaf3ad1c44101e0c1e01666e82e`、REQ-CONT-001〜007 と **AI承認**の正本先行は `cfb38e5`、共通 Skill・reference・README の変更は `2ce56aa0c3c69bf0dd1e8f6a76bd062a7efb18d0`。helper と3言語例は変更せず、ホストの計画と既存記録を使い、新しい runner・DB・自動影響解析は追加していない。
+
+独立レビューは、完成済みプロジェクトに独立した新機能を追加する際、正本が未存在なら新規作成する手順が不明確という1件を指摘した。[issue #7 に先行記録](https://github.com/nahisaho/musubix7/issues/7#issuecomment-7189218024)し、正本の明確化・AI承認 `3687041` を先に、Skill / workflow / README の修正 `9e293ad` を後に記録した。同じ担当の差分確認は元の指摘を解消と判断しつつ、明確化が既存 REQ 内容の更新を禁止するよう読める点を指摘した。[issue #7 に追記](https://github.com/nahisaho/musubix7/issues/7#issuecomment-7189330435)してから `566a925` で安定 ID と過去の履歴を維持しつつ必要な要件・AC を更新可能と明確化し、修正差分のみの再確認を依頼した。
+
+初回レビュー担当はテスト・stash・明示的な Git 変更コマンドを実行せず、製品の diff hash は前後一致した。一方、大きい diff 出力をツールが `/tmp/1795687651912-copilot-tool-output-3119862-f3a34f5f-bc16-4bf6-bfb0-d8f58d2f6498.txt` に自動保存し、通常の `git status` による index refresh の可能性もあるため、初回を完全な filesystem 無変更とは主張しない。実装担当が上記の一時ファイルを特定して削除した。両回の差分確認はファイル変更・自動保存・テストなしと報告され、最終の `9e293ad` → `566a925` は指摘解消・新たな重大指摘なし。
+
+### 完成済み fixture での実証
+
+Linux / Node 24.22.1 の独立 Node fixture。正本先行 `b00baba` の後、配送 `node --test tests/shipping.test.mjs` は stub の `0 !== 500`、在庫 `node --test tests/inventory.test.mjs` は stub の `false !== true` の assertion Red。その後それぞれ同じテストで1件 Green・skip 0、両 current gate `ok:true` として `ddb5582` で **一度完成**した。元の Done と以下の変更 task は別記録である。
+
+| 変更 / 対応 | 先行・実行順と観測 |
+|---|---|
+| 機能追加 `item6-fixture-feature` / REQ-FEE-003 / TEST-FEE-FEATURE | AI承認の正本・影響判断 `a8c6c19` → テスト `272161f` → 実装 `83d4f6a`。`node --test tests/shipping.test.mjs` で新テスト `500 !== 400` の assertion Red、同じファイルで2件 Green・skip 0。テスト SHA-256 は両時点 `1f7ebe3a870f4a5ab5b48083d6bf7cc1c9a91ed3a658b2276e71639553676fb7`。既存 REQ と1引数 API は維持。 |
+| 合成 bugfix `item6-fixture-bug` / REQ-FEE-002/003 / TEST-FEE-BOUNDARY | issue #7 の[事前記録](https://github.com/nahisaho/musubix7/issues/7#issuecomment-7188760112)後、完成した fixture に `77e3dc3` で `>=` を `>` に**意図的に注入**。回帰テスト `fa30441` の同コマンドは新テスト `400 !== 0`、既存境界も `500 !== 0`、計1件成功・2件失敗・skip 0。最小 fix `261e581` 後に同じテストで3件 Green・skip 0。これは製品 bug ではない。 |
+| 挙動不変 `item6-fixture-refactor` | `261e581` の3件 Green を基準に `b8250b7` で内部計算を整理し、同じコマンドで3件 Green・skip 0。1000円未満 / 以上 × 通常 / premium と1000円境界を確認。人工 Red や要件変更はしていない。 |
+
+bugfix と refactor の正しい仕様 SHA-256 は前後とも `daf031ae3943f7f818ea8263913b2e387d1cca2dce47d148e7bf58b96b001c5c`、回帰テスト追加後のテストは Red / Green / refactor を通じ `d48dc73d224a8137a327d13833700e8bcfef5277e335259f154b6a2131d8483c`。各変更の要件・仕様・設計・計画・テストおよび API・保存データ・DB・設定への影響と、移行不要の判断は fixture の `実験ノート.md` に記録した。
+
+正本更新時と合成不具合注入後、旧 fee 成功は `node <skill>/scripts/evidence.mjs check .sdd/verification/shop/manifest.json --json` が `fee: stale or missing input hashes` で拒否。後者は別プロセスで再開を模した確認であり、実際のセッション停止を主張しない。fee 実行前に incomplete を record、前後 snapshot を比較し、各 Red / Green を記録した。独立 inventory は baseline 成功の current・snapshot・command・Node 版を照合し**再利用**、再実行ではない。最終 current gate は `ok:true`。helper は履歴を通常 gate で読まず、入力選択や実行事実の正しさは人手判断である。
+
+証跡はローカル `/tmp/musubix7-item6-fixture-proof.tar.gz`（SHA-256 `837571e9e1640c0d67afed0f4c12ac0b2a94c1113b61d76ae715b19c99ef4e7f`）。fixture の正本・コード・各 Red / Green log・snapshot・current・history と完全な Git bundle を含み、最終 fixture commit は `f79b17038f399908b7b4c41b944a0c8a22b7b946`。展開した bundle の clone と tracked files の一致、展開後の current gate `ok:true` を確認した。`/tmp` はローカルのため、長期保管には利用者側で移動が必要。
+
+### 製品の検証と限界
+
+今回実行: Skill 修正 `9e293ad` 後の `node --test tests/evidence.test.mjs tests/skills.test.mjs` は11件成功・失敗/skip 0、`node --check .github/skills/sdd-tdd/scripts/evidence.mjs` 成功。その後の `566a925` は正本の表現明確化だけで、このチェックの Skill・helper・テスト入力は不変のため結果を再利用。Claude 用コピーの参照・helper 起動検査を含むが、Claude の実セッションではない。`git diff --exit-code 0e47d7e -- .github/skills/sdd-tdd/scripts/evidence.mjs examples/typescript examples/python examples/rust` で対象が未変更と確認した。
+
+TypeScript 例は旧実行時と異なり local `tsc` がなく、通常の `npm run typecheck` は `tsc: not found` / exit 127。これは assertion Red ではない。[issue #7 に記録](https://github.com/nahisaho/musubix7/issues/7#issuecomment-7189114467)し、製品と site の lock が TypeScript 5.9.3 と同じ integrity を指定し、site に同版が導入済みと確認した。`cd examples/typescript` で `PATH=/tmp/work/node_modules/.bin:$PATH` を明示して `npm test` と `npm run typecheck` を実行し、1件成功・skip 0、型検査 exit 0。npm cache は session 専用とし、追加インストールはしていない。
+
+Python / Rust は入力・設定・lock が未変更で、Linux、Python 3.14.4、Rust/Cargo 1.99.0 は上記の既存成功記録と一致するため、既存テストとコンパイル検査を出典付きで**再利用**し、今回の再実行とはしない。Node 24.22.1、npm 11.19.1 も既存環境と一致する。
+
+ローカル Markdown 参照は9ファイル・28パスに欠落なし、新しい workflow の見出し参照も個別に照合した（全 anchor・外部 URL は未検査）。`git diff --check` は成功。
+
+これは一言語・Linux・小さな独立 fixture の実証であり、全プロジェクトへの適用・速度改善を保証しない。macOS、native Windows、WSL、Claude 実セッションは未実施。helper の未宣言入力・同時 writer・改ざん・電源断に対する既存限界も変わらない。

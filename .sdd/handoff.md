@@ -11,3 +11,11 @@
 - Git追加確認: REQ-INIT-011/012 を先にAI承認。helperは元々Gitゼロで実装変更なし。非Git/空PATH/subprocess禁止の新回帰は最初からGreen。strace付きhistory0/2000件はともに7内容読込/5617bytes/Git0、elapsed中央値98.694/95.233ms（前回非traceと別計測）。Git境界は1変更/54変更とも1起動、rename/delete/untracked/空白改行を実証。unknownはagentの範囲拡大・未解決、空は検証PASSでない。専用scratchのみ後始末、他stackや他OSの内部Gitゼロは主張しない。
 - 今回の統合確認: `node --test tests/evidence.test.mjs tests/skills.test.mjs` は11件成功・skip 0、構文検査・参照先チェックも成功。helperと3言語成果は `0e47d7e` から未変更を一括照合。3言語の既存成功結果は再利用。分離設定high/fusionを再読、別担当・subagentなし。
 - 再開時: Git 差分と正本、必須チェックの範囲、入力・環境を照合し、関連変更や不明な依存があれば検証を広げる。未検証 OS/ホストでの検証は README の手順から実施する。
+
+## item6: 完成後の変更単位（issue #7）
+
+- 正本 REQ-CONT-001〜007 の `cfb38e5` を実装前に AI承認。共通 Skill・workflow・verification・README の変更は `2ce56aa`、開始点は `c29f1eb`。旧要求・Done・失敗履歴は維持し、仕様のない既存プロジェクトの移行は対象外。
+- 完成済み Node fixture で機能追加、**合成** bugfix、挙動不変 refactor を別 task として実施。実 assertion Red → 同一テスト Green、正本不変、再開を模した stale 拒否、独立 inventory の出典付き再利用を [実行記録](../docs/verification.md) に記載。
+- 独立レビューの指摘は issue #7 に先行記録し、新しい独立機能の正本作成を `3687041` で明確化してから `9e293ad` で手順を修正。同じ担当の差分確認で見つかった既存 REQ 内容の更新可否は issue 追記後に `566a925` で明確化し、最終差分確認で解消・新たな重大指摘なし。両差分確認はファイル変更なし。初回レビュー時のツール自動保存と index refresh の可能性、その後の一時ファイル削除を実行記録に残す。
+- 今回の製品検証は Node 11件成功・skip 0 と helper 構文検査成功。TypeScript は local compiler 欠落を確認後、lock に一致する site の既存 compiler を明示 PATH で利用しテスト1件と型検査が成功。Python / Rust は入力・環境を照合して旧成功を再利用、再実行ではない。macOS / native Windows / WSL / Claude 実セッションは未実施。
+- 履歴と証跡: `/tmp/musubix7-item6-fixture-proof.tar.gz`、SHA-256 `837571e9e1640c0d67afed0f4c12ac0b2a94c1113b61d76ae715b19c99ef4e7f`。展開後に Git bundle と current gate を確認した。長期保管は利用者側で行う。
