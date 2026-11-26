@@ -1,0 +1,20 @@
+{
+  "id": "focused",
+  "command": "node --test --test-name-pattern=REQ-ECR tests/skills.test.mjs",
+  "status": "pass",
+  "executed": true,
+  "exitCode": 0,
+  "skipped": 0,
+  "tests": 3,
+  "inputs": {
+    ".sdd/specs/existing-code-requirements.md": "c23df264ddf6e0c86fb0eb0317d8ac4bc49342c330e9ac56e86c20621d627c0e",
+    ".github/skills/existing-code-requirements/SKILL.md": "8908bebe72729ad65db3ac82fe7bbc67a12e7438cc960fff40f1736077bcd576",
+    "README.md": "8de450b57a228537da1c74315aaf4f6616a57c6cdc651e06c436e09379b10209",
+    "tests/skills.test.mjs": "b80cb134f8f285ef1971635ab0f2229685a123f307c9e083b967a272258f719d"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "linux"
+  },
+  "log": "artifacts/item17/green.log"
+}

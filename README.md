@@ -1,8 +1,34 @@
 # musubix7
 
-新規 TypeScript/Node.js・Python・Rust 開発と、musubix7 で一度完成し仕様・テスト・完了記録を持つプロジェクトの継続開発向けの小さな SDD/TDD Agent Skill。Copilot CLI と Claude Code が同じ本体を読み、要件の不足確認、機能ごとの正本仕様、ネイティブ計画、変更に適した TDD、影響に応じた検証、引継ぎを行う。旧版 [musubix6](https://github.com/nahisaho/musubix6) の大きな証跡・実行基盤を移植していない。仕様のない既存プロジェクトの逆仕様化・レガシー移行、公開・リリース、汎用文書校正は対象外。
+新規 TypeScript/Node.js・Python・Rust 開発と、musubix7 で一度完成し仕様・テスト・完了記録を持つプロジェクトの継続開発向けの小さな SDD/TDD Agent Skill。Copilot CLI と Claude Code が同じ本体を読み、要件の不足確認、機能ごとの正本仕様、ネイティブ計画、変更に適した TDD、影響に応じた検証、引継ぎを行う。旧版 [musubix6](https://github.com/nahisaho/musubix6) の大きな証跡・実行基盤を移植していない。sdd-tddでは仕様のない既存プロジェクトの逆仕様化・レガシー移行、公開・リリース、汎用文書校正は対象外。既存コードの文書化には下記の独立した任意Skillを使う。
 
 **境界:** AI は通常の要件・設計・実装を判断し「AI承認」と記す。不可逆・高リスクな同意や未解決の意図は blocker とする。人間承認を偽らない。スキルと補助スクリプトはエージェントの判断や実際の実行を保証せず、改ざん不能の security boundary ではない。
+
+## 任意: 既存コードから要件定義書
+
+[`existing-code-requirements`](.github/skills/existing-code-requirements/SKILL.md) は、指定された機能・入口・読取予算内でcode/test/文書を読み、観測事実・推定意図・未知・要求された将来状態と根拠を分けたドラフトを作成する独立Skill。既存正本・ID・ユーザー編集を保全し、未実行testや矛盾を成功・正しい業務要件と断定しない。対象source/test/configの変更や自動refactorは含まない。refactorを含めるかの所有者回答は未確定で、開始指示を変更許可としない。新規開発の自動前処理ではなく、既存sdd-tddの対象条件も変えない。
+
+両hostへの導入は手動で行う。以下はUnix系の**新規配置のみ**の例。`/path/to/musubix7` を確認済みの導入元へ置換し、対象rootで実行する。既存のディレクトリ・コピー・リンク（壊れたリンクを含む）があれば停止し、バックアップと差分レビューなしに上書きしない。他writerと同時に実行しない。既存 `scripts/install.mjs` は **sdd-tdd専用** であり、新Skillをsourceに渡してはいけない。
+
+```sh
+test ! -e .github/skills/existing-code-requirements && \
+test ! -L .github/skills/existing-code-requirements && \
+mkdir -p .github/skills && \
+cp -R /path/to/musubix7/.github/skills/existing-code-requirements .github/skills/existing-code-requirements
+```
+
+ClaudeはCopilot配置後、次の相対リンクか、同じ本体のコピーを**どちらか一方**だけ作る。
+
+```sh
+test ! -e .claude/skills/existing-code-requirements && \
+test ! -L .claude/skills/existing-code-requirements && \
+mkdir -p .claude/skills && \
+ln -s ../../.github/skills/existing-code-requirements .claude/skills/existing-code-requirements
+```
+
+リンク不可なら最後の `ln -s ...` の代わりに `cp -R .github/skills/existing-code-requirements .claude/skills/existing-code-requirements` を使い、同じ存在確認を省かない。Windows等も同じ両配置へ、既存ファイル/リンクを保全して手動コピーする。更新は導入元と両配置の差分・ローカル編集を確認して必要部分だけ反映する。コピーは自動同期されない。配置後は両hostの `SKILL.md` と確認済み導入元の内容一致を確認する。この手順は原子的更新や全OSでの実証を保証しない。
+
+対象rootで各hostのSkill一覧に同名があることを確認し、`/existing-code-requirements` または明示した自然言語で対象機能・入口・出力先を渡す。配置/静的検査と実際のSkill適用は別。今回の共通部分はCopilot ACPで明示読取・手動適用し、native自動trigger/Claude/全OSの新Skill実行は未実証（[範囲と結果](artifacts/item17/report.md)）。文書完成をコード完成や業務承認としない。
 
 ## 導入と呼び出し
 

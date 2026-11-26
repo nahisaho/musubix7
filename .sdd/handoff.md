@@ -1,5 +1,12 @@
 # 引継ぎ
 
+## item17: 既存コード要件定義Skillの共通部分（#18）
+
+- 正本 `.sdd/specs/existing-code-requirements.md`、変更 `issue18-common-1`、開始点 `43938a67`。所有者item13 e277/coordinator revision2による実装開始は、e271の対象refactor選択への回答ではない。限定読取・根拠分類・文書化だけを独立任意Skillとして追加し、refactor自動実行分岐は保留した。
+- 既存sdd-tddの対象条件/本体と全helper/依存/旧Doneは不変。新Skillは編集保護付きの手動copy/link、既存installerはsdd-tdd専用のまま。適用は自動前処理にしない。
+- 同一testのassertion Red3→Green3、既存Skill回帰10/skip0、記録TDD/current照合。ACPが新Skillを明示読取し、合成fixtureで矛盾・未実行test・ユーザー編集を保全した根拠付きドラフトを作成、source/test/configの不変を確認。native自動trigger/Claude/全OSの新Skill実証ではない。詳細 `artifacts/item17/report.md`、current `.sdd/verification/item17/`。
+- source archive/最終SHA/全entry hash/receiptは外部session filesの `item17-common-delivery/`。この共通部分納品だけでitem17全体完了やIssue18 Closeをしない。残りは対象refactorの所有者回答と最終受入。push/PR/merge/release/main変更なし。
+
 ## item14: 任意の Orca 委譲プロファイル（#16）
 
 - 正本 `.sdd/specs/orca-handoff.md` と REQ-ORCA-01〜07、実装前AI承認。基準は item11 製品 `d007b4400c88f1132b0cff04e84e94ea4525e8d5`。旧Doneを保全し、新しい optional reference と共通Skill/READMEの入口だけ追加。helper / manifest schema / 通常Copilot・Claude利用は不変。

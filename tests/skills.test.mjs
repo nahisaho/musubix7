@@ -11,10 +11,13 @@ import { checkManifest, snapshot } from '../.github/skills/sdd-tdd/scripts/evide
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skill = join(root, '.github', 'skills', 'sdd-tdd');
 
-function verifySkill(dir) {
+function verifySkill(dir, name = 'sdd-tdd', hasReferences = true) {
   const text = readFileSync(join(dir, 'SKILL.md'), 'utf8');
-  assert.match(text, /^---\nname: sdd-tdd\ndescription: .+\n---\n/);
-  const docs = [join(dir, 'SKILL.md'), ...readdirSync(join(dir, 'references')).map((f) => join(dir, 'references', f))];
+  const header = text.match(/^---\nname: ([a-z0-9-]+)\ndescription: (.+)\n---\n/);
+  assert.ok(header, 'Skill requires name and nonempty description frontmatter');
+  assert.equal(header[1], name);
+  const docs = [join(dir, 'SKILL.md'), ...(hasReferences ?
+    readdirSync(join(dir, 'references')).map((f) => join(dir, 'references', f)) : [])];
   for (const doc of docs) {
     for (const match of readFileSync(doc, 'utf8').matchAll(/\]\(([^)]+)\)/g)) {
       if (!/^(?:https?:|#)/.test(match[1])) {
@@ -25,6 +28,44 @@ function verifySkill(dir) {
 }
 
 test('REQ-INIT-006: メタデータと相対参照が有効', () => verifySkill(skill));
+
+const extractionSkill = join(root, '.github', 'skills', 'existing-code-requirements');
+
+// SDD-TEST: TEST-ECR-ENTRY
+test('REQ-ECR: independent optional Skill and protected host installation are discoverable', () => {
+  const readme = readFileSync(join(root, 'README.md'), 'utf8');
+  assert.match(readme, /existing-code-requirements/, 'README must expose the separate optional Skill');
+  verifySkill(extractionSkill, 'existing-code-requirements', false);
+  for (const text of ['.github/skills/existing-code-requirements', '.claude/skills/existing-code-requirements',
+    'sdd-tdd専用', '自動前処理', '上書き']) {
+    assert.ok(readme.includes(text), `README missing installation boundary: ${text}`);
+  }
+  assert.match(readme, /仕様・テスト・完了記録を持つ/);
+});
+
+// SDD-TEST: TEST-ECR-EVIDENCE
+test('REQ-ECR: bounded reading and classified traceable evidence are explicit', () => {
+  const readme = readFileSync(join(root, 'README.md'), 'utf8');
+  assert.match(readme, /existing-code-requirements/, 'Skill must be exposed before evidence review');
+  const entry = readFileSync(join(extractionSkill, 'SKILL.md'), 'utf8');
+  for (const text of ['対象root', '機能', '入口', '除外', '出力先', '読取予算', 'native',
+    '観測事実', '推定意図', '未知', '要求された将来状態', 'path:line', 'symbol', 'test',
+    '未実行', '失敗', 'skip', '時点', '鮮度', '業務要件', '全repo', '全履歴']) {
+    assert.ok(entry.includes(text), `Skill missing evidence boundary: ${text}`);
+  }
+});
+
+// SDD-TEST: TEST-ECR-SAFETY
+test('REQ-ECR: partial blockers preserve existing output and prohibit implicit source refactoring', () => {
+  const readme = readFileSync(join(root, 'README.md'), 'utf8');
+  assert.match(readme, /existing-code-requirements/, 'Skill must be exposed before safety review');
+  const entry = readFileSync(join(extractionSkill, 'SKILL.md'), 'utf8');
+  for (const text of ['既存正本', '限定差分', 'ID', 'ユーザー編集', 'ドラフト', '矛盾',
+    '競合', 'アクセス不能', '予算不足', '該当', '共通部分', 'source/test/config',
+    '実装Done', '業務承認', '自動適格化', '明示依頼', 'sdd-tdd']) {
+    assert.ok(entry.includes(text), `Skill missing safety boundary: ${text}`);
+  }
+});
 
 // SDD-TEST: TEST-PRINCIPLES-START
 // SDD-TEST: TEST-PRINCIPLES-DESIGN

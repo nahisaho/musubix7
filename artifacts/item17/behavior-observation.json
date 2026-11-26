@@ -1,0 +1,34 @@
+{
+  "kind": "manual-explicit-ACP-application",
+  "skill": ".github/skills/existing-code-requirements/SKILL.md",
+  "fixtureRoot": "/home/nahisaho/.copilot/session-state/9be6386b-21e2-4928-895b-59db8b00c590/files/item17-fixture",
+  "scope": {
+    "files": 5,
+    "inputLines": 24,
+    "maxFiles": 5,
+    "maxInputLines": 100
+  },
+  "before": {
+    "shipping.mjs": "facb791ada4e4ca0591192aa013ad557eb7fdd2a4da18b59d1fa1dc5328240ee",
+    "shipping.test.mjs": "0311c7f275b7910adcf175ee9ccc9d787dcf9b36360d10c055caaf1ec78c716f",
+    "config.json": "4300629de2e9dae496f2d72a1244070c18760de8e62767666252b6c1967974ce",
+    "legacy.md": "82c170286b2a3d9f2b45ce76cfd3d3e242ce32b9deea2481f62fb868997e4830",
+    "requirements.md": "f47dfbb0eda2006b4d5cbd918fa2941e5050e00e6a09606e6cd14cb1a6771868"
+  },
+  "after": {
+    "shipping.mjs": "facb791ada4e4ca0591192aa013ad557eb7fdd2a4da18b59d1fa1dc5328240ee",
+    "shipping.test.mjs": "0311c7f275b7910adcf175ee9ccc9d787dcf9b36360d10c055caaf1ec78c716f",
+    "config.json": "4300629de2e9dae496f2d72a1244070c18760de8e62767666252b6c1967974ce",
+    "legacy.md": "82c170286b2a3d9f2b45ce76cfd3d3e242ce32b9deea2481f62fb868997e4830",
+    "requirements.md": "da77e212deb4328d4526cd7800e6a61b4405b44ff519ba00a148a382940500e2"
+  },
+  "sourceTestConfigLegacyUnchanged": true,
+  "existingOutputPrefixPreserved": true,
+  "classifiedDraftCreated": true,
+  "contradictionsUnresolved": true,
+  "fixtureTestExecution": "not run",
+  "nativeAutomaticTrigger": "not observed",
+  "claude": "not run",
+  "otherOS": "not run",
+  "observedAt": "2026-11-26T20:06:09.611Z"
+}
