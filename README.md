@@ -1,6 +1,6 @@
 # musubix7
 
-新規 TypeScript/Node.js・Python・Rust 開発向けの小さな SDD/TDD Agent Skill。Copilot CLI と Claude Code が同じ本体を読み、要件の不足確認、機能ごとの正本仕様、ネイティブ計画、Red→Green→Refactor、影響に応じた検証、引継ぎを行う。旧版 [musubix6](https://github.com/nahisaho/musubix6) の大きな証跡・実行基盤を移植していない。既存プロジェクトの逆仕様化・移行、公開・リリース、汎用文書校正は対象外。
+新規 TypeScript/Node.js・Python・Rust 開発と、musubix7 で一度完成し仕様・テスト・完了記録を持つプロジェクトの継続開発向けの小さな SDD/TDD Agent Skill。Copilot CLI と Claude Code が同じ本体を読み、要件の不足確認、機能ごとの正本仕様、ネイティブ計画、変更に適した TDD、影響に応じた検証、引継ぎを行う。旧版 [musubix6](https://github.com/nahisaho/musubix6) の大きな証跡・実行基盤を移植していない。仕様のない既存プロジェクトの逆仕様化・レガシー移行、公開・リリース、汎用文書校正は対象外。
 
 **境界:** AI は通常の要件・設計・実装を判断し「AI承認」と記す。不可逆・高リスクな同意や未解決の意図は blocker とする。人間承認を偽らない。スキルと補助スクリプトはエージェントの判断や実際の実行を保証せず、改ざん不能の security boundary ではない。
 
@@ -27,7 +27,7 @@ New-Item -ItemType Directory -Force .claude/skills | Out-Null
 Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 ```
 
-各ホストで `新しい機能を SDD/TDD で開発して` と依頼し、スキルが読み込まれること、正本と実行結果を生成することを確認する。Copilot の発見は本リポジトリで実確認済み。受入仕上げでは、この同一 Copilot セッションの native skill tool で `sdd-tdd` をロードし、正本照合・影響判断・完了確認に実際に適用した（対話 UI の `/sdd-tdd` 入力試験ではない）。Claude のコピーと参照解決はローカルテスト済みだが **Claude 実セッションは未検証**。質問・計画・レビュー・セッション/圧縮と利用不能時の扱いは [ホスト差分](.github/skills/sdd-tdd/references/hosts.md)。発見順序・呼び出しは [Copilot CLI skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) と [Claude Code skills](https://code.claude.com/docs/en/skills) を参照。
+各ホストで `新しい機能を SDD/TDD で開発して`、または対象の完成済みプロジェクトで `この変更を差分 SDD/TDD で進めて` と依頼し、スキルが読み込まれること、正本と実行結果を生成することを確認する。Copilot の発見は本リポジトリで実確認済み。受入仕上げでは、この同一 Copilot セッションの native skill tool で `sdd-tdd` をロードし、正本照合・影響判断・完了確認に実際に適用した（対話 UI の `/sdd-tdd` 入力試験ではない）。Claude のコピーと参照解決はローカルテスト済みだが **Claude 実セッションは未検証**。質問・計画・レビュー・セッション/圧縮と利用不能時の扱いは [ホスト差分](.github/skills/sdd-tdd/references/hosts.md)。発見順序・呼び出しは [Copilot CLI skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) と [Claude Code skills](https://code.claude.com/docs/en/skills) を参照。
 
 ## 作業の流れ
 
@@ -35,6 +35,8 @@ Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 2. ホストの計画機能に依存と完了条件・進捗を記す。runner はプロジェクトの標準を使い、assertion Red、同一テストの Green、必要な Refactor を確認する。
 3. 変更影響を判断し、テスト・仕様・実装を照合する。検証の段階と evidence の扱いは [検証手順](.github/skills/sdd-tdd/references/verification.md)、実例は [3言語デモ](examples/README.md) と [実行記録](docs/verification.md)。デモの [共通正本](.sdd/specs/discount.md) は元の Red/Green 後に補完したもので、最初から spec-first だったとは主張しない。
 4. 完了前に必須チェックの結果とリスク比例レビューを確認し、引継ぎに実行済・再利用・未実施と未完了を残す。helper は宣言されたファイルの内容と手動記録を照合するだけで、自動影響解析や実行証明はしない。
+
+完成済みプロジェクトでは、元の Done を残して新しい変更 task を作る。機能追加は必要な正本・設計・計画の更新と AI承認を先行し、assertion Red → 同一テスト Green。バグ修正は Issue と正しい期待仕様を確認し、回帰 Red → 最小 fix → Green。挙動不変 refactor は既存 Green を基準とし、人工 Red や不要な要件変更をしない。各変更の影響と不変の理由、API・データ・設定の互換性、必要な移行・復旧を検討し、関連結果のみ再検証する。具体的な分岐と記録は [実装と引継ぎ](.github/skills/sdd-tdd/references/workflow.md#完成後の変更単位) を参照。
 
 ### current と監査履歴
 
