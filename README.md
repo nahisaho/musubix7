@@ -35,7 +35,7 @@ human approval; unresolved intent or required high-risk consent remains a blocke
 | Your project | Its native language toolchain and test runner. Reproducing the bundled TypeScript example separately requires Node.js **24+** and `npm ci`. |
 | Write access | `.github/skills/`, `.claude/skills/`, and `.sdd/` in the target project root. No shared CLI configuration or authentication changes are needed. |
 
-### Available now: Git source from main
+### Install from Git source
 
 Run **from your target project root**, using an unused neighboring directory for
 the checkout. The `main` source contains the existing `bin/musubix.mjs`
@@ -51,7 +51,7 @@ If you change the checkout location, update all three paths. Keep the printed
 source commit for reference, and run the final command from the target root too.
 **These rewritten READMEs are a later change, not part of the existing tag's artifacts.**
 
-### npm: when a CLI-ready latest is published
+### Install with npm (recommended)
 
 Public metadata checked on 2026-11-27 still lists **0.1.0** as `latest`; 0.1.1 is
 unpublished. Published 0.1.0 is an older distribution missing the CLI and other
