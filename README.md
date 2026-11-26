@@ -4,6 +4,20 @@
 
 **境界:** AI は通常の要件・設計・実装を判断し「AI承認」と記す。不可逆・高リスクな同意や未解決の意図は blocker とする。人間承認を偽らない。スキルと補助スクリプトはエージェントの判断や実際の実行を保証せず、改ざん不能の security boundary ではない。
 
+## ライセンス
+
+所有者の選択により、musubix7自身のcode・Skill・文書・例は、別途表示のあるものを除き
+[MIT License](LICENSE)（Copyright (c) 2026 nahisaho）で提供する。
+コピー・改変・再配布では著作権表示と許諾表示を保持する。
+両Skillにも同一本文の `LICENSE` を同梱するため、ディレクトリ全体をコピーすれば
+単独配置後も読める。`musubix init` も両hostの各Skill内へ表示を配置し、
+導入先プロジェクト自体の `LICENSE` やその利用条件は変更しない。
+
+依存や第三者由来のものはそれぞれの条件・表示に従い、MITへ再licenseしたとは扱わない。
+例えば開発用TypeScript 5.9.3の既存Apache-2.0表示はそのまま保全する。
+npm配布物にはこの依存や他の第三者物を追加同梱せず、runtime依存もない。
+license採用はnpm公開・push・releaseの承認ではない。
+
 ## 任意: 既存コードから要件定義書
 
 [`existing-code-requirements`](.github/skills/existing-code-requirements/SKILL.md) は、指定された機能・入口・読取予算内でcode/test/文書を読み、観測事実・推定意図・未知・要求された将来状態と根拠を分けたドラフトを作成する独立Skill。既存正本・ID・ユーザー編集を保全し、未実行testや矛盾を成功・正しい業務要件と断定しない。既定の文書作成では対象source/test/configを変更しない。利用者の明示指示がある場合だけ振る舞い保全refactorも行えるが、文書作成に強制しない。新規開発の自動前処理ではなく、既存sdd-tddの対象条件も変えない。
@@ -36,8 +50,8 @@ ln -s ../../.github/skills/existing-code-requirements .claude/skills/existing-co
 
 ### npmによる両Skillの配置
 
-**現在はnpm registry未公開。licenseは所有者未決（#22）で、公開を防ぐ一時設定
-`private: true` / `UNLICENSED` を使用する。利用許諾の決定ではない。**
+**現在はnpm registry未公開。licenseは所有者がMITを選択済み（#22）。
+公開の承認とは別のgateとして `private: true` を維持する。**
 公開権限・名義・名前の空きは未確認。公開後はNode.js 22以上の環境で、導入したい
 プロジェクトのrootから次を**順次**実行する（`&`による並列起動ではない）。
 
@@ -76,7 +90,7 @@ mode変更・外部/壊れたlink等も説明付きの非zeroで拒否する。f
 
 ローカルtarball導入の実証はLinux / Node.js 24でのみ実施し、Node.js 22・他OS・
 native hostでのSkill実行を実証したものではない。配布物は両Skillと必要な
-reference/script、bin、README/packageのみで、以下の開発用証跡・examples等は
+reference/scriptと各LICENSE、bin、README/package/root LICENSEのみで、以下の開発用証跡・examples等は
 checkout側に残し、npmには同梱しない。
 
 前提: 対象プロジェクトの native なツール群。補助スクリプトは Node.js 22 以上、付属 TypeScript 実例は Node.js 24 以上と `npm ci` が必要。元の `.github/skills/sdd-tdd/` 全体を対象プロジェクトの同じ場所にコピーできる。既存ファイルがあればバックアップして差分を確認し、無断上書きしない。任意の小さな [安全な導入・更新コマンド](.github/skills/sdd-tdd/references/helpers.md#安全な導入更新) は両ホスト配置のpreview、導入元識別、編集保護、更新後同一性を確認する。既存手動導入はunknown baselineから明示的に照合・採用するまで上書きしない。

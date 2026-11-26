@@ -53,6 +53,7 @@ test('npm init uses caller cwd, installs both Skills/hosts and repeat is a write
   for (const [path, content] of [
     ['README.md', 'user documentation'], ['.sdd/specs/user.md', 'user spec'],
     ['.github/skills/other/SKILL.md', 'another Skill'], ['src/app.mjs', 'user code'],
+    ['LICENSE', 'user project license'],
   ]) {
     mkdirSync(dirname(join(target, path)), { recursive: true });
     writeFileSync(join(target, path), content);
@@ -65,6 +66,9 @@ test('npm init uses caller cwd, installs both Skills/hosts and repeat is a write
     for (const host of hosts) {
       const destination = join(target, host, 'skills', name);
       assert.ok(existsSync(join(destination, 'SKILL.md')), `${host}/${name} must be installed`);
+      assert.ok(existsSync(join(destination, 'LICENSE')), `${host}/${name} must retain its license`);
+      assert.equal(lstatSync(join(destination, 'LICENSE')).isFile(), true, 'standalone notice, not a source link');
+      assert.deepEqual(readFileSync(join(destination, 'LICENSE')), readFileSync(join(root, 'LICENSE')));
       assert.deepEqual(snapshot(destination), snapshot(join(source, '.github/skills', name)));
     }
   }
@@ -105,16 +109,20 @@ test('npm init preflights unknown ECR baseline before writing the first Skill', 
 
 // SDD-TEST: TEST-NPM-BASELINE
 test('npm init protects edits, extra/missing files and mode changes before updating other targets', async (t) => {
-  for (const mutation of ['edit', 'extra', 'missing', 'mode']) {
+  for (const mutation of ['edit', 'extra', 'missing', 'mode', 'license-edit', 'license-missing']) {
     await t.test(mutation, (t) => {
       const { source, target, run } = fixture(t);
       const first = run('init');
       assert.equal(first.status, 0, first.stdout + first.stderr);
       const file = join(target, '.claude/skills/existing-code-requirements/SKILL.md');
       assert.ok(existsSync(file), 'ECR must be installed before baseline protection');
+      const license = join(dirname(file), 'LICENSE');
+      if (mutation.startsWith('license-')) assert.ok(existsSync(license), 'ECR license must be installed');
       if (mutation === 'edit') writeFileSync(file, 'user edit');
       if (mutation === 'extra') writeFileSync(join(dirname(file), 'extra.md'), 'user extra');
       if (mutation === 'missing') rmSync(file);
+      if (mutation === 'license-edit') writeFileSync(license, 'local notice edit');
+      if (mutation === 'license-missing') rmSync(license);
       if (mutation === 'mode') {
         const metadata = join(target, '.sdd/skill-install-existing-code-requirements.json');
         const value = JSON.parse(readFileSync(metadata, 'utf8'));
