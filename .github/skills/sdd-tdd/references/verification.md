@@ -8,21 +8,51 @@
 
 失敗は履歴として残す。同一チェックの失敗を解消できるのは、そのチェックの現在の入力に対する実際の成功だけ。結果が同一入力・同一コマンド・同一範囲に有効なら再利用できるが「再実行」と報告しない。レポートに各必須項目の **実行済**（コマンド、exit、件数、skip、環境）、**再利用**（元結果、現在入力との照合）、**未実施**（理由）を区別して書く。必須の未実施、失敗、skip、不明、stale は完了拒否。skip の検出は runner 出力を読む担当者の責務。必要な範囲、影響、並列可否は依存関係と共有書き込みを調べて選択する。
 
-## 小さな機械的照合
+## current と監査を分ける小さな機械的照合
 
-Node.js 22 以上が必要。`<skill>` は読み込まれたスキルディレクトリ、コマンドは対象プロジェクト root から実行する。不要ならこの helper を使わなくてもよいが、必須結果と現在入力の整合確認は省略できない。手動 JSON は独立した仕様ではなく実行報告であり、チェック一覧の網羅性・ファイル依存・実行事実・skip の真偽は AI が検査する。
+Node.js 22 以上が必要。`<skill>` は読み込まれたスキルディレクトリ。すべて対象プロジェクト root から実行する。不要なら helper を使わなくてもよいが、必須結果と現在入力の照合は省略できない。結果は仕様ではなく手動の実行報告。実行・skip の真偽、宣言入力・チェック一覧の網羅性と環境は AI が確認する。
 
-1. その機能に実際に必要な各チェックの ID、正確なコマンド、すべての関連する既存ファイル（当該仕様、実装、テスト、共通設定、依存 lock など）を `checks` に宣言する。ディレクトリやルート外は不可。新規・削除・動的発見された入力や環境・ツールバージョンが影響する場合は宣言を更新し再実行する。ファイル以外の環境は別途記録・照合する。依存解決は自動化していない。
-2. 実行前に `node <skill>/scripts/evidence.mjs snapshot <入力ファイル>...` を実行し JSON を保存。コマンドを実行し、生の出力、exit と skip を確認する。実行後も同じ snapshot を取り一致を確認する。途中で入力が変わったら再実行する。
-3. 結果を下の `results` に追記する。`inputs` は snapshot 出力。成功時のみ `status: "pass"`、`executed: true`、実際の `exitCode: 0`、確認した `skipped: 0` を記す。失敗や不明は偽らず履歴を残す。最後の同 ID 結果が採用され、無関係なチェックの成功では失敗を消せない。
-4. `node <skill>/scripts/evidence.mjs check evidence.json` は入力 hash、コマンド、結果の形を照合し、整合すれば `PASS`、それ以外は `INCOMPLETE` / exit 1。これは全体 gate、実行証明、仕様の正しさ、環境の同一性、レビューの代わりではない。特に仕様・入力・チェック一覧の完全性を確認する。
+```text
+.sdd/verification/<feature>/
+  manifest.json         # そのfeatureの必須checksのみ
+  current/<check>.json  # チェックごとの現在の結果（履歴配列ではない）
+  current/<check>.pending # 更新中・中断marker。あれば完了拒否
+  history/<check>-<UUID>-previous.json / -incoming.json # 監査専用
+```
+
+manifest は次の形。ID は英数字から始まる英数字・`_`・`-` の80文字以内。使用 OS でファイル名として利用できる名前を選ぶ。feature の必須 check を勝手に省かない。通常 check はこの manifest、各 current、宣言されたファイル入力だけを読み、history の列挙・読込み・hash 検証はしない。対象を test 単位にするなら独立した check ID を定義する。
 
 ```json
 {
-  "checks": [{"id":"unit", "command":"node --test", "inputs":["src.mjs","test.mjs","package.json"]}],
-  "results": [{"id":"unit", "command":"node --test", "status":"pass", "executed":true,
-    "exitCode":0, "skipped":0, "inputs":{"src.mjs":"<snapshotの値>","test.mjs":"<snapshotの値>","package.json":"<snapshotの値>"}}]
+  "checks": [{"id":"unit", "command":"node --test test.mjs",
+    "inputs":[".sdd/specs/feature.md","src.mjs","test.mjs","package.json","package-lock.json"]}]
 }
 ```
 
-`results` は追記順。`checks` が空、重複、不明な結果、欠落ファイル、対象外パス、異なるコマンド、現在と違う hash は拒否される。ファイルの内容だけを照合し、OS・環境変数・外部サービス・未宣言の入力・改ざんや実際のコマンド実行は検証しない。悪意ある書換えを防ぐ security boundary ではない。
+### 更新手順（native command は担当者が実行）
+1. 仕様、実装、テスト、共通設定、依存 lock 等のすべての関連入力を宣言する。ファイルのみ、ルート外・重複は不可。新規・削除・動的な入力、command、ツール・環境の変更時は宣言や範囲を見直す。自動依存解析ではない。
+2. **実行前に** `{"id":"unit","status":"incomplete","executed":false}` を例えば `pending-result.json` に用意し、`node <skill>/scripts/evidence.mjs record .sdd/verification/<feature>/manifest.json unit pending-result.json` を成功させる。失敗したら実行を始めない。これにより前回成功のまま新しい実行が中断するのを防ぐ。
+3. `node <skill>/scripts/evidence.mjs snapshot <宣言した全入力>...` を実行し保存する。宣言通りの native command を実行し出力・exit・skip を確認。実行後の snapshot が一致することも確認する。変化したら再実行。結果の `inputs` に snapshot を入れる。
+4. 完全な結果を例えば `result.json` に用意し、同じ `record ... unit result.json` で保存する。成功時のみ下記の pass/true/0/0 を記録し、失敗・未完了・skip は偽らず現在結果にする。実行日時・環境・出力の参照を追加情報として残す（helper はそれらを判定しない）。
+5. `node <skill>/scripts/evidence.mjs check .sdd/verification/<feature>/manifest.json` は現在の入力 hash、正確な command、id、status/実行/exit/skip を照合する。整合時 `PASS` / exit 0、それ以外 `INCOMPLETE` / exit 1。`--json` で `ok/issues/io` を出す。`io.files/bytes` は helper が内容を読めた manifest/current/入力ファイルの回数・Buffer byte数であり、OS の物理ディスク I/O や process/module 読込、metadata 操作は含まない。
+
+```json
+{"id":"unit","command":"node --test test.mjs","status":"pass","executed":true,
+ "exitCode":0,"skipped":0,"inputs":{"<宣言した各入力ファイル>":"<snapshotの値>"}}
+```
+
+`record` は native command を実行しない。check 別に marker を `wx` で作成し、既存 current の生 bytes を previous、新しい結果を incoming として UUID 付き別ファイルへ保存し、current を書き換えて marker を解除する。重複する previous は意図的に残す（履歴走査・重複排除はしない）。保存・JSON parse・書込が失敗すると marker が残り、旧 current が成功でも gate は拒否する。history が欠けても current からの自動再構築・過去成功への fallback はしない。current 自体が missing/corrupt の場合も拒否する。
+
+更新と検査は順番に、同じ check への writer は一つにする。marker のある間の別 writer は拒否するが、複数 writer の実行全体や並行 gate の snapshot isolation、fsync/電源断に対する永続性は保証しない。中断 marker を自動削除しない。担当者が自分の writer の終了と current/history を確認し、必要な生ファイルを監査用に保全してから**その check の marker だけ**解除し、未完了の `record` から再開する。共有環境の他 writer の marker を解除しない。
+
+### 全履歴監査は別の明示操作
+
+通常 gate と分けて、必要時のみ次の native Node コマンドを対象 feature に対して実行する。全ファイルを parse し、過去の失敗も一覧に表示する。破損 JSON は例外/非0となり黙殺しない。これは JSON の可読性の確認で、改ざん検出や成功判定、全順序の証明ではない（UUID は時系列順ではない）。出力の時刻・内容と実コマンドのログは別途照合する。
+
+```sh
+node --input-type=module -e 'import {readdirSync,readFileSync} from "node:fs"; import {join} from "node:path"; const dir=process.argv[1]; for(const name of readdirSync(dir).sort()){const r=JSON.parse(readFileSync(join(dir,name),"utf8")); console.log(name,r.id,r.status);}' .sdd/verification/<feature>/history
+```
+
+既存の単一 JSON の `results` 配列は現在の check では拒否する。移行時も旧ファイルを監査用に保全し、新 manifest を定義、未完了を記録して実検証する。古い成功を勝手に current として復活させない。
+
+ファイル内容の照合だけで、OS・外部サービス・未宣言環境や実行事実・履歴削除を検証しない。current を手動で書き戻す改ざんも防げず、security boundary ではない。機械的整合と agent の意味判断は別であり、この check だけで全体 gate・レビュー・完成を主張しない。

@@ -17,7 +17,7 @@
 
 ## 影響範囲と完了拒否
 
-`tests/evidence.test.mjs` は有効な結果を受理し、missing、failed、skipped、未実施、stale、ファイル欠落・ルート外を拒否する。独立した無関係ファイルの変更は再利用を許し、実装や共通設定の変更は stale にする。別チェックの成功は直近失敗を消さず、同じチェックの新しい成功だけが解決する。対象入力・必須チェックの選定、環境、実行事実の確認は手動であり、helper は自動的に依存を発見しない。
+初期コミット時の `tests/evidence.test.mjs` は有効な結果を受理し、missing、failed、skipped、未実施、stale、ファイル欠落・ルート外を拒否した。独立した無関係ファイルの変更は再利用を許し、実装や共通設定の変更は stale にした。別チェックの成功は直近失敗を消さず、同じチェックの新しい成功だけが解決した。対象入力・必須チェックの選定、環境、実行事実の確認は手動であり、helper は自動的に依存を発見しない。以下の初期 gate・時間計測は当時の実装に対する履歴であり、current 分離後の結果は末尾の追加記録で区別する。
 
 ## 全体 gate
 
@@ -67,3 +67,39 @@
 Red は import/compiler/setup error、skip、既存挙動の characterization ではない。テスト SHA-256 は TypeScript `03efb60187bb453e2fcffe1f0a1012399c411ea13034144a4076d32f85f8a22a`、Python `6465117c8fbb4292dbced389d56a58368ff0d3b95152d0f1effb9fd8c1260a2b`、Rust は `#[cfg(test)]` 以降 `c3400ab1c41fc41f77b92522a91cdbf3a9c49c0dcd4a7378d235a4a55eed41d4`。3言語とも Red/Green で同じ値を確認した。一時プロジェクトのみを後始末し、製品の既存実装・テストは変更していない。
 
 **再利用:** `287bbe9` までに実行済みの既存 helper 回帰・構文検査、3言語の既存成果に対するテスト・型/コンパイル検査、全体 gate と warm 計測は、実装・テスト・設定・lock の未変更を照合して履歴として再利用した。今回の一時プロジェクト実行はそれらを再実行したことを意味しない。macOS、native Windows、WSL、Claude 実セッションは引き続き未実施。
+
+## current / 監査分離（6025eab 後）
+
+所有者から musubix6 の `.sdd/tdd.jsonl` の肥大化と読込み遅延が報告された。これは所有者報告であり、こちらで旧版を実測して原因や速度差を証明したものではない。実装前に初期正本へ REQ-INIT-008/009/010 と AI承認を追記した。同一セッションで実装し、サブエージェント・追加レビュー・別担当は起動していない。
+
+### 実際の TDD と段階検証
+
+| 段階 | 実コマンド | 観測 |
+|---|---|---|
+| 最初の assertion Red | `node --test --test-name-pattern='manifest と check別 current' tests/evidence.test.mjs` | exit 1、1テスト失敗、skip 0。旧実装が `missing or invalid checks/results` / exit 1 を返し、成功 current を受理すべき `1 !== 0` が失敗。import/setup error ではない |
+| 最初の Green | `node --test tests/evidence.test.mjs && node --check .github/skills/sdd-tdd/scripts/evidence.mjs` | exit 0、当時7件成功・skip 0、構文検査成功 |
+| 更新失敗の追加 assertion Red | `node --test --test-name-pattern='壊れたincoming' tests/evidence.test.mjs` | exit 1、1テスト失敗、skip 0。壊れた incoming の更新失敗後も旧 `PASS` が残り、期待する `interrupted` に不一致 |
+| 最小修正後 Green | `node --test tests/evidence.test.mjs && node --check .github/skills/sdd-tdd/scripts/evidence.mjs` | exit 0、8件成功・失敗/skip 0、構文検査成功。marker 作成を incoming 読込より前へ移動。2111.454022ms |
+
+8件の focused regression は、current 成功、最新失敗・未完了・skip、missing/corrupt/中断 marker、仕様/実装/テスト/共通config/lock/command の変更、無関係変更再利用、旧 history 成功での復活禁止、別 check 成功での失敗隠蔽禁止を確認する。history 内の壊れた JSON や history 自体が directory でなくても通常 gate は読まず、manifest/current/入力だけで判定する。record は previous と incoming を別の UUID ファイルとして保全し、監査保存失敗や壊れた incoming は marker を残して旧成功を拒否する。旧 `results` 配列は拒否する。実行事実の真正性や同時 writer を保証するテストではない。
+
+### 監査量だけを増やした I/O 実測
+
+同一 Linux / Node 24.22.1。専用 session files 内の測定スクリプトを `node .git/copilot-runtime/session-state/4ad1b1b8-b71a-4bfc-a0d3-fbb5b0930176/files/history-io.mjs` で実行（ローカルの測定用 artifact、配布物ではない）。対象は一つの新規 scratch feature、check 1個、対象テスト1件（2 assertion）。実際に `node --test discount.test.mjs` を先に成功させ、その結果・正本・実装・テスト・package/lock と manifest を固定した。通常 gate の実コマンドは scratch を cwd とする `node <repo>/.github/skills/sdd-tdd/scripts/evidence.mjs check manifest.json --json`。履歴生成・snapshot・先行テスト・後始末は elapsed に含まない。
+
+**I/O 境界:** `checkManifest` 内の計測付き `readFileSync` で読み終えた Buffer の回数・実 byte数。manifest 1 + current 1 + 宣言入力5 の合計7読込み。process 起動・Node/module の読込（helper 自体6062bytes等）、metadata の realpath/stat/exists、OS cache/物理ディスク I/O は含めない。elapsed は `performance.now()` で Node 子プロセス起動から終了までを含む。各条件で1回ウォームアップ後5回を測った **warm** 条件で、cold は未測定。各プロセスは新規起動なのでプロセス間の独自 cache はない。
+
+| history の件数 / 総bytes | 各 gate の実読込み | elapsed の5標本（ms） | 中央値 |
+|---|---|---|---|
+| 0件 / 0bytes | 7回 / 5617bytes（全5回同一） | 40.684, 46.523, 44.139, 41.815, 47.848 | 44.139ms |
+| 2000件 / 16,384,000bytes（各8192bytes） | 7回 / 5617bytes（全5回同一） | 44.435, 41.849, 39.854, 42.301, 44.388 | 42.301ms |
+
+全10回 `ok:true` / exit 0。履歴増加時にも内容読込量が一定で、今回の範囲では history 総量に比例する読込はない。数msの差はノイズを含み、速度向上率や線形性能の証明、旧版との比較にはしない。履歴は測定用に作った synthetic JSON であり製品の監査証跡ではない。終了時は作成した `history-io-scratch` だけを削除し、既存の製品履歴や他セッションを削除して高速化したものではない。過去の full 対 staged の数値は当時の別計測としてそのまま残す。
+
+### 現在の運用と限界
+
+実際の manifest/current/history の形、実行前 incomplete、更新 marker と中断時の手動確認、別の明示的な監査コマンドは [検証手順](../.github/skills/sdd-tdd/references/verification.md) を参照する。helper は native command を起動しない。通常 gate は履歴の完全性・削除・改ざん・時間順序を検証せず、現在記録の人手による巻戻しも防がない。自動回復、全操作の同時実行、fsync/電源断に対する耐障害永続性は提供しない。
+
+**機能完了の結合回帰:** `node --test tests/evidence.test.mjs tests/skills.test.mjs && node --check .github/skills/sdd-tdd/scripts/evidence.mjs` を実行し exit 0、10件成功・失敗/skip 0（2098.399228ms）、構文検査成功。その後、監査保存件数だけでなく保存された失敗・未完了・成功の内容も保持されている assertion を追加したため、**最終統合 gate** として同じコマンドを一度再実行し、10件成功・失敗/skip 0（2237.778074ms）、構文検査成功。metadata、ローカル参照、Claude 用コピーと snapshot 起動も含む。入力変更のない結果を別名 gate として重複実行したものではない。前の編集ループの8件は2111.454022msであり、CLI更新・異常系まで実行する新回帰の範囲は旧6件の速度目標と異なる。検査を弱めて旧目標の0.5秒へ合わせない。
+
+`git diff --exit-code 6025eab -- examples/typescript examples/python examples/rust` は差分なし・exit 0。この3言語の実装・テスト・設定・lock に対する既存テストと型/コンパイル検査のみ再利用し、helper の変更に対する旧回帰結果は再利用していない。`git diff --check` 成功、日本語 Markdown のローカル参照先チェックは11ファイル・36リンク成功（anchor未検査）。formatter/linter は未設定なので今回も追加しない。実施OSはLinuxのみ、macOS/native Windows/WSL/Claude実セッションは未実施のまま。

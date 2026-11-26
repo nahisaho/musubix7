@@ -1,91 +1,158 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { evaluate, snapshot } from '../.github/skills/sdd-tdd/scripts/evidence.mjs';
+import { snapshot } from '../.github/skills/sdd-tdd/scripts/evidence.mjs';
 
-test('REQ-INIT-004: 必須結果がなければ完了できない', () => {
-  const result = evaluate({
-    checks: [{ id: 'test', command: 'node --test', inputs: ['src.mjs'] }],
-    results: [],
-  }, '.');
-  assert.equal(result.ok, false);
-  assert.match(result.issues.join('\n'), /test.*missing/);
-});
+const script = fileURLToPath(new URL('../.github/skills/sdd-tdd/scripts/evidence.mjs', import.meta.url));
+const run = (root, ...args) => spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' });
 
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), 'musubix7-test-'));
+  const root = mkdtempSync(join(tmpdir(), 'musubix7-current-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const [path, content] of Object.entries({
-    'src.mjs': 'implementation',
-    'test.mjs': 'test',
-    'config.json': '{}',
-    'unrelated.md': 'notes',
+    'spec.md': 'REQ-INIT-009', 'src.mjs': 'implementation', 'test.mjs': 'test',
+    'config.json': '{}', 'lock.json': '{}', 'unrelated.md': 'notes',
   })) writeFileSync(join(root, path), content);
-  const check = { id: 'test', command: 'node --test test.mjs', inputs: ['src.mjs', 'test.mjs', 'config.json'] };
+  const dir = join(root, '.sdd', 'verification', 'feature');
+  mkdirSync(join(dir, 'current'), { recursive: true });
+  mkdirSync(join(dir, 'history'));
+  const manifest = join(dir, 'manifest.json');
+  const check = { id: 'test', command: 'node --test test.mjs',
+    inputs: ['spec.md', 'src.mjs', 'test.mjs', 'config.json', 'lock.json'] };
   const pass = { id: check.id, command: check.command, status: 'pass', executed: true,
     exitCode: 0, skipped: 0, inputs: snapshot(root, check.inputs) };
-  return { root, check, pass };
+  const saveManifest = (checks = [check]) => writeFileSync(manifest, JSON.stringify({ checks }));
+  const current = join(dir, 'current', 'test.json');
+  saveManifest();
+  writeFileSync(current, JSON.stringify(pass));
+  return { root, dir, manifest, check, pass, current, saveManifest };
 }
 
-test('REQ-INIT-004: 有効な結果を受理し、不完全な結果を拒否する', (t) => {
-  const { root, check, pass } = fixture(t);
-  assert.equal(evaluate({ checks: [check], results: [pass] }, root).ok, true);
+test('REQ-INIT-008: manifest と check別 current の成功を受理する', (t) => {
+  const { root, manifest } = fixture(t);
+  const result = run(root, 'check', manifest);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.equal(result.stdout.trim(), 'PASS');
+});
+
+test('REQ-INIT-009: missing/corrupt/interrupted/failed/未完了/skip を拒否する', (t) => {
+  const { root, dir, manifest, pass, current } = fixture(t);
   for (const change of [
-    { status: 'fail', exitCode: 1 }, { status: 'skipped', skipped: 1 },
-    { skipped: 1 }, { executed: false }, { exitCode: null },
-    { inputs: {} }, { command: 'other' },
+    { status: 'fail', exitCode: 1 }, { status: 'incomplete', executed: false },
+    { status: 'skipped', skipped: 1 }, { skipped: 1 }, { executed: false },
+    { exitCode: null }, { inputs: {} }, { command: 'other' }, { id: 'other' },
   ]) {
-    const result = evaluate({ checks: [check], results: [{ ...pass, ...change }] }, root);
-    assert.equal(result.ok, false, JSON.stringify(change));
+    writeFileSync(current, JSON.stringify({ ...pass, ...change }));
+    assert.equal(run(root, 'check', manifest).status, 1, JSON.stringify(change));
   }
-  assert.equal(evaluate({ checks: [], results: [] }, root).ok, false);
-  assert.equal(evaluate({ checks: [check, check], results: [pass] }, root).ok, false);
+  writeFileSync(current, '{"id":');
+  assert.equal(run(root, 'check', manifest).status, 1);
+  rmSync(current);
+  assert.equal(run(root, 'check', manifest).status, 1);
+  writeFileSync(current, JSON.stringify(pass));
+  const pending = join(dir, 'current', 'test.pending');
+  writeFileSync(pending, '');
+  assert.match(run(root, 'check', manifest).stdout, /interrupted/);
 });
 
-test('REQ-INIT-005: 無関係変更は再利用、関連入力と共通設定は stale', (t) => {
-  const { root, check, pass } = fixture(t);
-  const evidence = { checks: [check], results: [pass] };
+test('REQ-INIT-005/009: 無関係変更は再利用、関連入力・command・共通config・lockはstale', (t) => {
+  const { root, manifest, check, saveManifest } = fixture(t);
   writeFileSync(join(root, 'unrelated.md'), 'new notes');
-  assert.equal(evaluate(evidence, root).ok, true);
-  writeFileSync(join(root, 'src.mjs'), 'changed');
-  assert.match(evaluate(evidence, root).issues.join('\n'), /stale/);
-  const current = { ...pass, inputs: snapshot(root, check.inputs) };
-  assert.equal(evaluate({ checks: [check], results: [pass, current] }, root).ok, true);
-  writeFileSync(join(root, 'config.json'), '{"changed":true}');
-  assert.match(evaluate({ checks: [check], results: [pass, current] }, root).issues.join('\n'), /stale/);
-});
-
-test('REQ-INIT-005: 他チェックの成功は直近失敗を消さない', (t) => {
-  const { root, check, pass } = fixture(t);
-  const other = { id: 'lint', command: 'lint', inputs: ['config.json'] };
-  const otherPass = { ...pass, id: other.id, command: other.command, inputs: snapshot(root, other.inputs) };
-  const failure = { ...pass, status: 'fail', exitCode: 1 };
-  const evidence = { checks: [check, other], results: [pass, failure, otherPass] };
-  assert.match(evaluate(evidence, root).issues.join('\n'), /test: failed/);
-  evidence.results.push(pass);
-  assert.equal(evaluate(evidence, root).ok, true);
-});
-
-test('REQ-INIT-004: ファイル不在・ルート外入力を拒否する', (t) => {
-  const { root, check, pass } = fixture(t);
-  for (const inputs of [[], ['missing'], ['../outside'], ['/absolute'], ['src.mjs', 'src.mjs']]) {
-    assert.equal(evaluate({ checks: [{ ...check, inputs }], results: [pass] }, root).ok, false);
+  assert.equal(run(root, 'check', manifest).status, 0);
+  for (const path of check.inputs) {
+    const old = readFileSync(join(root, path));
+    writeFileSync(join(root, path), 'changed');
+    assert.match(run(root, 'check', manifest).stdout, /stale/, path);
+    writeFileSync(join(root, path), old);
   }
+  saveManifest([{ ...check, command: 'other command' }]);
+  assert.equal(run(root, 'check', manifest).status, 1);
 });
 
-test('REQ-INIT-004: CLI は有効な結果を受理し stale を拒否する', (t) => {
-  const { root, check, pass } = fixture(t);
-  const script = fileURLToPath(new URL('../.github/skills/sdd-tdd/scripts/evidence.mjs', import.meta.url));
-  const file = join(root, 'evidence.json');
-  writeFileSync(file, JSON.stringify({ checks: [check], results: [pass] }));
-  const run = () => spawnSync(process.execPath, [script, 'check', file], { cwd: root, encoding: 'utf8' });
-  assert.equal(run().stdout.trim(), 'PASS');
-  writeFileSync(join(root, 'test.mjs'), 'changed');
-  const stale = run();
-  assert.equal(stale.status, 1);
-  assert.match(stale.stdout, /INCOMPLETE\ntest: stale/);
+test('REQ-INIT-008/010: 通常gateはhistoryを読まず、古い成功でcurrentを復活させない', (t) => {
+  const { root, dir, manifest, check, pass, current, saveManifest } = fixture(t);
+  const before = JSON.parse(run(root, 'check', manifest, '--json').stdout);
+  writeFileSync(join(dir, 'history', 'old-success.json'), JSON.stringify(pass));
+  writeFileSync(join(dir, 'history', 'broken.json'), '{');
+  const after = JSON.parse(run(root, 'check', manifest, '--json').stdout);
+  assert.equal(after.ok, true);
+  assert.deepEqual(after.io, before.io);
+  assert.equal(after.io.files, 7);
+  writeFileSync(current, JSON.stringify({ ...pass, status: 'fail', exitCode: 1 }));
+  const other = { id: 'lint', command: 'lint', inputs: ['config.json'] };
+  saveManifest([check, other]);
+  writeFileSync(join(dir, 'current', 'lint.json'), JSON.stringify({
+    ...pass, id: other.id, command: other.command, inputs: snapshot(root, other.inputs),
+  }));
+  assert.equal(run(root, 'check', manifest).status, 1);
+  rmSync(current);
+  assert.equal(run(root, 'check', manifest).status, 1);
+  saveManifest();
+  writeFileSync(current, JSON.stringify(pass));
+  rmSync(join(dir, 'history'), { recursive: true });
+  writeFileSync(join(dir, 'history'), 'not even a directory');
+  assert.equal(run(root, 'check', manifest).status, 0);
+});
+
+test('REQ-INIT-010: recordは監査を保存し、未完了と最新失敗を直接反映する', (t) => {
+  const { root, dir, manifest, pass } = fixture(t);
+  const incoming = join(root, 'incoming.json');
+  const record = (value) => {
+    writeFileSync(incoming, JSON.stringify(value));
+    const result = run(root, 'record', manifest, 'test', incoming);
+    assert.equal(result.status, 0, result.stderr);
+  };
+  record({ ...pass, status: 'incomplete', executed: false });
+  assert.equal(run(root, 'check', manifest).status, 1);
+  record({ ...pass, status: 'fail', exitCode: 1 });
+  assert.equal(run(root, 'check', manifest).status, 1);
+  record(pass);
+  assert.equal(run(root, 'check', manifest).status, 0);
+  const history = readdirSync(join(dir, 'history')).map((name) =>
+    JSON.parse(readFileSync(join(dir, 'history', name))));
+  assert.deepEqual(history.map((r) => r.status).sort(),
+    ['fail', 'fail', 'incomplete', 'incomplete', 'pass', 'pass']);
+  const pending = join(dir, 'current', 'test.pending');
+  writeFileSync(pending, '');
+  assert.equal(run(root, 'record', manifest, 'test', incoming).status, 1);
+  assert.match(run(root, 'check', manifest).stdout, /interrupted/);
+});
+
+test('REQ-INIT-009/010: 監査保存失敗の中断はcurrent成功でも拒否する', (t) => {
+  const { root, dir, manifest, pass } = fixture(t);
+  rmSync(join(dir, 'history'), { recursive: true });
+  writeFileSync(join(dir, 'history'), 'not a directory');
+  const incoming = join(root, 'incoming.json');
+  writeFileSync(incoming, JSON.stringify(pass));
+  assert.equal(run(root, 'record', manifest, 'test', incoming).status, 1);
+  assert.match(run(root, 'check', manifest).stdout, /interrupted/);
+});
+
+test('REQ-INIT-009: 壊れたincomingの更新失敗もmarkerを残して過去成功を拒否する', (t) => {
+  const { root, manifest } = fixture(t);
+  const incoming = join(root, 'incoming.json');
+  writeFileSync(incoming, '{"id":');
+  assert.equal(run(root, 'record', manifest, 'test', incoming).status, 1);
+  assert.match(run(root, 'check', manifest).stdout, /interrupted/);
+});
+
+test('REQ-INIT-004/009: 不正manifestと入力・旧results方式を拒否する', (t) => {
+  const { root, manifest, check, pass, saveManifest } = fixture(t);
+  for (const checks of [[], [check, check], [{ ...check, id: '../escape' }],
+    [{ ...check, inputs: [] }], [{ ...check, inputs: ['missing'] }],
+    [{ ...check, inputs: ['../outside'] }], [{ ...check, inputs: ['/absolute'] }],
+    [{ ...check, inputs: ['src.mjs', 'src.mjs'] }]]) {
+    saveManifest(checks);
+    assert.equal(run(root, 'check', manifest).status, 1);
+  }
+  writeFileSync(manifest, JSON.stringify({ checks: [check], results: [pass] }));
+  assert.equal(run(root, 'check', manifest).status, 1);
+  writeFileSync(manifest, '{');
+  assert.equal(run(root, 'check', manifest).status, 1);
+  rmSync(manifest);
+  assert.equal(run(root, 'check', manifest).status, 1);
 });

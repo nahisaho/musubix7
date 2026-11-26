@@ -36,6 +36,14 @@ Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 3. 変更影響を判断し、テスト・仕様・実装を照合する。検証の段階と evidence の扱いは [検証手順](.github/skills/sdd-tdd/references/verification.md)、実例は [3言語デモ](examples/README.md) と [実行記録](docs/verification.md)。デモの [共通正本](.sdd/specs/discount.md) は元の Red/Green 後に補完したもので、最初から spec-first だったとは主張しない。
 4. 完了前に必須チェックの結果とリスク比例レビューを確認し、引継ぎに実行済・再利用・未実施と未完了を残す。helper は宣言されたファイルの内容と手動記録を照合するだけで、自動影響解析や実行証明はしない。
 
+### current と監査履歴
+
+通常 gate が肥大化した追記履歴を毎回読む構造は採用しない。feature ごとの `.sdd/verification/<feature>/manifest.json` に必須チェックを宣言し、各 `current/<check>.json` へ直接アクセスする。成功だけでなく最新失敗・未完了も current。別の `history/<check>-<UUID>-*.json` は監査専用で、通常 gate は列挙も読込みもしない。
+
+`node <skill>/scripts/evidence.mjs record <manifest.json> <check-id> <incoming.json>` で更新する。**実行前の incomplete 記録を成功させてから** native command を実行し、実測結果を再び record する。更新中断 marker・欠落・破損・stale は拒否し、過去成功への fallback はない。`node <skill>/scripts/evidence.mjs check <manifest.json> --json` は現在証跡を照合し、内容読込の件数・byte数も返す。helper はコマンドを代行実行しない。
+
+manifest と結果の例、全履歴監査の別コマンド、旧 `results` 配列の保全・移行、同時 writer・電源断等の限界は [検証手順](.github/skills/sdd-tdd/references/verification.md#current-と監査を分ける小さな機械的照合) を参照する。所有者から旧版の `.sdd/tdd.jsonl` 肥大化と読込み遅延の報告を受けたが、本セッションによる旧版の原因実測や速度比較ではない。
+
 | 段階 | 実施範囲 |
 |---|---|
 | 編集時 | 影響するテストと必要な静的チェック |

@@ -15,6 +15,9 @@
 | REQ-INIT-005 | 影響・リスクに応じて編集時、機能完了時、統合前の検証を分け、全体 gate とレビューを明示する | 共通設定変更は範囲を広げ、過去の失敗を無関係な成功で消さない | `tests/evidence.test.mjs`、実測・差分確認 |
 | REQ-INIT-006 | 両ホストが一つの共通スキル本体を利用し、差分は発見・操作だけとする | Claude に Copilot モデルを強制しない | `tests/skills.test.mjs`、導入手順、[ホスト差分](../../.github/skills/sdd-tdd/references/hosts.md)。公式確認と実利用を区別 |
 | REQ-INIT-007 | 引継ぎに未完了、決定、実際の検証を記し、再開時に現在の入力と照合する | 古い成功を実行済みと報告しない | スキルと引継ぎの目視確認 |
+| REQ-INIT-008 | 通常 gate は対象 feature の小さな manifest と必須 check 別 current、および宣言入力だけを読み、監査履歴を列挙・再生しない | 履歴を増やしても読込ファイル数・byte数が同じ | focused regression と履歴増加前後の I/O 実測 |
+| REQ-INIT-009 | current は最新成功・失敗・未完了を表し、関連入力・command 変更、missing/corrupt/中断更新を拒否する | history の過去成功に fallback しない / 無関係変更は再利用可能 | `tests/evidence.test.mjs` |
+| REQ-INIT-010 | 更新は監査記録を別保存し、全履歴監査は明示的な別手順にする | 通常 gate は破損した過去履歴も読まない。監査では破損を報告 | 更新・監査手順と focused regression |
 
 ## 設計判断・仮定
 - `.github/skills/` を唯一の配布本体とし、Claude はディレクトリ単位の相対 symlink で参照する。symlink が使えない場合はコピーし、更新時の差分確認を要する。
@@ -24,3 +27,10 @@
 
 ## 受入仕上げ
 2026-11-26、`0165d5d` 後の同一セッションで AI承認。discount の単一正本とホストの薄い操作差分を補完し、自作スキルを native tool でロードして適用する。既存の実行履歴や測定値は変更せず、後から作った正本を事前の仕様・承認と偽らない。完了 helper の読取専用独立レビューを一度実施し、実害の高確度指摘があれば同じ担当が最小修正する。関連入力が変わらない既存結果は再利用と明記する。
+
+## current / 監査分離の追加判断
+2026-11-26、`6025eab` 後、実装前に **AI承認**。所有者より musubix6 の `.sdd/tdd.jsonl` 肥大化と読込み遅延の報告を受領した。ただし本セッションが旧版の原因・速度を実測証明したものではない。
+
+feature ごとに `.sdd/verification/<feature>/manifest.json`、`current/<check>.json`、`history/<一意ID>.json` を分離する。通常 check は履歴を参照せず、履歴監査だけ明示的な別コマンド手順にする。既存 `results` 配列方式は廃止し、過去結果を current に自動採用しない。DB、cache、runner、圧縮・回復機構は追加しない。
+
+更新 helper は check 別の `current/<check>.pending` を排他的に作成し、incoming の監査保存、current の置換完了後に解除する。marker、破損・欠落は不完全。実コマンド実行前に必ず未完了を記録し、成功したら実行し、後から結果を記録する。中断 marker の自動回復はしない。同時 writer、入力選択、実行・skip の真偽、未宣言の環境、耐障害永続性・改ざん防止は保証せず、担当者が確認する。
