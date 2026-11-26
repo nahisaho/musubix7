@@ -179,3 +179,22 @@ Python / Rust は入力・設定・lock が未変更で、Linux、Python 3.14.4�
 ローカル Markdown 参照は9ファイル・28パスに欠落なし、新しい workflow の見出し参照も個別に照合した（全 anchor・外部 URL は未検査）。`git diff --check` は成功。
 
 これは一言語・Linux・小さな独立 fixture の実証であり、全プロジェクトへの適用・速度改善を保証しない。macOS、native Windows、WSL、Claude 実セッションは未実施。helper の未宣言入力・同時 writer・改ざん・電源断に対する既存限界も変わらない。
+
+## item7: 完成済み実サイトへのお気に入り追加
+
+2026-11-26、対象は fixture ではなく `/tmp/work` の完成済み shopping-dogfood。開始 site `270daf1dfde249daced6e1ecc9b93c23f402c795`、導入元製品 `241d1c70efd9e8cc50dcaf9bc4261c302a828ceb`。導入 Skill を実際に読み、導入元との `diff -qr` 一致を確認した。旧 Done を保持して item7 の task・依存を新設し、サイト機能 [#8](https://github.com/nahisaho/musubix7/issues/8) に追跡した。唯一の新正本 `.sdd/specs/favorites.md` の REQ-FAV-01〜05 と移行/rollback/影響判断を AI承認し、既存 shopping の REQ ID は保持した。
+
+監督 ACP の起動モデルを Fusion と偽らず、調整担当の指示で今回専用 COPILOT_HOME の native Copilot CLI 1.0.116 を実装に使用した。`fusionTier=high`、native `/model` の Copilot Fusion High と Autopilot / Allow All 実画面を確認。`auto` 保存値や `session.fusion_resolved policy=standard` と tier は区別し、共有グローバル設定は変更していない。native session `345d7ed9-3325-4953-a05a-f29ece934c24` が実装と同じ変更の修正を担当し、追加 worker / サブエージェントは起動していない。
+
+| 対象 | 今回の実観測 |
+|---|---|
+| 実サイト TDD | `node --test tests/favorites.test.ts`: 404対401/200 の assertion Red、3件失敗 → 同一テスト3件 Green、skip 0。テスト SHA-256 `6e25391c56453ffd1cb0137214ba25e1e578195a27449fe4b4731b7e808cee64` が前後一致。 |
+| DB / 認証 | additive favorites テーブルのみ。旧 DB fixture のユーザー/商品/カート/注文保持をテストし、実 DB も SQLite backup 後、移行直後の既存5テーブルの全行 hash が一致。認証/顧客分離/同一オリジン/重複追加/不正ID/再ログインを確認。 |
+| 発見したサイト bug | 実 Orca 操作で toggle 更新後にフォーカスが外れた。既存 Issue 検索→[#9](https://github.com/nahisaho/musubix7/issues/9)登録→実ブラウザ「Enter2回後は元状態」の assertion Red→最小 focus 復旧→同じ assertion Green。移動済みフォーカスの非奪取、削除後 main focus、401時の状態復旧も確認。製品 bug とは扱わない。 |
+| helper 実運用 | 実行前 incomplete、前後 snapshot、current/history を導入 helper で運用。実装変更の旧API成功と UI修正前の必須gate成功を stale 拒否して再実行。domain と導入helper構文の有効な同一入力・command・環境を照合して再利用。一方、独立 domain でも宣言入力集合が不一致の旧成功は拒否し再検証。 |
+| 最終必須gate | `npm test && npm run typecheck && npm run lint && npm run format:check && npm run build`: exit 0、9件 pass、skip 0、修正後 wall 7014.964ms。helper final `ok:true`、48 files / 391779 bytes。`strace` の通常gateに Git exec / verification history open なし。 |
+| Orca / 互換性 | customer と customer2 の別商品、再ログイン、実 preview PID 3181091→3186232 後の両顧客の永続化、既存の詳細→カート→860円模擬注文 #2→履歴（旧 #1 を保持）を操作。desktop 1280×900 / mobile 390×844 の変更UIを撮影・目視し、mobile 横overflowなし。 |
+
+サイト実装 commit は `d31bbd7304c0d99c9dba1d4d2ea37e43bad1c7ab`（#8/#9、coauthor 付き）。詳細・実コマンド・全ログ・入力hash・対応表・未実施・残リスクは site の `artifacts/item7/report.md` / `native-implementation.md` / `.sdd/verification/item7/`。旧報告へ item7 の参照のみ追記し、旧成果は上書きしていない。新ソース納品先は `/tmp/shopping-dogfood-item7-task_e329772eaf53-source.tar.gz`、最終SHAとarchive hashは同名の外部 delivery manifest に記録する。DB・認証runtime・秘密・node_modules・.git・build は source archive に含めない。
+
+**手順との対比・限界:** spec-first、Issue先行、実Red/Green、変更単位の影響選定と stale 再検証、出典付き再利用を実サイトで運用できた。最初の manifest に関連正本が不足したため入力集合を拡張し、旧成功を拒否して再検証した。入力/依存の網羅・実行事実・UIの意味・時系列は agent の判断であり helper は強制しない。APIテストだけではキーボード不具合を発見できず、実ブラウザが必要だった。browser は明示的な手動/Orca受入で、常設のブラウザ自動runnerは追加していない。今回の不足は既存手順内で検出・補正できたため製品ロジック/Skillを根拠なく変更せず、導入更新も不要。独立reviewerなしの自己差分レビューであり、全OS・全ブラウザ・支援技術・実同時マルチプロセス・本番セキュリティは未実施。単一ローカル変更の測定を速度改善へ一般化しない。
