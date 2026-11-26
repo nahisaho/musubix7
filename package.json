@@ -2,8 +2,11 @@
   "name": "musubix7",
   "version": "0.1.0",
   "description": "Small SDD/TDD and existing-code requirements Agent Skills",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nahisaho/musubix7.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"

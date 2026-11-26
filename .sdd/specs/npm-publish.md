@@ -1,0 +1,45 @@
+# GitHub Actionsによるnpm公開準備 (Issue23 / item19 revision4)
+
+## 目的・権限
+
+所有者item17 e312がnpm公開をGitHub Actionsへ限定し、e316がEnvironment
+`npm-publish` のSecret `NPM_TOKEN`を指定した。revision3のOIDC優先を置換する。
+今回許可はローカルworkflow/手順の準備だけ。push/tag/PR/release/Actions dispatch/
+npm publish、Secret/Environment/npm認証設定の変更は行わない。
+開始入力は568d998e074880a54178d663acb4d4beb3c92c9e。
+Issue22のMITとIssue24の安全initは維持し、Issue23全体の完了/Closeは主張しない。
+
+## 受入
+
+| REQ | 観測可能な条件 | TEST / 検証 |
+|---|---|---|
+| REQ-PUB-01 | workflow_dispatchだけが開始条件。対象versionと40桁commitを必須入力とし、checkout HEADとpackage versionの一致を公開前に確認する。単一GitHub-hosted Linux job、contents:readだけ、公式Actionの確定SHA固定 | workflow静的検査、公式資料 |
+| REQ-PUB-02 | jobのenvironmentはnpm-publish。Secret参照は最後の公開stepのNODE_AUTH_TOKENだけ。空なら値を表示せず非zero。OIDC/id-token、token自動fallback、秘密付きenv全体出力、ローカルtoken利用なし | workflow静的検査 |
+| REQ-PUB-03 | 既存Node回帰とnpm packを実施し、実tarballのversion/allowlist/全file内容/各SkillのMIT表示を検査する。その同一tgzをhash再確認後に公開する。再packしない | TEST-PUB-ARCHIVE、ローカル実pack/検査 |
+| REQ-PUB-04 | private:true仮gateは公開可能なmanifestと矛盾するため除去し、手動開始・厳密な入力・Environmentの外部運用を公開境界とする。除去自体は公開承認/公開実行ではない | manifest/README/workflow review |
+| REQ-PUB-05 | 初回登録も同じActions経路。名前/所有権/期限/権限/2FA等は外部前提で、設定済み申告やHTTP404を認証成功/未設定へ読み替えない。公式資料と未実証を明示する | README、report/receipt |
+
+## 最小設計（AI承認）
+
+新runner/サービス/依存は不要。小さいread-only pack verifierと既存node:testを使う。
+単一jobの順序はcheckout → Node24/npm11確認 → commit/version確認 → 既存tests →
+pack → 同一tgzのallowlist/内容/license検査 → hash再照合 → publish。
+runtime依存がないためnpm ci/installは不要で、package-manager-cacheは無効とする。
+publishは標準setup-node registry設定と所有者指定tokenを使い、--ignore-scriptsを付ける。
+id-token権限は与えず、provenanceは生成しない。この方式をOIDC/provenance実証とはしない。
+Actionは公式の現在tagから確認したcommitへ固定する。GitHub-hosted runner以外は未検証。
+
+packageの公開先identityはmusubix7 / nahisaho/musubix7 / npmjs registryに明示する。
+初回0.1.0はローカル候補のままで、提供形態/対象版/実公開は所有者の別判断。
+Environment保護は外部設定であり、名前を記しただけでrequired reviewerが有効とは主張しない。
+公式npm文書は2027年1月にtoken direct publish廃止予定としているため、実公開時点に再確認する。
+期限/権限不足やstage-only tokenでは失敗し、別方式へ自動変更しない。
+
+## 計画・完了条件
+
+native todoのpublish-spec → publish-red → publish-implementation → publish-validation →
+publish-deliveryで新しい変更として追跡する。実archive破損/余剰/欠落を拒否するassertion
+Red→同一test Green、影響する既存Node回帰とpack/init、workflowの必要な静的確認を行う。
+command/env/入力hash、旧current/納品保全、source subset/実tgzの全entry hash、
+Issues22/24とIssue23の方式/実装/外部前提を分けたreport/receipt、coauthored local commit、
+最終cleanを保存する。実Actions/registry公開/Secret動作/全OSは未実施として残す。

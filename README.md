@@ -51,7 +51,7 @@ ln -s ../../.github/skills/existing-code-requirements .claude/skills/existing-co
 ### npmによる両Skillの配置
 
 **現在はnpm registry未公開。licenseは所有者がMITを選択済み（#22）。
-公開の承認とは別のgateとして `private: true` を維持する。**
+公開はGitHub Actionsの明示的な手動開始だけで行う（下記）。**
 公開権限・名義・名前の空きは未確認。公開後はNode.js 22以上の環境で、導入したい
 プロジェクトのrootから次を**順次**実行する（`&`による並列起動ではない）。
 
@@ -92,6 +92,49 @@ mode変更・外部/壊れたlink等も説明付きの非zeroで拒否する。f
 native hostでのSkill実行を実証したものではない。配布物は両Skillと必要な
 reference/scriptと各LICENSE、bin、README/package/root LICENSEのみで、以下の開発用証跡・examples等は
 checkout側に残し、npmには同梱しない。
+
+### 公開担当者向け: GitHub Actionsのみ（未実行）
+
+所有者指定により公開経路は `.github/workflows/npm-publish.yml` へ集約する。
+`workflow_dispatch`だけで開始し、通常push、tag、releaseでは起動しない。
+旧`private:true`仮gateは公開可能なmanifestと矛盾するため除去したが、
+この変更は公開承認ではない。現在の0.1.0もローカル候補で、提供形態/対象版/実公開は未決。
+まず対象版と完全なcommit SHAをレビューし、別の明示承認後にのみ、公開担当者が
+Actionsの「Run workflow」で該当refを選び、versionと40桁commitを入力する。
+checkout HEAD/manifestとの不一致は停止する。workflowはdefault branchにも存在する必要がある。
+現時点ではworkflow自体も未push・未実行で、公開registryから取得可能とは案内しない。
+
+単一GitHub-hosted Ubuntu jobでNode 24.22.1/npm 11系を確認し、既存Node tests、
+`npm pack`、`scripts/check-package.mjs`による実archiveのallowlist/全file内容/各MIT表示を検査する。
+そのtgzをSHA256再照合して公開し、検査後に作り直さない。runtime依存なしのためnpm ciは不要。
+公式checkout v6/setup-node v7を確認したcommitへ固定し、cache/checkout credential永続化を無効にする。
+
+jobはEnvironment `npm-publish` に紐付け、所有者が設定済みと申告した
+Secret `NPM_TOKEN`を**公開stepだけ**の`NODE_AUTH_TOKEN`で使う。
+値を取得・表示・保存・依頼せず、テスト/packには渡さない。空なら値なしの説明で失敗する。
+coordinatorによるSecret名metadata確認はHTTP404で確認不能だったが、未設定とは断定しない。
+この実装者は別credential/APIで追跡していない。設定済み申告は認証/公開成功の実証ではない。
+Environmentのreviewer/ref制約は外部設定であり、名前だけで保護有効とは主張しない。
+権限はcontents:readだけで、OIDC併用/id-token権限/token自動fallbackはない。
+
+初回registry登録も同じActions workflowで行い、手元でのnpm publishへ迂回しない。
+名前`musubix7`の利用可能性、npm accountの作成権限/既存package所有権、
+tokenの期限・publish権限（stage-only不可）・対象package/scope・IP制限・2FA条件は
+外部前提で未確認。失敗時は前提を所有者が確認し、別認証へ自動変更しない。
+公式npm文書はtokenによるdirect publishを2027年1月に廃止予定としているため、
+実行時点に再確認し、利用不能なら方式の所有者判断まで停止する。
+provenance生成には追加OIDC権限/対応CI等の条件があり、今回のtoken限定workflowは
+`--provenance=false` として生成/実証を主張しない。
+
+公式根拠（2026-11-27確認）:
+[GitHub npm公開/標準NODE_AUTH_TOKEN](https://docs.github.com/en/actions/tutorials/publish-packages/publish-nodejs-packages)、
+[手動開始とdefault branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)、
+[Environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)、
+[npm tokenの条件と廃止予定](https://docs.npmjs.com/about-access-tokens/)、
+[初回unscoped公開](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/)、
+[provenance制約](https://docs.npmjs.com/generating-provenance-statements/)。
+ローカル静的/pack検証と実Actions/Secret動作/registry公開は別で、後者は未実施。
+Issue22のMIT整備・Issue24のlocal init実証と、Issue23全体の最終受入/Closeも分けて扱う。
 
 前提: 対象プロジェクトの native なツール群。補助スクリプトは Node.js 22 以上、付属 TypeScript 実例は Node.js 24 以上と `npm ci` が必要。元の `.github/skills/sdd-tdd/` 全体を対象プロジェクトの同じ場所にコピーできる。既存ファイルがあればバックアップして差分を確認し、無断上書きしない。任意の小さな [安全な導入・更新コマンド](.github/skills/sdd-tdd/references/helpers.md#安全な導入更新) は両ホスト配置のpreview、導入元識別、編集保護、更新後同一性を確認する。既存手動導入はunknown baselineから明示的に照合・採用するまで上書きしない。
 

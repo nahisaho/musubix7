@@ -12,7 +12,7 @@ Linux / Node.js 24で検証し、Node.js 22以上を前提とする。他OS/host
 
 | REQ | 条件・例と反例 | TEST / 検証 |
 |---|---|---|
-| REQ-NPM-01 | privateなmusubix7 0.1.0のbin musubix。runtime依存と自動配置lifecycleなし。未知command/optionは非zero・無書込 | TEST-NPM-CWD / TEST-NPM-ARGS、pack実検証 |
+| REQ-NPM-01 | 未公開のmusubix7 0.1.0のbin musubix。runtime依存と自動配置lifecycleなし。未知command/optionは非zero・無書込 | TEST-NPM-CWD / TEST-NPM-ARGS、pack実検証 |
 | REQ-NPM-02 | initの対象は呼出cwd。sdd-tddとexisting-code-requirementsを.github/skillsと.claude/skillsへcopyする。別project/配布source/既存文書・他Skill・code/configを変更しない | TEST-NPM-CWD、隔離tarball実検証 |
 | REQ-NPM-03 | 初回は明示initで新規作成、同一再実行はmetadata/ファイルの書込なし。既存installerのdefault、copy/link、採用手順、sdd-tdd baseline形式は互換 | TEST-NPM-CWD、既存TEST-HARD-INSTALL |
 | REQ-NPM-04 | 全Skill/hostを先行検査。後方の編集・余剰/欠落・unknown baseline・mode変更・外部/壊れたsymlink・配布sourceとのaliasを検出したら全体を非zero/無書込で拒否。unknownを黙って採用しない | TEST-NPM-PROTECT / TEST-NPM-LINKS / TEST-NPM-BASELINE |
@@ -64,3 +64,8 @@ pack/install/local npxの実出力、入力hash/command/env、前後current snap
 revision2はnative todoのmit-spec → mit-red → mit-implementation → mit-validation →
 mit-deliveryで別taskとして記録し、旧Doneを使い回さない。Issues22/24それぞれの実装結果・必須受入・
 未実施を新report/receiptへ分け、coordinatorへ最新Task/Dispatchだけで完了通知する。
+
+revision4では所有者指定のActions/token公開準備を
+[別機能の正本](npm-publish.md)で定義する。private:true仮gateを除去し、
+手動開始/version/commit照合とEnvironment運用へ置換するが、公開は実行/承認されていない。
+MIT決定、init保護、旧の未公開/ライセンス未決の履歴は不変。
