@@ -1,0 +1,30 @@
+✖ REQ-HARD-06: explicit closure and exact UTF8 byte budget reject unknown/ambiguous/cycle/missing (4.097059ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.56673
+
+✖ failing tests:
+
+test at tests/evidence.test.mjs:39:1
+✖ REQ-HARD-06: explicit closure and exact UTF8 byte budget reject unknown/ambiguous/cycle/missing (4.097059ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /日本語/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///home/nahisaho/orca/workspaces/musubix7/priority-hardening/tests/evidence.test.mjs:50:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /日本語/,
+    operator: 'match',
+    diff: 'simple'
+  }

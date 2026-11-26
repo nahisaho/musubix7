@@ -1,0 +1,26 @@
+{
+  "id": "12674dc6-b309-40c1-8a4e-f709fd93fc0e",
+  "ok": true,
+  "result": {
+    "agents": [
+      {
+        "id": "claude",
+        "name": "Claude",
+        "default": false
+      },
+      {
+        "id": "claude-agent-teams",
+        "name": "Claude Agent Teams",
+        "default": false
+      },
+      {
+        "id": "copilot",
+        "name": "GitHub Copilot",
+        "default": true
+      }
+    ]
+  },
+  "_meta": {
+    "runtimeId": "85d5883e-eabb-4c2d-bed4-9019177010e3"
+  }
+}

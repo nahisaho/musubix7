@@ -7,9 +7,33 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { snapshot } from '../.github/skills/sdd-tdd/scripts/evidence.mjs';
 import { bindContract, checkContract } from '../.github/skills/sdd-tdd/scripts/contract.mjs';
+import { checkTdd } from '../.github/skills/sdd-tdd/scripts/tdd.mjs';
+import { selectContext } from '../.github/skills/sdd-tdd/scripts/context.mjs';
 
 const script = fileURLToPath(new URL('../.github/skills/sdd-tdd/scripts/evidence.mjs', import.meta.url));
 const run = (root, ...args) => spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' });
+
+// SDD-TEST: TEST-HARD-CONTEXT-CLI
+test('REQ-HARD-06: CLI stdout itself respects exact UTF8 byte boundary without JSON overhead', (t) => {
+  const { root } = fixture(t);
+  writeFileSync(join(root, 'spec.md'), '日本語');
+  const index = { nodes: [{ id: 'one', reqs: ['REQ-X'], features: [], files: [],
+    paths: ['spec.md'], deps: [] }] };
+  writeFileSync(join(root, 'context.json'), JSON.stringify(index));
+  const expected = '## spec.md\n日本語\n';
+  const bytes = Buffer.byteLength(expected);
+  const contextScript = fileURLToPath(new URL('../.github/skills/sdd-tdd/scripts/context.mjs', import.meta.url));
+  const invoke = (limit) => spawnSync(process.execPath, [contextScript, 'context.json', 'req:REQ-X', String(limit)],
+    { cwd: root, encoding: 'utf8' });
+  const exact = invoke(bytes);
+  assert.equal(exact.status, 0, exact.stderr);
+  assert.equal(Buffer.byteLength(exact.stdout), bytes);
+  assert.equal(exact.stdout, expected);
+  const overflow = invoke(bytes - 1);
+  assert.equal(overflow.status, 1);
+  assert.equal(overflow.stdout, '');
+  assert.match(overflow.stderr, /overflow/);
+});
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'musubix7-current-'));
@@ -32,6 +56,88 @@ function fixture(t) {
   writeFileSync(current, JSON.stringify(pass));
   return { root, dir, manifest, check, pass, current, saveManifest };
 }
+
+// SDD-TEST: TEST-HARD-CONTEXT
+test('REQ-HARD-06: explicit closure and exact UTF8 byte budget reject unknown/ambiguous/cycle/missing', (t) => {
+  const { root } = fixture(t);
+  writeFileSync(join(root, 'spec.md'), '日本語\n');
+  const index = { nodes: [
+    { id: 'feature', reqs: ['REQ-X'], features: ['shopping'], files: ['src.mjs'],
+      paths: ['spec.md'], deps: ['test'] },
+    { id: 'test', reqs: [], features: [], files: ['test.mjs'], paths: ['test.mjs'], deps: [] },
+    { id: 'unrelated', reqs: [], features: [], files: [], paths: ['does-not-exist'], deps: ['unknown'] },
+  ] };
+  const result = selectContext(root, index, 'req:REQ-X', 1000);
+  assert.equal(result.ok, true);
+  assert.match(result.context, /日本語/);
+  assert.deepEqual(result.paths, ['test.mjs', 'spec.md']);
+  const bytes = Buffer.byteLength(result.context, 'utf8');
+  assert.equal(result.bytes, bytes);
+  assert.equal(selectContext(root, index, 'file:src.mjs', bytes).ok, true);
+  const overflow = selectContext(root, index, 'feature:shopping', bytes - 1);
+  assert.equal(overflow.ok, false);
+  assert.equal(overflow.complete, false);
+  assert.equal(Object.hasOwn(overflow, 'context'), false);
+  for (const selector of ['unknown', 'req:MISSING', 'file:missing', 'feature:unknown']) {
+    assert.equal(selectContext(root, index, selector, 1000).ok, false);
+  }
+  for (const mutate of [
+    (i) => { i.nodes[1].reqs = ['REQ-X']; },
+    (i) => { i.nodes[1].deps = ['feature']; },
+    (i) => { i.nodes[1].deps = ['missing']; },
+    (i) => { i.nodes[1].paths = ['missing']; },
+    (i) => { i.nodes[1].id = 'feature'; },
+  ]) {
+    const invalid = structuredClone(index);
+    mutate(invalid);
+    assert.equal(selectContext(root, invalid, 'req:REQ-X', 1000).ok, false);
+  }
+  for (const budget of [0, -1, 1.5, '1000']) {
+    assert.equal(selectContext(root, index, 'req:REQ-X', budget).ok, false);
+  }
+});
+
+// SDD-TEST: TEST-HARD-TDD
+test('REQ-HARD-03: recorded assertion Red/Green and refactor baseline reject inconsistent events', (t) => {
+  const { root } = fixture(t);
+  const event = {
+    test: 'TEST-X', command: 'node --test test.mjs', testInputs: snapshot(root, ['test.mjs']),
+    executed: true, status: 'pass', exitCode: 0, skipped: 0,
+    assertionFailures: 0, otherFailures: 0, start: 10, end: 20,
+  };
+  const record = {
+    kind: 'feature', inputs: ['src.mjs', 'test.mjs'],
+    events: [
+      { ...event, phase: 'red', status: 'fail', exitCode: 1, assertionFailures: 1 },
+      { ...event, phase: 'green', start: 21, end: 30 },
+    ],
+  };
+  const check = (r) => { r.binding = bindContract(root, r); return checkTdd(root, r); };
+  assert.equal(check(record).ok, true);
+  for (const mutate of [
+    (r) => { r.events.reverse(); },
+    (r) => { r.events[0].otherFailures = 1; },
+    (r) => { r.events[0].assertionFailures = 0; },
+    (r) => { r.events[0].exitCode = 0; },
+    (r) => { r.events[0].skipped = 1; },
+    (r) => { r.events[1].command = 'other'; },
+    (r) => { r.events[1].test = 'TEST-OTHER'; },
+    (r) => { r.events[1].start = 19; },
+    (r) => { r.events[1].testInputs = {}; },
+    (r) => { r.events[1].assertionFailures = 1; },
+    (r) => { r.events[1].executed = false; },
+  ]) {
+    const invalid = structuredClone(record);
+    mutate(invalid);
+    assert.equal(check(invalid).ok, false);
+  }
+  const refactor = { ...record, kind: 'refactor', events: [
+    { ...event, phase: 'baseline' }, { ...event, phase: 'green', start: 21, end: 30 },
+  ] };
+  assert.equal(check(refactor).ok, true);
+  writeFileSync(join(root, 'test.mjs'), 'changed test');
+  assert.equal(check(refactor).ok, false, 'even rebound record must match recorded test content');
+});
 
 test('REQ-INIT-008: manifest と check別 current の成功を受理する', (t) => {
   const { root, manifest } = fixture(t);

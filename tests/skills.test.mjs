@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { installSkill } from '../.github/skills/sdd-tdd/scripts/install.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skill = join(root, '.github', 'skills', 'sdd-tdd');
@@ -37,3 +38,54 @@ test('REQ-INIT-006: Claude 用コピーも同じ本体と helper を使える', 
   assert.equal(run.status, 0, run.stderr);
   assert.match(JSON.parse(run.stdout)['SKILL.md'], /^[a-f0-9]{64}$/);
 });
+
+  // SDD-TEST: TEST-HARD-INSTALL
+  test('REQ-HARD-04: preview no writes, safe copy/link update, edits and unknown baseline protected', (t) => {
+    const temp = mkdtempSync(join(tmpdir(), 'musubix7-install space-'));
+    t.after(() => rmSync(temp, { recursive: true, force: true }));
+    const source = join(temp, 'source skill');
+    mkdirSync(source);
+    writeFileSync(join(source, 'SKILL.md'), 'version one');
+    for (const mode of ['copy', 'link']) {
+      const target = join(temp, mode);
+      mkdirSync(target);
+      const options = { mode, identity: 'sha-one' };
+      const preview = installSkill(source, target, options);
+      assert.equal(preview.ok, true);
+      assert.deepEqual(readdirSync(target), [], 'preview writes nothing');
+      assert.equal(installSkill(source, target, { ...options, apply: true }).ok, true);
+      const copilot = join(target, '.github/skills/sdd-tdd/SKILL.md');
+      const claude = join(target, '.claude/skills/sdd-tdd/SKILL.md');
+      assert.ok(existsSync(copilot), 'apply must install Copilot Skill');
+      assert.equal(readFileSync(copilot, 'utf8'), 'version one');
+      assert.equal(readFileSync(claude, 'utf8'), 'version one');
+      assert.equal(lstatSync(dirname(claude)).isSymbolicLink(), mode === 'link');
+      writeFileSync(join(source, 'SKILL.md'), 'version two');
+      assert.equal(installSkill(source, target, { ...options, identity: 'sha-two' }).ok, true);
+      assert.equal(readFileSync(copilot, 'utf8'), 'version one', 'preview does not update');
+      assert.equal(installSkill(source, target, { ...options, identity: 'sha-two', apply: true }).ok, true);
+      assert.equal(readFileSync(claude, 'utf8'), 'version two');
+      writeFileSync(copilot, 'local edit');
+      assert.equal(installSkill(source, target, { ...options, apply: true }).ok, false);
+      assert.equal(readFileSync(copilot, 'utf8'), 'local edit');
+      writeFileSync(join(source, 'SKILL.md'), 'version one');
+    }
+    const manual = join(temp, 'manual');
+    mkdirSync(join(manual, '.github/skills'), { recursive: true });
+    mkdirSync(join(manual, '.claude/skills'), { recursive: true });
+    cpSync(source, join(manual, '.github/skills/sdd-tdd'), { recursive: true });
+    symlinkSync('../../.github/skills/sdd-tdd', join(manual, '.claude/skills/sdd-tdd'));
+    const opts = { mode: 'link', identity: 'manual-verified' };
+    assert.match(installSkill(source, manual, opts).issues.join(), /unknown baseline/);
+    assert.equal(installSkill(source, manual, { ...opts, apply: true }).ok, false);
+    assert.equal(installSkill(source, manual, { ...opts, adopt: true, apply: true }).ok, true);
+    const outside = join(temp, 'outside');
+    mkdirSync(outside);
+    const unsafe = join(temp, 'unsafe');
+    mkdirSync(unsafe);
+    symlinkSync(outside, join(unsafe, '.github'));
+    assert.equal(installSkill(source, unsafe, { ...opts, apply: true }).ok, false);
+    assert.deepEqual(readdirSync(outside), []);
+    symlinkSync(join(source, 'SKILL.md'), join(source, 'external-link'));
+    assert.equal(installSkill(source, manual, { ...opts, apply: true }).ok, false);
+  });

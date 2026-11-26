@@ -6,6 +6,8 @@ description: 新規 TypeScript/Node.js、Python、Rust 開発と、musubix7 で�
 
 明示REQ/TEST対応と変更入力bindingの任意検査は [contracts](references/contracts.md)。native計画・runner・意味レビューを置換しない。
 
+記録上のTDD順序、安全な導入/更新preview、宣言依存とUTF8 byte上限による資料選択は [helpers](references/helpers.md)。利用できないホスト/OSは未検証として残す。
+
 ユーザーの依頼と既知の情報を先に読み、通常の設計・実装判断は AI が行い、必要な仕様・設計の判断に「AI承認」と記す。人間の回答・承認を捏造しない。未解決の製品意図、必須アクセス不在、公開・リリース、破壊的データ操作、policy 弱体化などの同意が必要な場合だけ、ホストの質問手段で一度に一問尋ねる。応答できない実行環境では具体的 blocker として停止する。継続開発は musubix7 で一度完成し、仕様・テスト・完了記録がある場合に限る。仕様のない既存プロジェクトの逆仕様化・レガシー移行は対象外。
 
 1. 新規は不足だけを確認して、機能ごとの唯一の `.sdd/specs/<feature>.md` に目的、除外、観測可能な受入条件、例・反例、仮定、安定 REQ ID とテスト対応、簡潔な設計判断・AI承認を記す。完成後の変更は関連する正本・完了記録・現行コード/設定・テストを限定して読み、正本を複製しない。必要時に [interview](references/interview.md) を読む。

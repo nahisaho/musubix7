@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { inside, isObject, nonempty, snapshot, validId } from './evidence.mjs';
 
 const digest = (data) => createHash('sha256').update(data).digest('hex');
-const requireThat = (condition, message) => { if (!condition) throw new Error(message); };
+export const requireThat = (condition, message) => { if (!condition) throw new Error(message); };
 const uniqueList = (list) => Array.isArray(list) && list.length > 0 &&
   list.every(nonempty) && new Set(list).size === list.length;
 const decision = (value) => isObject(value) &&
@@ -14,6 +14,15 @@ const decision = (value) => isObject(value) &&
 export function bindContract(root, contract) {
   const { binding, ...declaration } = contract;
   return { declaration: digest(JSON.stringify(declaration)), inputs: snapshot(root, contract.inputs) };
+}
+
+export function checkBinding(root, contract, read = readFileSync) {
+  const { binding, ...declaration } = contract;
+  requireThat(isObject(binding) && binding.declaration === digest(JSON.stringify(declaration)),
+    'stale/missing declaration binding');
+  const inputs = snapshot(root, contract.inputs, read);
+  requireThat(isObject(binding.inputs) && Object.keys(binding.inputs).length === Object.keys(inputs).length &&
+    Object.keys(inputs).every((p) => binding.inputs[p] === inputs[p]), 'stale/missing input binding');
 }
 
 export function checkContract(root, contract) {
@@ -70,12 +79,7 @@ export function checkContract(root, contract) {
     }
     requireThat(uniqueList(contract.inputs) && [...required].every((p) => contract.inputs.includes(p)),
       'missing required inputs');
-    const { binding, ...declaration } = contract;
-    requireThat(isObject(binding) && binding.declaration === digest(JSON.stringify(declaration)),
-      'stale/missing declaration binding');
-    const inputs = snapshot(root, contract.inputs, read);
-    requireThat(isObject(binding.inputs) && Object.keys(binding.inputs).length === Object.keys(inputs).length &&
-      Object.keys(inputs).every((p) => binding.inputs[p] === inputs[p]), 'stale/missing input binding');
+    checkBinding(root, contract, read);
     return { ok: true, issues: [], io };
   } catch (error) {
     return { ok: false, issues: [error.message], io };

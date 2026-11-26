@@ -1,0 +1,41 @@
+GitHub Copilot CLI 1.0.116.
+Run 'copilot update' to check for updates.
+high
+fusion
+[
+  {
+    "name": "sdd-tdd",
+    "description": "新規 TypeScript/Node.js、Python、Rust 開発と、musubix7 で完成済みの仕様・テスト・完了記録を持つプロジェクトの変更単位 SDD/TDD に使う。",
+    "source": "project",
+    "path": "/home/nahisaho/orca/workspaces/musubix7/priority-hardening/.github/skills/sdd-tdd",
+    "enabled": true
+  },
+  {
+    "name": "orca-chat-visuals",
+    "description": "Show a chart, diagram, table, report or mockup inline in this Orca chat as an HTML page. Use when a visual would help the user understand your answer. Only available when the ORCA_CHAT_SCRATCH_DIR environment variable is set.",
+    "source": "custom",
+    "path": "/opt/Orca/resources/native-chat-visuals/skills/orca-chat-visuals",
+    "enabled": true
+  },
+  {
+    "name": "customize-cloud-agent",
+    "description": "Skill for customizing the Copilot cloud agent (formerly known as Copilot coding agent) environment, including copilot-setup-steps.yml configuration, preinstalling tools and dependencies, runners, and settings. Use when the user mentions copilot-setup-steps, copilot setup steps, or wants to configure the cloud agent environment.",
+    "source": "builtin",
+    "path": "/home/nahisaho/.cache/copilot/pkg/linux-x64/1.0.116/builtin/customize-cloud-agent",
+    "enabled": true
+  },
+  {
+    "name": "github-pr-media",
+    "description": "Upload an image or video to GitHub's user attachments API and embed it in a pull request description or comment. Use when asked to add screenshots, diagrams, recordings, or other media to a PR or GitHub comment.",
+    "source": "builtin",
+    "path": "/home/nahisaho/.cache/copilot/pkg/linux-x64/1.0.116/builtin/github-pr-media",
+    "enabled": true
+  },
+  {
+    "name": "pr-stack",
+    "description": "Manage GitHub pull request stacks. Use before merging or landing a PR and its dependencies (including partial merges), or creating, splitting, extending, restacking, or rebasing dependent PRs. Uses Git branches/worktrees and native GitHub Stack linking; not for independent PRs.",
+    "source": "builtin",
+    "path": "/home/nahisaho/.cache/copilot/pkg/linux-x64/1.0.116/builtin/pr-stack",
+    "enabled": true
+  }
+]

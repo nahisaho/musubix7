@@ -1,0 +1,19 @@
+{
+  "id": "local",
+  "ok": true,
+  "result": {
+    "hosts": [
+      {
+        "kind": "local",
+        "name": "this machine",
+        "id": "local",
+        "selector": "--host local",
+        "machineName": "MINIPC-PN51",
+        "platform": "linux"
+      }
+    ]
+  },
+  "_meta": {
+    "runtimeId": "local"
+  }
+}

@@ -6,7 +6,7 @@
 
 ## 導入と呼び出し
 
-前提: 対象プロジェクトの native なツール群。補助スクリプトは Node.js 22 以上、付属 TypeScript 実例は Node.js 24 以上と `npm ci` が必要。独自 installer はない。元の `.github/skills/sdd-tdd/` 全体を対象プロジェクトの同じ場所にコピーする。既存ファイルがあればバックアップして差分を確認し、無断上書きしない。
+前提: 対象プロジェクトの native なツール群。補助スクリプトは Node.js 22 以上、付属 TypeScript 実例は Node.js 24 以上と `npm ci` が必要。元の `.github/skills/sdd-tdd/` 全体を対象プロジェクトの同じ場所にコピーできる。既存ファイルがあればバックアップして差分を確認し、無断上書きしない。任意の小さな [安全な導入・更新コマンド](.github/skills/sdd-tdd/references/helpers.md#安全な導入更新) は両ホスト配置のpreview、導入元識別、編集保護、更新後同一性を確認する。既存手動導入はunknown baselineから明示的に照合・採用するまで上書きしない。
 
 | ホスト | 発見場所と利用 |
 |---|---|
@@ -32,6 +32,8 @@ Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 ## 作業の流れ
 
 任意の [明示REQ/TEST・変更照合](.github/skills/sdd-tdd/references/contracts.md) を追加した。既存manifestや手動利用を変更せず、小さな対象宣言と現在入力だけを検査する。意味的正しさや実行の証明ではない。
+
+[TDD記録・選択context補助](.github/skills/sdd-tdd/references/helpers.md) も任意。TDD順序はagent提供記録の検査、contextは明示selector/宣言depsだけでUTF8実bytesを制限し、不明/循環/overflowを完全成功にしない。
 
 1. 欠けた意図だけを一問ずつ確認し、通常は妥当な仮定を AI が記録して自走する。機能ごとに `.sdd/specs/<feature>.md` を唯一の仕様とし、目的・除外・受入条件・例・反例・仮定・REQ ID・テスト対応・設計判断・AI承認を記す。
 2. ホストの計画機能に依存と完了条件・進捗を記す。runner はプロジェクトの標準を使い、assertion Red、同一テストの Green、必要な Refactor を確認する。
