@@ -33,14 +33,34 @@ const extractionSkill = join(root, '.github', 'skills', 'existing-code-requireme
 
 // SDD-TEST: TEST-ECR-ENTRY
 test('REQ-ECR: independent optional Skill and protected host installation are discoverable', () => {
-  const readme = readFileSync(join(root, 'README.md'), 'utf8');
-  assert.match(readme, /existing-code-requirements/, 'README must expose the separate optional Skill');
   verifySkill(extractionSkill, 'existing-code-requirements', false);
-  for (const text of ['.github/skills/existing-code-requirements', '.claude/skills/existing-code-requirements',
-    'sdd-tdd専用', '自動前処理', '上書き']) {
-    assert.ok(readme.includes(text), `README missing installation boundary: ${text}`);
+  for (const [file, boundaries] of [
+    ['README.md', [/sdd-tdd-only/, /not an automatic preprocessing step/,
+      /no force option or automatic overwrite/, /with specifications, tests, and Done records/]],
+    ['README-ja.md', [/sdd-tdd専用/, /自動前処理ではありません/,
+      /forceや自動上書きはありません/, /仕様・テスト・完了記録を持つ/]],
+  ]) {
+    const readme = readFileSync(join(root, file), 'utf8');
+    for (const text of ['.github/skills/existing-code-requirements', '.claude/skills/existing-code-requirements']) {
+      assert.ok(readme.includes(text), `${file} missing installation destination: ${text}`);
+    }
+    for (const boundary of boundaries) assert.match(readme, boundary, `${file} missing safety boundary`);
   }
-  assert.match(readme, /仕様・テスト・完了記録を持つ/);
+});
+
+test('bilingual READMEs keep installation commands equivalent and local links resolvable', () => {
+  const documents = ['README.md', 'README-ja.md'].map((file) => readFileSync(join(root, file), 'utf8'));
+  const commands = (text) => [...text.matchAll(/```sh\n([\s\S]*?)\n```/g)].map((match) => match[1]);
+  assert.deepEqual(commands(documents[0]), commands(documents[1]));
+  assert.match(documents[0], /\]\(README-ja\.md\)/);
+  assert.match(documents[1], /\]\(README\.md\)/);
+  for (const text of documents) {
+    for (const match of text.matchAll(/\]\(([^)]+)\)/g)) {
+      if (!/^(?:https?:|#)/.test(match[1])) {
+        assert.ok(existsSync(resolve(root, match[1].split('#')[0])), `README link missing: ${match[1]}`);
+      }
+    }
+  }
 });
 
 // SDD-TEST: TEST-ECR-EVIDENCE
@@ -76,9 +96,14 @@ test('REQ-ECR-refactor: explicit opt-in defines preservation and actual Green ba
     '新Skill内の限定refactor契約', '完成記録']) {
     assert.ok(entry.includes(text), `Skill missing opt-in preservation contract: ${text}`);
   }
-  const readme = readFileSync(join(root, 'README.md'), 'utf8');
-  assert.match(readme, /明示指示がある場合だけ/);
-  assert.doesNotMatch(readme, /所有者回答は未確定/);
+  for (const [file, optIn] of [
+    ['README.md', /Refactoring requires a separate explicit instruction/],
+    ['README-ja.md', /明示指示がある場合だけ/],
+  ]) {
+    const readme = readFileSync(join(root, file), 'utf8');
+    assert.match(readme, optIn);
+    assert.doesNotMatch(readme, /所有者回答は未確定/);
+  }
 });
 
 // SDD-TEST: TEST-ECR-REFACTOR-STOP

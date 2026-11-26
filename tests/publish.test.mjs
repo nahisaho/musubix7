@@ -57,7 +57,7 @@ test('publish guard accepts exactly the verified tarball and rejects version, co
   const packed = join(temp, 'packed');
   const extracted = join(temp, 'extracted');
   for (const dir of [source, packed, extracted]) mkdirSync(dir);
-  for (const path of ['package.json', 'README.md', 'LICENSE', 'bin', '.github/skills']) {
+  for (const path of ['package.json', 'README.md', 'README-ja.md', 'LICENSE', 'bin', '.github/skills']) {
     cpSync(join(root, path), join(source, path), { recursive: true });
   }
   const command = (name, args, cwd = source) => {
@@ -75,6 +75,16 @@ test('publish guard accepts exactly the verified tarball and rejects version, co
   const archive = join(packed, pack.filename);
   const original = readFileSync(archive);
   assert.equal(checkPackage(source, manifest, pack.version), archive);
+  const packedFiles = new Set(pack.files.map((entry) => entry.path));
+  for (const file of ['README.md', 'README-ja.md']) {
+    assert.ok(packedFiles.has(file), `${file} must ship with the package`);
+    const text = readFileSync(join(source, file), 'utf8');
+    for (const match of text.matchAll(/\]\(([^)]+)\)/g)) {
+      if (!/^(?:https?:|#)/.test(match[1])) {
+        assert.ok(packedFiles.has(match[1].split('#')[0]), `${file} links outside package: ${match[1]}`);
+      }
+    }
+  }
   assert.throws(() => checkPackage(source, manifest, 'not-this-version'), /version/);
   assert.deepEqual(readFileSync(archive), original, 'guard must not rewrite the tarball');
   command('tar', ['-xzf', archive, '-C', extracted]);
@@ -83,11 +93,12 @@ test('publish guard accepts exactly the verified tarball and rejects version, co
   const originalLicense = readFileSync(license);
   mkdirSync(join(extracted, 'package/.sdd'));
   writeFileSync(join(extracted, 'package/.sdd/not-for-distribution'), 'unwanted audit data');
-  for (const change of ['content', 'extra', 'missing']) {
+  for (const change of ['content', 'extra', 'missing', 'missing-translation']) {
     await t.test(change, () => {
       writeFileSync(license, change === 'content' ? 'modified license' : originalLicense);
       const entries = change === 'extra' ? [...paths, 'package/.sdd/not-for-distribution'] :
-        change === 'missing' ? paths.filter((p) => p !== 'package/.github/skills/sdd-tdd/LICENSE') : paths;
+        change === 'missing' ? paths.filter((p) => p !== 'package/.github/skills/sdd-tdd/LICENSE') :
+          change === 'missing-translation' ? paths.filter((p) => p !== 'package/README-ja.md') : paths;
       command('tar', ['-czf', archive, '-C', extracted, ...entries]);
       assert.throws(() => checkPackage(source, manifest, pack.version), /content|files|allowlist|license/);
     });

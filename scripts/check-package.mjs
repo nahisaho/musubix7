@@ -24,7 +24,7 @@ export function checkPackage(root, manifest, version) {
   assert.equal(pack.version, version, 'packed version differs');
   assert.equal(pack.filename, `musubix7-${version}.tgz`, 'unexpected tarball filename');
   const archive = resolve(dirname(manifest), pack.filename);
-  const expected = ['LICENSE', 'README.md', 'package.json', 'bin/musubix.mjs'];
+  const expected = ['LICENSE', 'README.md', 'README-ja.md', 'package.json', 'bin/musubix.mjs'];
   const skills = ['sdd-tdd', 'existing-code-requirements'];
   const walk = (path) => {
     for (const name of readdirSync(resolve(root, path)).sort()) {

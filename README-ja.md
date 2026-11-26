@@ -1,0 +1,190 @@
+# musubix7
+
+**仕様駆動開発（SDD）とテスト駆動開発（TDD）によるAIコーディングを支援するAgent Skills。**  
+GitHub Copilot CLIまたはClaude Codeで利用可能です。
+
+[English](README.md) | 日本語
+
+musubix7は、要件の確認、仕様、計画、テスト、完了判断をつなぐ**プロセスハーネス**です。
+独自のモデルやエージェント実行基盤ではありません。コーディング、テスト実行、計画、承認操作は
+利用するホストCLIに委ねます。**どちらか片方のホストだけで利用できます。**
+
+
+## Skillを選ぶ
+
+
+| Skill                                                                              | 使う場面                                                                                        |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [`sdd-tdd`](.github/skills/sdd-tdd/SKILL.md)                                       | ゼロからの開発、またはmusubix7で一度完成し、仕様・テスト・完了記録を持つ対象の変更単位SDD/TDD。明示対象はTypeScript/Node.js、Python、Rust。 |
+| [`existing-code-requirements`](.github/skills/existing-code-requirements/SKILL.md) | 既存コードを限定読取し、根拠付きの要件定義書ドラフトを作成。既定はread-onlyの調査・文書化であり、対象source/test/configは変更しません。           |
+
+
+ECRは新規開発の自動前処理ではありません。ドラフトを作るだけでは`sdd-tdd`の完成済み条件を満たしません。
+手順の一部は言語非依存ですが、他言語への対応・実証を約束するものではありません。
+スキルやhelperはエージェントの判断・実行を保証するsecurity boundaryではありません。
+AIの通常判断は「AI承認」と記し、人間承認を偽りません。未解決の意図や必要な高リスク同意はblockerとして残します。
+
+## インストール
+
+### 前提
+
+
+| 用途       | 必要なもの                                                                                                                                                                                                                                        |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ホスト      | [GitHub Copilot CLIの導入・認証](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started)、または[Claude Codeの導入](https://code.claude.com/docs/en/setup)・[認証](https://code.claude.com/docs/en/authentication)。利用権限と認証は各ホストで別途準備します。 |
+| 下記の配置CLI | Node.js **22以上**。npm手順にはnpm、Git手順にはGitも必要です。Skill本文を読むだけならNode/npmは不要ですが、同梱helperにはNode.js 22以上が必要です。                                                                                                                                        |
+| 開発対象     | そのプロジェクト標準の言語ツール・テストrunner。付属TypeScript例の再現は別途Node.js **24以上**と`npm ci`が必要です。                                                                                                                                                                |
+| 書込権限     | 導入先プロジェクトrootの`.github/skills/`、`.claude/skills/`、`.sdd/`。共有CLI設定や認証を変更する必要はありません。                                                                                                                                                           |
+
+
+### 今使える方法：mainのGitソース
+
+**導入先プロジェクトのrootから**、未使用の隣接ディレクトリを取得先にして実行します。
+`main`のソースには既存の`bin/musubix.mjs`があります。registry packageは実行しません。
+
+```sh
+git clone --branch main --single-branch https://github.com/nahisaho/musubix7.git ../musubix7-skills &&
+git -C ../musubix7-skills rev-parse HEAD &&
+node ../musubix7-skills/bin/musubix.mjs init
+```
+
+取得先を変更する場合は3行すべてのパスを揃えてください。表示される導入元commitを控え、
+最後のコマンドも導入先rootで実行します。**この再構成したREADMEは後続の変更であり、既存tagの成果物には含まれません。**
+
+### npm：CLI対応のlatest公開後の方法
+
+2026-11-27の公開metadataでは`latest`は**0.1.0**で、0.1.1は未公開です。
+公開済み0.1.0はCLI等を欠く旧配布物のため、この導入には使えません。
+[npmの0.1.1](https://www.npmjs.com/package/musubix7/v/0.1.1)と
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.1)は別々に確認してください。
+候補0.1.1の公開処理はEOTPで停止しており、Releaseはdraftです。
+
+**現在のlatestでは実行しないでください。latestがCLI対応の訂正版になったことを確認した後にだけ**、
+導入先プロジェクトrootで実行します。
+
+```sh
+npm install musubix7@latest && npx musubix init
+```
+
+package名は`musubix7`、bin名は`musubix`です。`@latest`は数値版を指定せずnpmの最新版を選びます。
+`&&`でinstall失敗時に`npx`が実行されないようにしています。
+導入したpackageにローカルの`musubix`実行ファイルが必要です。実行ファイルがない状態で
+`npx`を実行したり、無関係な同名packageを代用として取得したりしないでください。
+
+### 配置先と安全な再実行
+
+`musubix init`は**呼出cwd**へ両Skillをコピーします。ホスト選択optionはありません。
+
+
+| Skill                        | Copilot CLI                                  | Claude Code                                  |
+| ---------------------------- | -------------------------------------------- | -------------------------------------------- |
+| `sdd-tdd`                    | `.github/skills/sdd-tdd/`                    | `.claude/skills/sdd-tdd/`                    |
+| `existing-code-requirements` | `.github/skills/existing-code-requirements/` | `.claude/skills/existing-code-requirements/` |
+
+
+導入baselineは`.sdd/skill-install.json`と`.sdd/skill-install-existing-code-requirements.json`です。
+同一source・identity・配置・baselineの再実行は書込なしです。既存の手動配置は同一内容でも
+unknown baselineとして停止し、ローカル編集、余剰・欠落、mode変更、危険なリンクも非zeroで拒否します。
+元ファイルとmetadataを保全して差分を確認してください。forceや自動上書きはありません。
+他writerと同時に実行しないでください。全配置を先行検査しますが完全な原子性は保証せず、
+途中I/O失敗は`incomplete: true`として報告し、書込済みを自動rollbackしません。
+
+`init`はgit操作、依存install、Skillの実行、共有設定・認証の変更を行いません。
+片ホストだけに手動導入する場合は、確認したソースの各Skillディレクトリ**全体**を上表の必要な場所へコピーし、
+既存のファイル・ディレクトリ・壊れたリンクを含むリンクがあれば停止して差分を確認します。
+Claudeの相対リンク方式や更新preview→確認→applyは
+[導入helperの説明](.github/skills/sdd-tdd/references/helpers.md#安全な導入更新)を参照してください。
+その位置引数CLIは**sdd-tdd専用**であり、ECRのソースを渡してはいけません。
+コピーは自動同期されないため、更新時も導入元の版と両配置の編集差分を確認します。
+
+導入先rootで`copilot`または`claude`を起動します。Copilotでは`copilot skill list`で配置を確認できます。
+対話で`/sdd-tdd`、`/existing-code-requirements`、またはSkill名を明示した自然言語を使い、
+対象の`SKILL.md`が読み込まれたことを確認してください。配置・発見だけでは手順の実行成功ではありません。
+
+## ゼロから開発する
+
+`sdd-tdd`を明示し、最初の小さな機能から始めます。
+
+1. 目的・成功条件・対象外を確認し、判断に影響する不明点だけを解決します。
+2. `.sdd/specs/<feature>.md`に唯一の仕様、受入条件、例・反例、安定REQ IDとテスト対応を記します。
+3. ホストの計画機能で依存・完了条件を整理し、プロジェクト標準runnerで意味あるassertionの**Red**を実行します。
+4. **同じテスト**を最小実装で**Green**にし、必要ならrefactorと影響する回帰を行います。
+5. 仕様・実装・テストを照合し、必要な検証・証拠・レビューを揃えてDoneを記録します。失敗・skip・未実施は成功にしません。
+
+依頼例（コピーして調整してください）：
+
+```text
+sdd-tddを使い、このrootでTypeScriptの割引計算をゼロから作ってください。
+金額は0以上の整数、割引率は0〜100の整数とし、割引後の金額は小数点以下を切り捨てます。
+範囲外は拒否し、UI・DB・公開は対象外です。不明点だけを確認し、仕様と受入条件を先に定義してください。
+ホストの計画、実assertion Red、同じテストのGreen、必要な回帰と証拠、Doneまで進め、
+実行済・再利用・未実施を区別してください。
+```
+
+環境・import・compilerの失敗やskipはTDDのRedではありません。
+詳細は[ワークフロー](.github/skills/sdd-tdd/references/workflow.md)と
+[検証](.github/skills/sdd-tdd/references/verification.md)を参照してください。
+
+## 既存コードから要件を整理し、機能を追加する
+
+まず`existing-code-requirements`で**読取範囲と出力先**を指定します。
+観測事実・推定意図・未知・要求された将来状態を分け、path・symbol・test等の根拠を残します。
+既存正本・ID・ユーザー編集は保全し、未実行testを成功や正しい業務要件の証拠にしません。
+
+```text
+existing-code-requirementsを使い、このrootの既存割引機能から要件ドラフトを作ってください。
+入口はsrc/discount.ts、読取はsrc/discount.ts、tests/discount.test.ts、
+既存の.sdd/specs/discount.mdと直接参照する設定のみ、合計最大800行です。
+出力は.sdd/specs/discount.mdとし、既存文書・ID・編集を保全して限定差分にしてください。
+観測事実・推定意図・未知・要求された将来状態と根拠を分け、
+未知や矛盾、未実行テストを明記してください。source/test/configは変更せず、
+不足する読取範囲があれば拡大前に止めて報告してください。
+```
+
+例のパスは自分のプロジェクトに置き換えてください。ドラフト後は意図・矛盾を解決し、
+不足する要件と実testsを補い、必要なテストを**実行**して検証gapを明示します。
+musubix7で仕様・テスト・Doneが揃った完成baselineを**実際に確立してから**、変更単位SDD/TDDへ進みます。
+baselineが不足する間は先に補うか、未完として残してください。ドラフトだけで完成済みgateは通りません。
+その後の依頼例：
+
+```text
+仕様・実テスト・Doneで確認した完成baselineを照合してから、sdd-tddで変更DISCOUNT-002を進めてください。
+割引率の上限を50に変更します。旧DoneとREQ IDを保全し、影響する正本・受入・ホスト計画を先に更新して、
+新しい期待のassertion Red→同じテストGreen→必要な回帰と証拠→この変更のDoneを記録してください。
+完成baselineが確認できなければ機能追加を始めず、不足を報告してください。
+```
+
+**refactorは別の明示指示がある場合だけ**です。許可範囲と保つ挙動を定め、実際のGreen baselineを確認してから、
+限定変更→同じテストと必要な回帰のGreenという**Green→Green**で進めます。
+baselineが失敗・欠落・skip・実行不能なら該当コードを変更しません。これは機能追加のRed→Greenとは別であり、
+人工Redや都合のよいテスト期待の変更をしません。
+
+## 対応範囲と確認水準
+
+上の依頼文は**利用例**であり、今回新たに実行した実証ではありません。
+文書上の対応、配置検査、手動適用、native実セッションを区別します。
+
+
+| 区分           | 範囲・制限                                                                                                                      |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| 対応するホスト      | Copilot CLIとClaude Code。同じSkill本文を利用し、具体的な機能・権限はホストの版と設定に従います。                                                             |
+| 配置の実証        | 従来のローカルtarball導入はLinux / Node.js 24で確認。Node.js 22の下限や全OSでの実証ではありません。                                                       |
+| 従来のSDD/TDD実証 | LinuxのCopilotとClaude Codeで発見・読込・新規/継続変更の実assertion Red→同一test Greenを確認した記録があります。最新版の全native triggerを再実証したものではありません。        |
+| ECRの実証       | Copilot ACPで明示読取・手動適用による文書化、明示refactor、baseline失敗時の停止。最新版のnative自動trigger・Claude・全OS実行は未実証です。                              |
+| 将来の確認        | macOS/native Windowsは[既存の追跡先 #15](https://github.com/nahisaho/musubix7/issues/15)でpending。WSL専用実機も未実証であり、今回の必須gateに追加しません。 |
+
+
+履歴と詳しい限界：
+[SDD/TDDホスト記録](https://github.com/nahisaho/musubix7/blob/724998279e5221b2a9f7bccb63caec511809bfa5/artifacts/item9/host-check.md)、
+[ECR記録](https://github.com/nahisaho/musubix7/blob/724998279e5221b2a9f7bccb63caec511809bfa5/artifacts/item17-refactor/report.md)、
+[3言語の例](https://github.com/nahisaho/musubix7/blob/724998279e5221b2a9f7bccb63caec511809bfa5/examples/README.md)。
+これらはnpm非同梱のため固定Gitソースへリンクしています。
+[ホスト差分](.github/skills/sdd-tdd/references/hosts.md)の「Claude実セッション未検証」は当時の記録であり、
+後のLinux実証は上表・記録を参照してください。過去の成功を最新版の成功に読み替えません。
+
+## ライセンス
+
+musubix7のコード・Skill・文書・例は、別途表示のあるものを除き[MIT License](LICENSE)です。
+Skillディレクトリ全体と同梱`LICENSE`をコピーし、コピー・改変・再配布時には著作権表示と許諾表示を保持してください。
+`init`も各Skillへ表示を配置し、導入先プロジェクトのライセンスは変更しません。
+依存・第三者由来のものはそれぞれの条件に従います。
