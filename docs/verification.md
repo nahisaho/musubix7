@@ -1,6 +1,6 @@
 # 検証と実測
 
-正本: [initial-harness](../.sdd/specs/initial-harness.md)。すべて Linux native、2026-11-26、Node 24.22.1、npm 11.19.1、Python 3.14.4、Rust/Cargo 1.99.0。macOS、Windows、WSL、Claude 実セッションは未実施。
+正本: harness は [initial-harness](../.sdd/specs/initial-harness.md)、3言語共通デモは [discount](../.sdd/specs/discount.md)。すべて Linux native、2026-11-26、Node 24.22.1、npm 11.19.1、Python 3.14.4、Rust/Cargo 1.99.0。macOS、Windows、WSL、Claude 実セッションは未実施。
 
 ## TDD の実行記録
 
@@ -11,7 +11,7 @@
 | Python | `cd examples/python && python3 -m unittest -v test_discount`: 1件失敗、`0 != 10` | 同コマンド: 1件成功 |
 | Rust | `cd examples/rust && cargo test --offline`: 1件失敗、`left: 0, right: 10` | 同コマンド: 1件成功、無視0。`cargo check --offline` 成功 |
 
-3例とも受入条件は「100以上なら10、それ以外なら0」、反例は100で0を返すこと。stub は既存挙動の characterization ではなく未実装の新規機能。Green のテストは Red 時の期待値と同一。
+3例とも [discount 正本の REQ と各言語テスト mapping](../.sdd/specs/discount.md) に対応する。stub は既存挙動の characterization ではなく未実装の新規機能。Green のテストは Red 時の期待値と同一。ただし **正本・安定IDの集約は `0165d5d` 後の受入仕上げで補完**した。当初からこの単独正本を先に作った spec-first flow の実証とはしない。上表は元の実行履歴であり、今回新しい Red を実行した記録ではない。
 
 その後追加した CLI 回帰は、テストの正規表現誤記により 8件中1件が失敗した。`\nstest` の余分な `s` を修正して同じ結合コマンドで8件成功。これは製品ロジックの Red ではなく、テスト誤記の修正として扱う。
 
@@ -39,3 +39,13 @@
 | staged 最終統合 | 上記 full と同一（計11テスト＋3静的チェック） | 1.695秒、staged 合計2.134秒 |
 
 全コマンド exit 0。比較の full 3回は計測のための反復であり、通常作業で毎回全 gate を要求するものではない。ボトルネックはこの測定では TypeScript typecheck（各 full 1.034〜1.359秒）。初期のローカル目標は **この helper 単独変更の warm 編集ループを 0.5秒以内** とする（観測 0.209秒）。異なる環境・変更では保証値ではなく、影響範囲の拡大が必要なら速度より検証を優先する。共通設定や依存、影響不明の場合に編集ループを必ず6件に固定する意味ではない。
+
+## 受入仕上げ（同一セッション）
+
+`0165d5d` 後、2026-11-26。`copilot config fusionTier` / `copilot config model` を再読し `high` / `fusion` を確認。新たな実装担当は起動していない。
+
+- **Skill 実利用:** native `skill` tool で `sdd-tdd` をロード成功。今の依頼・正本・Git 状態を照合し、native `sql` の todo/依存/完了条件で仕上げを計画、影響範囲を文書・スキル参照に絞り、結果の再利用と引継ぎを確認する手順に適用した。前回の発見確認・コピー検査と区別する。対話 UI の slash 入力、Claude 実セッションは試していない。
+- **独立レビュー:** native `code-review` を読取専用で一度だけ実施。対象は `0165d5d` の evidence helper、focused test、検証手順。missing/failed/skipped/unexecuted/stale の誤受理・誤拒否を確認し、「高確度の実害に当たる指摘なし」。未解決指摘なし、修正 diff なし、形式的再レビューなし。実装ワーカーは使っていない。
+- **ホスト差分:** [hosts](../.github/skills/sdd-tdd/references/hosts.md) に質問・計画・レビュー・セッション/圧縮と fallback を追加。Copilot 内蔵ドキュメント、Claude 公式 tools/commands/CLI 情報の確認と実利用の範囲を区別した。
+- **再利用:** helper の実装・既存6テストと3言語の実装・テスト・設定・lock は `0165d5d` から変更なし。既存の Node evidence 6件・構文チェック、各言語テストと型/コンパイル検査の成功を再利用する。新しい正本は元テストの既知の条件を集約しただけで、挙動・期待値の変更なしを目視照合した。これを新正本に対する新規実行済み evidence や新たな Red と呼ばない。full/staged の実測値は前回の履歴であり、今回は再測定しない。
+- **今回実行:** `node --test tests/skills.test.mjs` は2件成功、失敗・skip 0、exit 0（132.013119ms）。追加した参照を含むメタデータ・相対参照と Claude 用コピー/helper 起動を確認した。`git diff --exit-code 0165d5d -- .github/skills/sdd-tdd/scripts tests examples/typescript examples/python examples/rust` は差分なし・exit 0で、上記の再利用対象が未変更と確認できた。`git diff --check` は成功。使い捨ての `node --input-type=module` によるローカル Markdown 参照先チェックは11ファイル・32リンク成功（anchor と外部 URL の全件検査は対象外）。恒久的な checker や framework は追加していない。

@@ -13,4 +13,4 @@ description: 新規 TypeScript/Node.js、Python、Rust プロジェクトの要�
 5. リスクと差分に比例してレビューし、project 自身の必須 tests、typecheck、lint、format check を適用される範囲で実行する。未実施・失敗・skip・不明・古い必須結果を完了にしない。重大な設計リスクは可能ならホストの独立レビューを使い、未解決事項と修正差分だけを再確認する。検証の機械的な整合確認には [evidence helper](references/verification.md) を任意に使えるが、意味的正しさは判断する。
 6. 中断時・完了時に、正本への参照、未完了、決定、実際の結果、入力、残リスク、次の操作を短く引き継ぐ。再開時は現在の差分と入力を照合し、stale や不明な結果を再実行する。
 
-ファイル操作・検索・コマンド・計画・レビュー・セッションとコンテキスト圧縮はホストの機能を使う。Copilot CLI ではプロジェクトの `.github/skills/` から `/sdd-tdd`、Claude Code では `.claude/skills/` から `/sdd-tdd`。モデルや承認操作を他ホストから強制しない。指示や helper は改ざん不能の security boundary ではない。
+ファイル操作・検索・コマンド・計画・レビュー・セッションとコンテキスト圧縮はホストの機能を使う。Copilot CLI ではプロジェクトの `.github/skills/` から `/sdd-tdd`、Claude Code では `.claude/skills/` から `/sdd-tdd`。具体的な質問・計画・レビュー・セッション操作と利用不能時の扱いは必要時に [ホスト差分](references/hosts.md) を読む。モデルや承認操作を他ホストから強制しない。指示や helper は改ざん不能の security boundary ではない。

@@ -1,7 +1,8 @@
 # 引継ぎ
 
-- 正本: `.sdd/specs/initial-harness.md`、判断は AI承認。共通本体 `.github/skills/sdd-tdd/`、Claude はリンクまたはコピー。
-- 未完了: 本スコープの実装上の未完了なし。macOS、native Windows、WSL、Claude 実セッションは未実施であり、実行を主張しない。
-- 実行済: `docs/verification.md` の Red/Green、Linux の全体 gate、影響回帰、warm 実測、Copilot スキル発見。過去のテスト誤記の失敗も同記録に保持。
-- 再利用: なし。未実施環境・外部依存・実行記録の真正性は helper では検証しない。
+- 正本: `.sdd/specs/initial-harness.md` とデモ一機能の `.sdd/specs/discount.md`、判断は AI承認。デモ正本は元の Red/Green と `0165d5d` より後の文書補完であり、当初から spec-first だったとはしない。
+- 決定: 共通本体 `.github/skills/sdd-tdd/`、Claude はリンクまたはコピー。質問・計画・レビュー・セッション/圧縮と fallback は同スキルの `references/hosts.md`。別実装担当なし。
+- 未完了・制限: 本受入仕上げの未解決指摘なし。macOS、native Windows、WSL、Claude 実セッションは未実施。Copilot の対話 UI slash 入力、質問フォーム、セッション圧縮の実行も本仕上げでは試していない。
+- 今回実行済: native `skill` tool で `sdd-tdd` をロードして完了確認に適用。独立 native `code-review` 一度は高確度の実害指摘なし、修正なし。`node --test tests/skills.test.mjs` は2件成功・skip 0。ローカル文書参照先と `git diff --check` も成功。詳細は `docs/verification.md`。
+- 再利用: `0165d5d` の evidence 6件・構文チェックと3言語テスト・型/コンパイル検査。実装・テスト・設定・lock が未変更で挙動・期待値も変更なしと照合した。Red/Green と全体 gate、warm 実測は前回の履歴であり今回の新規実行ではない。過去のテスト誤記の失敗も保持。実行記録の真正性・未宣言の入力は helper では検証しない。
 - 再開時: Git 差分と正本、必須チェックの範囲、入力・環境を照合し、関連変更や不明な依存があれば検証を広げる。未検証 OS/ホストでの検証は README の手順から実施する。

@@ -27,13 +27,13 @@ New-Item -ItemType Directory -Force .claude/skills | Out-Null
 Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 ```
 
-各ホストで `新しい機能を SDD/TDD で開発して` と依頼し、スキルが読み込まれること、正本と実行結果を生成することを確認する。Copilot の発見は本リポジトリで実確認済み。Claude のコピーと参照解決はローカルテスト済みだが **Claude 実セッションは未検証**。発見順序・呼び出しは [Copilot CLI skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) と [Claude Code skills](https://code.claude.com/docs/en/skills) を参照。
+各ホストで `新しい機能を SDD/TDD で開発して` と依頼し、スキルが読み込まれること、正本と実行結果を生成することを確認する。Copilot の発見は本リポジトリで実確認済み。受入仕上げでは、この同一 Copilot セッションの native skill tool で `sdd-tdd` をロードし、正本照合・影響判断・完了確認に実際に適用した（対話 UI の `/sdd-tdd` 入力試験ではない）。Claude のコピーと参照解決はローカルテスト済みだが **Claude 実セッションは未検証**。質問・計画・レビュー・セッション/圧縮と利用不能時の扱いは [ホスト差分](.github/skills/sdd-tdd/references/hosts.md)。発見順序・呼び出しは [Copilot CLI skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) と [Claude Code skills](https://code.claude.com/docs/en/skills) を参照。
 
 ## 作業の流れ
 
 1. 欠けた意図だけを一問ずつ確認し、通常は妥当な仮定を AI が記録して自走する。機能ごとに `.sdd/specs/<feature>.md` を唯一の仕様とし、目的・除外・受入条件・例・反例・仮定・REQ ID・テスト対応・設計判断・AI承認を記す。
 2. ホストの計画機能に依存と完了条件・進捗を記す。runner はプロジェクトの標準を使い、assertion Red、同一テストの Green、必要な Refactor を確認する。
-3. 変更影響を判断し、テスト・仕様・実装を照合する。検証の段階と evidence の扱いは [検証手順](.github/skills/sdd-tdd/references/verification.md)、実例は [実行記録](docs/verification.md)。
+3. 変更影響を判断し、テスト・仕様・実装を照合する。検証の段階と evidence の扱いは [検証手順](.github/skills/sdd-tdd/references/verification.md)、実例は [3言語デモ](examples/README.md) と [実行記録](docs/verification.md)。デモの [共通正本](.sdd/specs/discount.md) は元の Red/Green 後に補完したもので、最初から spec-first だったとは主張しない。
 4. 完了前に必須チェックの結果とリスク比例レビューを確認し、引継ぎに実行済・再利用・未実施と未完了を残す。helper は宣言されたファイルの内容と手動記録を照合するだけで、自動影響解析や実行証明はしない。
 
 | 段階 | 実施範囲 |
