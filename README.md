@@ -50,17 +50,20 @@ ln -s ../../.github/skills/existing-code-requirements .claude/skills/existing-co
 
 ### npmによる両Skillの配置
 
-**現在はnpm registry未公開。licenseは所有者がMITを選択済み（#22）。
-公開はGitHub Actionsの明示的な手動開始だけで行う（下記）。**
-公開権限・名義・名前の空きは未確認。公開後はNode.js 22以上の環境で、導入したい
+**0.1.0は対象を限定した初回preview（MIT）。正規branchは`main`、版は`v0.1.0`。
+公開状況は[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.0)と
+[npmの0.1.0](https://www.npmjs.com/package/musubix7/v/0.1.0)を別々に確認する。**
+この案内の準備時点ではregistry未公開であり、公開成功を先取りしない。
+公開はGitHub Actionsの明示的な手動開始だけで行う（下記）。
+公開後はNode.js 22以上の環境で、導入したい
 プロジェクトのrootから次を**順次**実行する（`&`による並列起動ではない）。
 
 ```sh
-npm install musubix7 && npx musubix init
+npm install musubix7@0.1.0 && npx musubix init
 ```
 
-`musubix7`がpackage名、`musubix`がlocal bin名。現時点で上のregistry installの
-成功は実証していない。同名の未確認packageを代用せず、ローカル配布物の確認には
+`musubix7`がpackage名、`musubix`がlocal bin名。公開前のlocal検証とregistry installの
+成功は別である。同名の未確認packageを代用せず、ローカル配布物の確認には
 このcheckoutで作ったtarballを使う。
 
 ```sh
@@ -93,16 +96,23 @@ native hostでのSkill実行を実証したものではない。配布物は両S
 reference/scriptと各LICENSE、bin、README/package/root LICENSEのみで、以下の開発用証跡・examples等は
 checkout側に残し、npmには同梱しない。
 
-### 公開担当者向け: GitHub Actionsのみ（未実行）
+Copilot CLI / Claude Codeの**どちらか片方だけで利用できる**。両hostを同時に使う必要はない。
+対象は新規TypeScript/Node.js・Python・Rust開発、完成記録のある対象の継続開発、
+独立ECRの限定読取であり、全OS/言語/native hostでの実証や本番適合を保証しない。
+更新時は版別Releaseの変更・制限と導入先の編集差分を確認し、無断上書きしない。
+
+### 公開担当者向け: GitHub Actionsのみ
 
 所有者指定により公開経路は `.github/workflows/npm-publish.yml` へ集約する。
 `workflow_dispatch`だけで開始し、通常push、tag、releaseでは起動しない。
 旧`private:true`仮gateは公開可能なmanifestと矛盾するため除去したが、
-この変更は公開承認ではない。現在の0.1.0もローカル候補で、提供形態/対象版/実公開は未決。
-まず対象版と完全なcommit SHAをレビューし、別の明示承認後にのみ、公開担当者が
+この変更だけでは公開承認にならない。0.1.0 previewのmain統合・tag・Release・Actions公開は
+2026-11-27の所有者指示で承認されたが、承認と実際の公開結果は区別する。
+対象版と完全なcommit SHAをレビューし、版ごとの明示承認後にのみ、公開担当者が
 Actionsの「Run workflow」で該当refを選び、versionと40桁commitを入力する。
 checkout HEAD/manifestとの不一致は停止する。workflowはdefault branchにも存在する必要がある。
-現時点ではworkflow自体も未push・未実行で、公開registryから取得可能とは案内しない。
+実行結果は[Actions](https://github.com/nahisaho/musubix7/actions/workflows/npm-publish.yml)で確認し、
+成功とregistryの版・integrityの照合前には公開成功と案内しない。
 
 単一GitHub-hosted Ubuntu jobでNode 24.22.1/npm 11系を確認し、既存Node tests、
 `npm pack`、`scripts/check-package.mjs`による実archiveのallowlist/全file内容/各MIT表示を検査する。
@@ -133,7 +143,7 @@ provenance生成には追加OIDC権限/対応CI等の条件があり、今回の
 [npm tokenの条件と廃止予定](https://docs.npmjs.com/about-access-tokens/)、
 [初回unscoped公開](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/)、
 [provenance制約](https://docs.npmjs.com/generating-provenance-statements/)。
-ローカル静的/pack検証と実Actions/Secret動作/registry公開は別で、後者は未実施。
+ローカル静的/pack検証と実Actions/Secret動作/registry公開は別で、公開結果は上記の版別URLで確認する。
 Issue22のMIT整備・Issue24のlocal init実証と、Issue23全体の最終受入/Closeも分けて扱う。
 
 前提: 対象プロジェクトの native なツール群。補助スクリプトは Node.js 22 以上、付属 TypeScript 実例は Node.js 24 以上と `npm ci` が必要。元の `.github/skills/sdd-tdd/` 全体を対象プロジェクトの同じ場所にコピーできる。既存ファイルがあればバックアップして差分を確認し、無断上書きしない。任意の小さな [安全な導入・更新コマンド](.github/skills/sdd-tdd/references/helpers.md#安全な導入更新) は両ホスト配置のpreview、導入元識別、編集保護、更新後同一性を確認する。既存手動導入はunknown baselineから明示的に照合・採用するまで上書きしない。
