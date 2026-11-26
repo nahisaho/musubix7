@@ -6,7 +6,9 @@
 
 ## 任意: 既存コードから要件定義書
 
-[`existing-code-requirements`](.github/skills/existing-code-requirements/SKILL.md) は、指定された機能・入口・読取予算内でcode/test/文書を読み、観測事実・推定意図・未知・要求された将来状態と根拠を分けたドラフトを作成する独立Skill。既存正本・ID・ユーザー編集を保全し、未実行testや矛盾を成功・正しい業務要件と断定しない。対象source/test/configの変更や自動refactorは含まない。refactorを含めるかの所有者回答は未確定で、開始指示を変更許可としない。新規開発の自動前処理ではなく、既存sdd-tddの対象条件も変えない。
+[`existing-code-requirements`](.github/skills/existing-code-requirements/SKILL.md) は、指定された機能・入口・読取予算内でcode/test/文書を読み、観測事実・推定意図・未知・要求された将来状態と根拠を分けたドラフトを作成する独立Skill。既存正本・ID・ユーザー編集を保全し、未実行testや矛盾を成功・正しい業務要件と断定しない。既定の文書作成では対象source/test/configを変更しない。利用者の明示指示がある場合だけ振る舞い保全refactorも行えるが、文書作成に強制しない。新規開発の自動前処理ではなく、既存sdd-tddの対象条件も変えない。
+
+refactor時は目的・許可範囲・保つ外部挙動/API/データ/設定・影響と受入を先に定義し、実Green baseline→限定変更→同じテストと必要な回帰のGreenを確認する。baselineの失敗/欠落/skip/実行不能や保全判断不能なら該当コードを変更しない。矛盾の正しさを勝手に決めず、挙動変更は質問/別bugfix・featureへ分ける。人工Redやtest期待の都合よい変更はしない。仕様のない対象は新Skillの限定契約で扱い、ドラフトだけで既存sdd-tddの完成済み条件に適格化しない。
 
 両hostへの導入は手動で行う。以下はUnix系の**新規配置のみ**の例。`/path/to/musubix7` を確認済みの導入元へ置換し、対象rootで実行する。既存のディレクトリ・コピー・リンク（壊れたリンクを含む）があれば停止し、バックアップと差分レビューなしに上書きしない。他writerと同時に実行しない。既存 `scripts/install.mjs` は **sdd-tdd専用** であり、新Skillをsourceに渡してはいけない。
 
@@ -28,7 +30,7 @@ ln -s ../../.github/skills/existing-code-requirements .claude/skills/existing-co
 
 リンク不可なら最後の `ln -s ...` の代わりに `cp -R .github/skills/existing-code-requirements .claude/skills/existing-code-requirements` を使い、同じ存在確認を省かない。Windows等も同じ両配置へ、既存ファイル/リンクを保全して手動コピーする。更新は導入元と両配置の差分・ローカル編集を確認して必要部分だけ反映する。コピーは自動同期されない。配置後は両hostの `SKILL.md` と確認済み導入元の内容一致を確認する。この手順は原子的更新や全OSでの実証を保証しない。
 
-対象rootで各hostのSkill一覧に同名があることを確認し、`/existing-code-requirements` または明示した自然言語で対象機能・入口・出力先を渡す。配置/静的検査と実際のSkill適用は別。今回の共通部分はCopilot ACPで明示読取・手動適用し、native自動trigger/Claude/全OSの新Skill実行は未実証（[範囲と結果](artifacts/item17/report.md)）。文書完成をコード完成や業務承認としない。
+対象rootで各hostのSkill一覧に同名があることを確認し、`/existing-code-requirements` または明示した自然言語で対象機能・入口・出力先を渡す。配置/静的検査と実際のSkill適用は別。文書作成・明示refactor・baseline失敗時の停止はCopilot ACPで明示読取・手動適用し、native自動trigger/Claude/全OSの新Skill実行は未実証（[現在の範囲と結果](artifacts/item17-refactor/report.md)、[共通部分の旧記録](artifacts/item17/report.md)）。文書完成をコード完成や業務承認としない。
 
 ## 導入と呼び出し
 

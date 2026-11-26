@@ -1,0 +1,52 @@
+{
+  "kind": "feature",
+  "inputs": [
+    ".sdd/specs/existing-code-requirements.md",
+    ".github/skills/existing-code-requirements/SKILL.md",
+    "README.md",
+    "tests/skills.test.mjs"
+  ],
+  "events": [
+    {
+      "phase": "red",
+      "test": "TEST-ECR-OPT-IN",
+      "command": "node --test --test-name-pattern=REQ-ECR-refactor tests/skills.test.mjs",
+      "start": 1795724035000,
+      "end": 1795724035749,
+      "executed": true,
+      "status": "fail",
+      "exitCode": 1,
+      "skipped": 0,
+      "assertionFailures": 2,
+      "otherFailures": 0,
+      "testInputs": {
+        "tests/skills.test.mjs": "d73b28340ba3fa828657b2678b430bf04fac81ef56e0a0ae2235a9b793aa35ed"
+      }
+    },
+    {
+      "phase": "green",
+      "test": "TEST-ECR-OPT-IN",
+      "command": "node --test --test-name-pattern=REQ-ECR-refactor tests/skills.test.mjs",
+      "start": 1795724087000,
+      "end": 1795724087870,
+      "executed": true,
+      "status": "pass",
+      "exitCode": 0,
+      "skipped": 0,
+      "assertionFailures": 0,
+      "otherFailures": 0,
+      "testInputs": {
+        "tests/skills.test.mjs": "d73b28340ba3fa828657b2678b430bf04fac81ef56e0a0ae2235a9b793aa35ed"
+      }
+    }
+  ],
+  "binding": {
+    "declaration": "59b1ad44dfeacecc3f01d9546001ebca2f1e0176f3889111339be7fb0ec782df",
+    "inputs": {
+      ".sdd/specs/existing-code-requirements.md": "bb2edb09102ada380b0d99501f1a3415b9c1386b241793ea09e95d5e48963602",
+      ".github/skills/existing-code-requirements/SKILL.md": "0d18fc0f5c6b380dda1a040cd021f3db08acbeb16926266107345a64d936c7a6",
+      "README.md": "1541a3a38379ada154c8eece59b8053d4d1fbc45f19ab267a2048d0ca2aa323b",
+      "tests/skills.test.mjs": "d73b28340ba3fa828657b2678b430bf04fac81ef56e0a0ae2235a9b793aa35ed"
+    }
+  }
+}

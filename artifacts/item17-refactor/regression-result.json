@@ -1,0 +1,32 @@
+{
+  "id": "regression",
+  "command": "node --test tests/skills.test.mjs",
+  "status": "pass",
+  "executed": true,
+  "exitCode": 0,
+  "skipped": 0,
+  "tests": 12,
+  "inputs": {
+    ".sdd/specs/existing-code-requirements.md": "bb2edb09102ada380b0d99501f1a3415b9c1386b241793ea09e95d5e48963602",
+    ".github/skills/existing-code-requirements/SKILL.md": "0d18fc0f5c6b380dda1a040cd021f3db08acbeb16926266107345a64d936c7a6",
+    "README.md": "1541a3a38379ada154c8eece59b8053d4d1fbc45f19ab267a2048d0ca2aa323b",
+    "tests/skills.test.mjs": "d73b28340ba3fa828657b2678b430bf04fac81ef56e0a0ae2235a9b793aa35ed",
+    ".github/skills/sdd-tdd/SKILL.md": "e22048022629e935540699f13a6b2ffd2062b1421feb977fd7107525945a7273",
+    ".github/skills/sdd-tdd/references/contracts.md": "b799ce0941bdc3263b9db7feb723371b0350b154a8ade9f051363c996c13d4ef",
+    ".github/skills/sdd-tdd/references/helpers.md": "930a325603e140a5248923e6fa6f8807fb0a66a73d09b5c3c09a571a2ad7fa9e",
+    ".github/skills/sdd-tdd/references/hosts.md": "80534f50e8832b1dc97f28a4305197e0ff5766c09e9843bb824a84947801105d",
+    ".github/skills/sdd-tdd/references/interview.md": "873f9718a30be847e4580480c68a0a852cd0ec285c31864f0196a32136fc3230",
+    ".github/skills/sdd-tdd/references/orca-handoff.md": "d525bdaa4b27e5e535e8df7906032e91f84be5d0e1b6377e72f077a141342069",
+    ".github/skills/sdd-tdd/references/verification.md": "39a125aafd04b73e1d94cbee00b69d66266c995483b4f8576fe84d406282794a",
+    ".github/skills/sdd-tdd/references/workflow.md": "a381a392dec19cfe9860a8a687885741050539b35fa5bb3e39003c33035b6df8",
+    ".github/skills/sdd-tdd/scripts/context.mjs": "641ad86d406eb5f32565618fde98acefaa0104fbb7be9ac20acd2993d3fb0725",
+    ".github/skills/sdd-tdd/scripts/contract.mjs": "e0f933a5cf911f5edd5fea8a00753e22e26a5802065b451724054e32ad6eeb5e",
+    ".github/skills/sdd-tdd/scripts/evidence.mjs": "fbcc1d83fa892117573382645118ec28386cc9401a0b2974e935426274cc2450",
+    ".github/skills/sdd-tdd/scripts/install.mjs": "d445c8e1b95dc85e6fd0c2a98824f7bb1e42f725cb4e84a93b7c08f7abbf2b2a"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "linux"
+  },
+  "log": "artifacts/item17-refactor/regression.log"
+}

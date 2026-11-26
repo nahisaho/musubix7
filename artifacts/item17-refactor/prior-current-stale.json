@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "issues": [
+    "focused: stale or missing input hashes",
+    "regression: stale or missing input hashes"
+  ],
+  "io": {
+    "files": 23,
+    "bytes": 171360
+  }
+}

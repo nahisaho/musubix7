@@ -67,6 +67,32 @@ test('REQ-ECR: partial blockers preserve existing output and prohibit implicit s
   }
 });
 
+// SDD-TEST: TEST-ECR-REFACTOR-CONTRACT
+test('REQ-ECR-refactor: explicit opt-in defines preservation and actual Green baseline before changes', () => {
+  const entry = readFileSync(join(extractionSkill, 'SKILL.md'), 'utf8');
+  assert.match(entry, /## 5\. 明示指示時だけの限定refactor/);
+  for (const text of ['変更してよい範囲', '外部挙動', 'API', 'データ', '設定',
+    'Green baseline', '同じテスト', 'characterization', '人工Red', 'path:line',
+    '新Skill内の限定refactor契約', '完成記録']) {
+    assert.ok(entry.includes(text), `Skill missing opt-in preservation contract: ${text}`);
+  }
+  const readme = readFileSync(join(root, 'README.md'), 'utf8');
+  assert.match(readme, /明示指示がある場合だけ/);
+  assert.doesNotMatch(readme, /所有者回答は未確定/);
+});
+
+// SDD-TEST: TEST-ECR-REFACTOR-STOP
+test('REQ-ECR-refactor: unsafe baseline stops changes and never repairs contradictory behavior implicitly', () => {
+  const entry = readFileSync(join(extractionSkill, 'SKILL.md'), 'utf8');
+  assert.match(entry, /## 5\. 明示指示時だけの限定refactor/);
+  for (const text of ['既定の文書作成', '失敗・欠落・skip・実行不能', '変更しない',
+    '矛盾', 'bugfix', 'feature', 'test期待', '検証準備', '重い環境導入',
+    'ユーザー編集', '鮮度', '旧根拠']) {
+    assert.ok(entry.includes(text), `Skill missing opt-in stop condition: ${text}`);
+  }
+  assert.doesNotMatch(entry, /refactor分岐はこのSkillには含めない/);
+});
+
 // SDD-TEST: TEST-PRINCIPLES-START
 // SDD-TEST: TEST-PRINCIPLES-DESIGN
 // SDD-TEST: TEST-PRINCIPLES-IMPLEMENT

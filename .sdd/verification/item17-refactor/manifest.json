@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "id": "focused",
+      "command": "node --test --test-name-pattern=REQ-ECR-refactor tests/skills.test.mjs",
+      "inputs": [
+        ".sdd/specs/existing-code-requirements.md",
+        ".github/skills/existing-code-requirements/SKILL.md",
+        "README.md",
+        "tests/skills.test.mjs"
+      ]
+    },
+    {
+      "id": "regression",
+      "command": "node --test tests/skills.test.mjs",
+      "inputs": [
+        ".sdd/specs/existing-code-requirements.md",
+        ".github/skills/existing-code-requirements/SKILL.md",
+        "README.md",
+        "tests/skills.test.mjs",
+        ".github/skills/sdd-tdd/SKILL.md",
+        ".github/skills/sdd-tdd/references/contracts.md",
+        ".github/skills/sdd-tdd/references/helpers.md",
+        ".github/skills/sdd-tdd/references/hosts.md",
+        ".github/skills/sdd-tdd/references/interview.md",
+        ".github/skills/sdd-tdd/references/orca-handoff.md",
+        ".github/skills/sdd-tdd/references/verification.md",
+        ".github/skills/sdd-tdd/references/workflow.md",
+        ".github/skills/sdd-tdd/scripts/context.mjs",
+        ".github/skills/sdd-tdd/scripts/contract.mjs",
+        ".github/skills/sdd-tdd/scripts/evidence.mjs",
+        ".github/skills/sdd-tdd/scripts/install.mjs"
+      ]
+    }
+  ]
+}

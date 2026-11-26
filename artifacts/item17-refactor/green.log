@@ -1,0 +1,10 @@
+✔ REQ-ECR-refactor: explicit opt-in defines preservation and actual Green baseline before changes (1.449959ms)
+✔ REQ-ECR-refactor: unsafe baseline stops changes and never repairs contradictory behavior implicitly (0.281946ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.884745

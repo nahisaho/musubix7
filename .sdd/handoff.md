@@ -1,5 +1,12 @@
 # 引継ぎ
 
+## item17 revision3: 明示指示時だけの限定refactor（#18）
+
+- 所有者item17 e282の「指示により、リファクタリングも実行できるようにします。」で範囲確定。下記revision2の保留は当時の状態として維持する。共通部分 `17defc0` の上へ、唯一の正本へREQ-ECR-04を追加・実装前AI承認し、Skill/READMEへ明示opt-inの限定refactor契約だけを追加した。
+- 既定文書化は対象source/test/config不変。refactorは事前の許可範囲・不変条件・受入、実Green baseline→同一test Green、失敗/欠落/skip/実行不能/保全判断不能で変更禁止。矛盾解決は別bugfix/feature。既存sdd-tdd条件・全helper/依存/旧Doneは不変。
+- Skill追加契約の同一test assertion Red2→Green2、静的回帰12/skip0、現在入力/記録TDD照合。更新Skill明示読取後のACPで合成refactor Green→Green、失敗baseline時のcode/test不変、既定文書化のsource不変と全旧出力保全を実適用。session専用host copy/linkと編集済み/壊れたlinkの拒否も確認。native自動trigger/Claude/全OS実証ではない。
+- 詳細 `artifacts/item17-refactor/report.md`、現在結果 `.sdd/verification/item17-refactor/`。旧currentはstaleとして保存。新納品 `item17-r3-delivery/` は限定source/今回fixture・全entry hash/receipt/manifest、旧納品不変。Issue18/item17最終Close/Doneはcoordinatorの受入待ち。push/PR/merge/release/main変更なし。
+
 ## item17: 既存コード要件定義Skillの共通部分（#18）
 
 - 正本 `.sdd/specs/existing-code-requirements.md`、変更 `issue18-common-1`、開始点 `43938a67`。所有者item13 e277/coordinator revision2による実装開始は、e271の対象refactor選択への回答ではない。限定読取・根拠分類・文書化だけを独立任意Skillとして追加し、refactor自動実行分岐は保留した。

@@ -1,0 +1,20 @@
+{
+  "id": "focused",
+  "command": "node --test --test-name-pattern=REQ-ECR-refactor tests/skills.test.mjs",
+  "status": "pass",
+  "executed": true,
+  "exitCode": 0,
+  "skipped": 0,
+  "tests": 2,
+  "inputs": {
+    ".sdd/specs/existing-code-requirements.md": "bb2edb09102ada380b0d99501f1a3415b9c1386b241793ea09e95d5e48963602",
+    ".github/skills/existing-code-requirements/SKILL.md": "0d18fc0f5c6b380dda1a040cd021f3db08acbeb16926266107345a64d936c7a6",
+    "README.md": "1541a3a38379ada154c8eece59b8053d4d1fbc45f19ab267a2048d0ca2aa323b",
+    "tests/skills.test.mjs": "d73b28340ba3fa828657b2678b430bf04fac81ef56e0a0ae2235a9b793aa35ed"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "linux"
+  },
+  "log": "artifacts/item17-refactor/green.log"
+}
