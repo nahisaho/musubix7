@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { snapshot } from '../.github/skills/sdd-tdd/scripts/evidence.mjs';
+import { bindContract, checkContract } from '../.github/skills/sdd-tdd/scripts/contract.mjs';
 
 const script = fileURLToPath(new URL('../.github/skills/sdd-tdd/scripts/evidence.mjs', import.meta.url));
 const run = (root, ...args) => spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' });
@@ -182,3 +183,74 @@ syncBuiltinESMExports();
   assert.equal(checked.status, 0, checked.stderr);
   assert.equal(checked.stdout.trim(), 'PASS');
 });
+
+  function contractFixture(t) {
+    const { root } = fixture(t);
+    writeFileSync(join(root, 'spec.md'), '| REQ-X-01 | behavior | TEST-X-01 |\n');
+    writeFileSync(join(root, 'test.mjs'), '// SDD-TEST: TEST-X-01\n');
+    const contract = {
+      specs: ['spec.md'], tests: ['test.mjs'],
+      links: [{ req: 'REQ-X-01', test: 'TEST-X-01' }],
+      inputs: ['spec.md', 'test.mjs', 'src.mjs'],
+    };
+    const bind = () => { contract.binding = bindContract(root, contract); };
+    bind();
+    return { root, contract, bind };
+  }
+
+  // SDD-TEST: TEST-HARD-TRACE
+  test('REQ-HARD-01: explicit trace accepts many-to-many and rejects missing/unknown/duplicate', (t) => {
+    const { root, contract, bind } = contractFixture(t);
+    const check = () => checkContract(root, contract);
+    assert.equal(check().ok, true);
+    for (const links of [[], [{ req: 'REQ-UNKNOWN', test: 'TEST-X-01' }],
+      [...contract.links, ...contract.links], [{ req: 'REQ-X-01', test: 'TEST-UNKNOWN' }]]) {
+      const invalid = { ...contract, links };
+      invalid.binding = bindContract(root, invalid);
+      assert.equal(checkContract(root, invalid).ok, false, JSON.stringify(links));
+    }
+    writeFileSync(join(root, 'spec.md'), '| REQ-X-01 | a |\n| REQ-X-01 | b |\n');
+    bind();
+    assert.equal(check().ok, false);
+    writeFileSync(join(root, 'spec.md'), '| REQ-X-01 | a |\n| REQ-X-02 | b |\n');
+    contract.links.push({ req: 'REQ-X-02', test: 'TEST-X-01' });
+    bind();
+    assert.equal(check().ok, true);
+    writeFileSync(join(root, 'test.mjs'), '// SDD-TEST: TEST-X-01\n// SDD-TEST: TEST-X-01\n');
+    bind();
+    assert.equal(check().ok, false);
+  });
+
+  // SDD-TEST: TEST-HARD-CHANGE
+  test('REQ-HARD-02: new change binds current declarations/inputs and accepts unchanged correct specs', (t) => {
+    const { root, contract, bind } = contractFixture(t);
+    contract.change = {
+      id: 'fix-2', kind: 'bugfix', previousDone: ['done-1'], owner: 'spec.md',
+      refs: [{ path: 'spec.md', status: 'unaffected', reason: 'Correct requirement preserved' }],
+      impacts: Object.fromEntries(['requirements', 'specification', 'design', 'plan', 'tests', 'api', 'data', 'config']
+        .map((area) => [area, { status: 'unaffected', reason: 'Existing behavior preserved' }])),
+    };
+    bind();
+    assert.equal(checkContract(root, contract).ok, true);
+    contract.change.kind = 'refactor';
+    bind();
+    assert.equal(checkContract(root, contract).ok, true);
+    for (const mutate of [
+      (c) => { c.change.id = 'done-1'; },
+      (c) => { delete c.change.impacts.design; },
+      (c) => { c.change.refs[0].reason = ''; },
+      (c) => { c.change.owner = 'unknown.md'; },
+      (c) => { c.inputs = ['test.mjs']; },
+      (c) => { c.change.refs.push({ path: 'missing.md', status: 'updated', reason: 'New' }); },
+    ]) {
+      const invalid = structuredClone(contract);
+      mutate(invalid);
+      invalid.binding = bindContract(root, { ...invalid, inputs: contract.inputs });
+      assert.equal(checkContract(root, invalid).ok, false);
+    }
+    contract.change.id = 'different';
+    assert.equal(checkContract(root, contract).ok, false, 'declaration binding');
+    bind();
+    writeFileSync(join(root, 'src.mjs'), 'changed without Git');
+    assert.equal(checkContract(root, contract).ok, false, 'current input binding');
+  });

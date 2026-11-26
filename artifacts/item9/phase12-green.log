@@ -1,0 +1,10 @@
+✔ REQ-HARD-01: explicit trace accepts many-to-many and rejects missing/unknown/duplicate (7.198191ms)
+✔ REQ-HARD-02: new change binds current declarations/inputs and accepts unchanged correct specs (6.231527ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.105187

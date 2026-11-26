@@ -31,6 +31,8 @@ Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 
 ## 作業の流れ
 
+任意の [明示REQ/TEST・変更照合](.github/skills/sdd-tdd/references/contracts.md) を追加した。既存manifestや手動利用を変更せず、小さな対象宣言と現在入力だけを検査する。意味的正しさや実行の証明ではない。
+
 1. 欠けた意図だけを一問ずつ確認し、通常は妥当な仮定を AI が記録して自走する。機能ごとに `.sdd/specs/<feature>.md` を唯一の仕様とし、目的・除外・受入条件・例・反例・仮定・REQ ID・テスト対応・設計判断・AI承認を記す。
 2. ホストの計画機能に依存と完了条件・進捗を記す。runner はプロジェクトの標準を使い、assertion Red、同一テストの Green、必要な Refactor を確認する。
 3. 変更影響を判断し、テスト・仕様・実装を照合する。検証の段階と evidence の扱いは [検証手順](.github/skills/sdd-tdd/references/verification.md)、実例は [3言語デモ](examples/README.md) と [実行記録](docs/verification.md)。デモの [共通正本](.sdd/specs/discount.md) は元の Red/Green 後に補完したもので、最初から spec-first だったとは主張しない。

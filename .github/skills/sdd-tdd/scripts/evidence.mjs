@@ -3,11 +3,11 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, unlinkSync
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
-const validId = (id) => typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(id);
+export const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+export const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
+export const validId = (id) => typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(id);
 
-function inside(root, path) {
+export function inside(root, path) {
   const file = realpathSync(resolve(root, path));
   const rel = relative(realpathSync(root), file);
   if (!rel || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
