@@ -41,3 +41,23 @@ feature ごとに `.sdd/verification/<feature>/manifest.json`、`current/<check>
 2026-11-26、`0e47d7e` 後、実測・回帰追加前に **AI承認**。所有者から musubix6 の Git command 多用による遅延の報告を受領。本セッションが旧版を実測して証明した原因ではない。
 
 helper は元々 Git 非依存なので動作変更しない。対象 feature/test/file は計画・引数・manifest を使い、ファイルごとに status/diff/rev-parse/ls-files を反復しない。必要な境界では現在の staged/unstaged/untracked を一括取得し、同じ実行の判断で共有する。別編集・別実行へ持越す永続 cache は作らず、HEAD 一致だけで結果の鮮度を認めない。入力内容・command・環境を照合する。変更集合からの自動影響解析は実装しない。不明は範囲拡大か未解決、空集合は検証成功ではない。
+
+## 継続開発の追加仕様（issue #7）
+
+2026-11-26、`c29f1eb26b32cdaf3ad1c44101e0c1e01666e82e` 後、実装前に **AI承認**。上記の初期範囲と実施履歴は当時の記録として維持する。現在の対象は新規開発に加え、musubix7 を利用して一度完成し、正本仕様・テスト・完了記録があるプロジェクトの継続開発とする。仕様のない既存プロジェクトの逆仕様化・レガシー移行は引き続き対象外。
+
+| 新規ID | 観測可能な受入条件・例 / 反例 | 検証 |
+|---|---|---|
+| REQ-CONT-001 | 着手時に対象正本、完了状態、現行の実装・設定・関連テストを限定して確認し、元の Done と失敗履歴を残したまま新しい変更ID、依存、完了条件、進捗をホスト計画に記す。正本を複製しない。 | Skill・workflow の意味的確認、完成済み fixture の baseline と新規 tasks |
+| REQ-CONT-002 | 機能追加は影響する正本の要件・AC・必要な設計をコードより先に更新して AI承認し、既存IDを維持、新挙動だけ新IDを付ける。実 assertion Red → 同じテスト Green → 必要な Refactor と影響回帰を行う。setup failure や既存挙動の記録を Red と呼ばない。 | fixture の仕様先行コミット、TEST-FEE-FEATURE の Red / Green とテスト hash |
+| REQ-CONT-003 | バグ修正は Issue、正しい期待仕様と観測の区別、再現回帰 Red、最小 fix、同じテスト Green の順。正しい要件を誤実装に合わせない。仕様が誤り・不明なら先に解決する。 | issue #7 に明記した合成 fixture 事象、TEST-FEE-BOUNDARY と不変の正本 hash |
+| REQ-CONT-004 | 挙動不変 refactor は既存 Green を基準とし、必要な設計・計画だけ更新し、同一テストと関連回帰を再実行する。人工 Red や無意味な要件変更はしない。未検証挙動は gap として区別する。 | fixture の Green 前後、変更差分と不変の正本・テスト hash |
+| REQ-CONT-005 | 各変更で要件・仕様・設計・計画・テストへの影響と、変えない項目の理由を短く記す。API、保存データ・DB、利用者・既存設定の互換性を評価し、必要な場合だけ移行・rollback / 復旧と互換性テストを計画する。破壊・不可逆操作は勝手に実施しない。 | workflow のチェック観点と fixture の変更記録 |
+| REQ-CONT-006 | 入力・command・設定・環境が関連する結果は失効し再検証、無関係な有効成功だけ出典を示して再利用する。中断再開時は旧 Done を証拠とせず current と入力を照合し stale を拒否する。通常 gate は履歴を再生せず既知の対象には Git 不要。 | fixture 2チェックの current と stale 拒否・再検証・無関係 check 再利用 |
+| REQ-CONT-007 | Issue・REQ・変更task・TEST・修正commit・結果を小さく対応付け、未解決指摘と修正差分だけ再レビューする。Copilot / Claude は同じ手順を使い、意味判断や実行事実を helper の自動保証と偽らない。 | 既存 Skill 参照・コピー検査、独立レビュー、[実行記録](../../docs/verification.md) |
+
+### 設計・影響判断
+
+- 正本はこの追記と既存の各機能正本のみ。共通 Skill と必要な workflow / verification reference、README、既存の引継ぎ・実行記録を更新し、新たな task runner・自動影響解析・DB・常時 Git 監視・巨大台帳は追加しない。
+- 説明の追加であり helper の実行契約、manifest / current / history の形式、API、保存データ、設定、既存利用者の新規開発手順は変更しない。移行・rollback や破壊的データ操作は不要。既存の検証と両ホストの参照整合を確認する。
+- 完成済みの独立小 fixture は一言語・Node の native runner で実証し、既存の3言語デモを改変しない。意図的に注入する fixture の不具合は合成事象であり、実製品 bug として扱わない。通常の判断は AI承認、人間承認は捏造しない。
