@@ -1,0 +1,7 @@
+test_threshold (test_discount.DiscountTest.test_threshold) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+python-wall-seconds=0.05

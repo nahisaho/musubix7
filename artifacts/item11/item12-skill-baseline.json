@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "identity": "83117de7fe5f6ca43f7253f8cdfefd3da8349507",
+  "mode": "link",
+  "files": {
+    "SKILL.md": "10f0ced27375492801dc93350a4071e69dc76d20d9522c1c7332ed814f62bea2",
+    "references/contracts.md": "b799ce0941bdc3263b9db7feb723371b0350b154a8ade9f051363c996c13d4ef",
+    "references/helpers.md": "930a325603e140a5248923e6fa6f8807fb0a66a73d09b5c3c09a571a2ad7fa9e",
+    "references/hosts.md": "80534f50e8832b1dc97f28a4305197e0ff5766c09e9843bb824a84947801105d",
+    "references/interview.md": "bba5ba15a78fccc3126cd99b4a4b86fa9a2a96bcc4434768c69d5ce87e0a8511",
+    "references/verification.md": "39a125aafd04b73e1d94cbee00b69d66266c995483b4f8576fe84d406282794a",
+    "references/workflow.md": "1cb33e3991ce68cd3c8f3ba13f99969180b6b3fda96f8c9144de53e2da010b17",
+    "scripts/context.mjs": "641ad86d406eb5f32565618fde98acefaa0104fbb7be9ac20acd2993d3fb0725",
+    "scripts/contract.mjs": "e0f933a5cf911f5edd5fea8a00753e22e26a5802065b451724054e32ad6eeb5e",
+    "scripts/evidence.mjs": "fbcc1d83fa892117573382645118ec28386cc9401a0b2974e935426274cc2450",
+    "scripts/install.mjs": "d445c8e1b95dc85e6fd0c2a98824f7bb1e42f725cb4e84a93b7c08f7abbf2b2a",
+    "scripts/tdd.mjs": "a6177ec35b766934e604e6d01741b798f4e0e0fff9428ad907c88a50c75f29e9"
+  },
+  "targets": [
+    {
+      "link": null,
+      "files": {
+        "SKILL.md": "10f0ced27375492801dc93350a4071e69dc76d20d9522c1c7332ed814f62bea2",
+        "references/contracts.md": "b799ce0941bdc3263b9db7feb723371b0350b154a8ade9f051363c996c13d4ef",
+        "references/helpers.md": "930a325603e140a5248923e6fa6f8807fb0a66a73d09b5c3c09a571a2ad7fa9e",
+        "references/hosts.md": "80534f50e8832b1dc97f28a4305197e0ff5766c09e9843bb824a84947801105d",
+        "references/interview.md": "bba5ba15a78fccc3126cd99b4a4b86fa9a2a96bcc4434768c69d5ce87e0a8511",
+        "references/verification.md": "39a125aafd04b73e1d94cbee00b69d66266c995483b4f8576fe84d406282794a",
+        "references/workflow.md": "1cb33e3991ce68cd3c8f3ba13f99969180b6b3fda96f8c9144de53e2da010b17",
+        "scripts/context.mjs": "641ad86d406eb5f32565618fde98acefaa0104fbb7be9ac20acd2993d3fb0725",
+        "scripts/contract.mjs": "e0f933a5cf911f5edd5fea8a00753e22e26a5802065b451724054e32ad6eeb5e",
+        "scripts/evidence.mjs": "fbcc1d83fa892117573382645118ec28386cc9401a0b2974e935426274cc2450",
+        "scripts/install.mjs": "d445c8e1b95dc85e6fd0c2a98824f7bb1e42f725cb4e84a93b7c08f7abbf2b2a",
+        "scripts/tdd.mjs": "a6177ec35b766934e604e6d01741b798f4e0e0fff9428ad907c88a50c75f29e9"
+      }
+    },
+    {
+      "link": "../../.github/skills/sdd-tdd",
+      "files": {
+        "SKILL.md": "10f0ced27375492801dc93350a4071e69dc76d20d9522c1c7332ed814f62bea2",
+        "references/contracts.md": "b799ce0941bdc3263b9db7feb723371b0350b154a8ade9f051363c996c13d4ef",
+        "references/helpers.md": "930a325603e140a5248923e6fa6f8807fb0a66a73d09b5c3c09a571a2ad7fa9e",
+        "references/hosts.md": "80534f50e8832b1dc97f28a4305197e0ff5766c09e9843bb824a84947801105d",
+        "references/interview.md": "bba5ba15a78fccc3126cd99b4a4b86fa9a2a96bcc4434768c69d5ce87e0a8511",
+        "references/verification.md": "39a125aafd04b73e1d94cbee00b69d66266c995483b4f8576fe84d406282794a",
+        "references/workflow.md": "1cb33e3991ce68cd3c8f3ba13f99969180b6b3fda96f8c9144de53e2da010b17",
+        "scripts/context.mjs": "641ad86d406eb5f32565618fde98acefaa0104fbb7be9ac20acd2993d3fb0725",
+        "scripts/contract.mjs": "e0f933a5cf911f5edd5fea8a00753e22e26a5802065b451724054e32ad6eeb5e",
+        "scripts/evidence.mjs": "fbcc1d83fa892117573382645118ec28386cc9401a0b2974e935426274cc2450",
+        "scripts/install.mjs": "d445c8e1b95dc85e6fd0c2a98824f7bb1e42f725cb4e84a93b7c08f7abbf2b2a",
+        "scripts/tdd.mjs": "a6177ec35b766934e604e6d01741b798f4e0e0fff9428ad907c88a50c75f29e9"
+      }
+    }
+  ]
+}

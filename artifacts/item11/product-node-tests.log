@@ -1,0 +1,26 @@
+✔ REQ-HARD-06: CLI stdout itself respects exact UTF8 byte boundary without JSON overhead (155.341378ms)
+✔ REQ-HARD-06: explicit closure and exact UTF8 byte budget reject unknown/ambiguous/cycle/missing (3.517383ms)
+✔ REQ-HARD-03: recorded assertion Red/Green and refactor baseline reject inconsistent events (5.643541ms)
+✔ REQ-INIT-008: manifest と check別 current の成功を受理する (63.480438ms)
+✔ REQ-INIT-009: missing/corrupt/interrupted/failed/未完了/skip を拒否する (496.910934ms)
+✔ REQ-INIT-005/009: 無関係変更は再利用、関連入力・command・共通config・lockはstale (297.216507ms)
+✔ REQ-INIT-008/010: 通常gateはhistoryを読まず、古い成功でcurrentを復活させない (220.159193ms)
+✔ REQ-INIT-010: recordは監査を保存し、未完了と最新失敗を直接反映する (339.882417ms)
+✔ REQ-INIT-009/010: 監査保存失敗の中断はcurrent成功でも拒否する (84.902649ms)
+✔ REQ-INIT-009: 壊れたincomingの更新失敗もmarkerを残して過去成功を拒否する (77.534046ms)
+✔ REQ-INIT-004/009: 不正manifestと入力・旧results方式を拒否する (473.97353ms)
+✔ REQ-INIT-011: 非Git project の snapshot/record/check は subprocess 不要 (132.14759ms)
+✔ REQ-HARD-01: explicit trace accepts many-to-many and rejects missing/unknown/duplicate (4.112984ms)
+✔ REQ-HARD-02: new change binds current declarations/inputs and accepts unchanged correct specs (4.337661ms)
+✔ REQ-INIT-006: メタデータと相対参照が有効 (15.552667ms)
+✔ REQ-INIT-006: Claude 用コピーも同じ本体と helper を使える (81.407127ms)
+✔ REQ-HARD-04: preview no writes, safe copy/link update, edits and unknown baseline protected (34.350128ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2517.126517
+product-node-wall-seconds=2.55
