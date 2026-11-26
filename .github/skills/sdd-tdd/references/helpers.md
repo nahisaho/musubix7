@@ -36,6 +36,13 @@ copyはCopilot/Claudeの両配置に同一内容をコピー。linkはClaudeを�
 
 previewは一切書き込まず差分（add/change/unchanged）とbaselineを返す。sourceを読めるだけで更新承認とはしない。applyも現在内容を再照合し、全配置の同一性確認後だけmetadataを更新する。metadataは小さな導入baselineで履歴台帳ではない。source treeの走査は導入境界だけ、通常gateでは行わない。
 
+同一source/identity/配置/baselineでのapplyは書込なしのno-op。
+位置引数CLIと `installSkill` の既定はsdd-tddのまま。npmの `musubix init` は
+同じ実装の `installSkills` APIへsdd-tddとexisting-code-requirementsを明示し、
+全Skill/hostの検査後にcopyする。ECRだけは
+`.sdd/skill-install-existing-code-requirements.json` を使用し、既存baseline形式を変えない。
+配布sourceとdestinationの重なりも拒否する。未知baselineを自動採用しない。
+
 既存手動導入は **unknown baseline**、そのままapplyしない。元コピーと編集を保全し、現在導入と完全一致する既知sourceを明示して `preview ... --adopt`、確認後 `apply ... --adopt` でbaselineを採用できる。不一致はadoptでも拒否。Claude配置がない場合は不足配置だけ作成する。その後新sourceでpreview→apply。unknownを新sourceで上書きするforceはない。既知baselineに対するローカル編集/余剰/欠落/リンク変更、source削除、mode変更は拒否し手動レビューを要求する。元metadata/コピー/履歴は復旧用に保全する。
 
 directory削除/置換、共有設定変更、npm公開はしない。並行writer/電源断に対する原子的更新ではない。途中失敗はok:false/incomplete:trueでmetadataを成功へ更新せず、書込済みファイルも自動rollback/削除しない。元コピーと比較し手動復旧する。

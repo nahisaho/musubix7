@@ -10,7 +10,7 @@
 
 refactor時は目的・許可範囲・保つ外部挙動/API/データ/設定・影響と受入を先に定義し、実Green baseline→限定変更→同じテストと必要な回帰のGreenを確認する。baselineの失敗/欠落/skip/実行不能や保全判断不能なら該当コードを変更しない。矛盾の正しさを勝手に決めず、挙動変更は質問/別bugfix・featureへ分ける。人工Redやtest期待の都合よい変更はしない。仕様のない対象は新Skillの限定契約で扱い、ドラフトだけで既存sdd-tddの完成済み条件に適格化しない。
 
-両hostへの導入は手動で行う。以下はUnix系の**新規配置のみ**の例。`/path/to/musubix7` を確認済みの導入元へ置換し、対象rootで実行する。既存のディレクトリ・コピー・リンク（壊れたリンクを含む）があれば停止し、バックアップと差分レビューなしに上書きしない。他writerと同時に実行しない。既存 `scripts/install.mjs` は **sdd-tdd専用** であり、新Skillをsourceに渡してはいけない。
+両hostへの導入には下記の `musubix init` を利用できる。片hostのみ/Claude相対リンクを選ぶ場合は手動で行う。以下はUnix系の**新規配置のみ**の例。`/path/to/musubix7` を確認済みの導入元へ置換し、対象rootで実行する。既存のディレクトリ・コピー・リンク（壊れたリンクを含む）があれば停止し、バックアップと差分レビューなしに上書きしない。他writerと同時に実行しない。既存 `scripts/install.mjs` の位置引数CLIと `installSkill` の既定は **sdd-tdd専用** であり、新Skillをそのままsourceに渡してはいけない。npm CLIは同じhelperの明示Skill指定batch APIを利用する。
 
 ```sh
 test ! -e .github/skills/existing-code-requirements && \
@@ -33,6 +33,51 @@ ln -s ../../.github/skills/existing-code-requirements .claude/skills/existing-co
 対象rootで各hostのSkill一覧に同名があることを確認し、`/existing-code-requirements` または明示した自然言語で対象機能・入口・出力先を渡す。配置/静的検査と実際のSkill適用は別。文書作成・明示refactor・baseline失敗時の停止はCopilot ACPで明示読取・手動適用し、native自動trigger/Claude/全OSの新Skill実行は未実証（[現在の範囲と結果](artifacts/item17-refactor/report.md)、[共通部分の旧記録](artifacts/item17/report.md)）。文書完成をコード完成や業務承認としない。
 
 ## 導入と呼び出し
+
+### npmによる両Skillの配置
+
+**現在はnpm registry未公開。licenseは所有者未決（#22）で、公開を防ぐ一時設定
+`private: true` / `UNLICENSED` を使用する。利用許諾の決定ではない。**
+公開権限・名義・名前の空きは未確認。公開後はNode.js 22以上の環境で、導入したい
+プロジェクトのrootから次を**順次**実行する（`&`による並列起動ではない）。
+
+```sh
+npm install musubix7 && npx musubix init
+```
+
+`musubix7`がpackage名、`musubix`がlocal bin名。現時点で上のregistry installの
+成功は実証していない。同名の未確認packageを代用せず、ローカル配布物の確認には
+このcheckoutで作ったtarballを使う。
+
+```sh
+# このcheckoutのrootで実行。出力tarballの絶対pathを控える
+npm pack --ignore-scripts
+# 別の新規/使い捨てtarget rootへ移動し、上の実ファイルを指定する
+npm install --ignore-scripts --no-audit --no-fund /absolute/path/musubix7-0.1.0.tgz
+npx --no-install musubix init
+# local bin解決のみをofflineでも確認できる
+npm_config_offline=true npx musubix init
+```
+
+`init`は**呼出cwd**へ、`sdd-tdd`と`existing-code-requirements`を
+`.github/skills/` / `.claude/skills/` の両hostへcopyする。host選択optionはなく、
+片hostやlinkが必要なら既存の手動手順を選ぶ。同一内容の再実行は書込なし。
+導入baselineは既存形式の `.sdd/skill-install.json` とECR用の
+`.sdd/skill-install-existing-code-requirements.json`。他のSkill、文書、code/configや
+無関係な`.sdd`ファイルは変更しない。git init/add/commit、依存install、Skill指示、
+任意shell、共有CLI設定/認証の操作は行わず、npm lifecycleの自動配置もない。
+
+既存の手動配置は同一内容でもunknown baselineとして停止し、編集・余剰/欠落・
+mode変更・外部/壊れたlink等も説明付きの非zeroで拒否する。forceや自動採用はない。
+元コピーとmetadataを保全して差分を確認する。既存sdd-tddだけを明示採用する場合は
+下記helperの `--adopt` 手順を使い、ECRの既存配置も手動レビューする。
+両Skill/hostを先行検査するが、並行writer/電源断に対する完全原子性は保証しない。
+途中I/O失敗は `incomplete: true` / 非zeroで、書込済みを自動削除・rollbackしない。
+
+ローカルtarball導入の実証はLinux / Node.js 24でのみ実施し、Node.js 22・他OS・
+native hostでのSkill実行を実証したものではない。配布物は両Skillと必要な
+reference/script、bin、README/packageのみで、以下の開発用証跡・examples等は
+checkout側に残し、npmには同梱しない。
 
 前提: 対象プロジェクトの native なツール群。補助スクリプトは Node.js 22 以上、付属 TypeScript 実例は Node.js 24 以上と `npm ci` が必要。元の `.github/skills/sdd-tdd/` 全体を対象プロジェクトの同じ場所にコピーできる。既存ファイルがあればバックアップして差分を確認し、無断上書きしない。任意の小さな [安全な導入・更新コマンド](.github/skills/sdd-tdd/references/helpers.md#安全な導入更新) は両ホスト配置のpreview、導入元識別、編集保護、更新後同一性を確認する。既存手動導入はunknown baselineから明示的に照合・採用するまで上書きしない。
 

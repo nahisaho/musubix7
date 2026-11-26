@@ -1,0 +1,23 @@
+{
+  "name": "musubix7",
+  "version": "0.1.0",
+  "description": "Small SDD/TDD and existing-code requirements Agent Skills",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "musubix": "bin/musubix.mjs"
+  },
+  "files": [
+    "bin/musubix.mjs",
+    ".github/skills/sdd-tdd/",
+    ".github/skills/existing-code-requirements/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
