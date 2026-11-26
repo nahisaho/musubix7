@@ -35,6 +35,8 @@ Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 
 [TDD記録・選択context補助](.github/skills/sdd-tdd/references/helpers.md) も任意。TDD順序はagent提供記録の検査、contextは明示selector/宣言depsだけでUTF8実bytesを制限し、不明/循環/overflowを完全成功にしない。
 
+[Orca 委譲・開始確認・完了受入プロファイル](.github/skills/sdd-tdd/references/orca-handoff.md) も任意。薄いhandoff/receipt例、日本語のpreflight、通知待機・追加指示・同session再開を示す。Skillの導入元/内容一致と実装sessionの実設定は別に確認し、ACPや希望値をnative観測にしない。native終了だけでは全体完了とせず、最新入力と必須結果を受入する。独自実行基盤は追加せず、Orcaなしの通常利用・既存manifest/導入方式は不変。
+
 開始時に目的・成功条件・根拠、前提・未解決点、対象・非対象を整理し、判断に影響する不明点は調査後も不明なら一問ずつ確認し回答前の該当実装を保留する。設計は必要な案のトレードオフを比べて最小の十分な方法を選び、変更は依頼と必要な依存に限定する。焦点検証と必要な回帰の実結果で完了を判断する。[曖昧な依頼・明確な小変更・失敗時の具体例](.github/skills/sdd-tdd/references/workflow.md#簡潔な判断例)。
 
 1. 判断に影響する欠けた意図だけを一問ずつ確認し、解決済みの通常の設計判断は AI が理由を記録して進める。機能ごとに `.sdd/specs/<feature>.md` を唯一の仕様とし、目的・除外・受入条件・例・反例・仮定・REQ ID・テスト対応・設計判断・AI承認を記す。

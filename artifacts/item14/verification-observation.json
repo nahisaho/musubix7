@@ -1,0 +1,29 @@
+{
+  "kind": "observed-existing-helper-results",
+  "focusedAfterGreen": {
+    "command": "node .github/skills/sdd-tdd/scripts/evidence.mjs check .sdd/verification/item14/manifest.json --json",
+    "ok": true,
+    "issues": [],
+    "io": {"files": 9, "bytes": 55745},
+    "scope": "focused check only, before regression declaration was added"
+  },
+  "finalCurrent": {
+    "command": "node .github/skills/sdd-tdd/scripts/evidence.mjs check .sdd/verification/item14/manifest.json --json",
+    "ok": true,
+    "issues": [],
+    "io": {"files": 27, "bytes": 181664},
+    "scope": "focused and regression, current inputs unchanged since this check"
+  },
+  "languageReuse": {
+    "command": "node .github/skills/sdd-tdd/scripts/evidence.mjs check .sdd/verification/item11-product-languages/manifest.json --json",
+    "ok": true,
+    "issues": [],
+    "io": {"files": 16, "bytes": 15874},
+    "scope": "unchanged language inputs; not reexecuted"
+  },
+  "limits": [
+    "These are recorded actual CLI observations, not an additional checker or an authenticity proof.",
+    "I/O counts represent content reads by the helper, not physical disk I/O or all descendant processes.",
+    "Success of current-file matching does not prove semantic acceptance, settings observations, execution truth or undeclared dependencies."
+  ]
+}

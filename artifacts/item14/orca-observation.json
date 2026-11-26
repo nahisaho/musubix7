@@ -1,0 +1,48 @@
+{
+  "kind": "real-orca-dispatch-not-native-session",
+  "requestId": "issue16-item14",
+  "taskId": "task_a483628051bd",
+  "dispatchId": "ctx_f7d6543c05d8",
+  "itemId": "item14",
+  "session": "orca_session_id:05e8cf6f-4791-43ca-9aba-a18eeb10c9b3",
+  "coordinator": "orca_session_id:7efa50e7-d5c1-4d8d-8923-40efbddc1820",
+  "dispatchStartedAt": "2026-11-26T13:32:25Z",
+  "initialInputCommit": "d007b4400c88f1132b0cff04e84e94ea4525e8d5",
+  "initialSpecSha256": "34a3eea11fce639e41cf3181e1f87557b929a6722498f80a001ee0dd78255759",
+  "observations": [
+    {
+      "step": "start",
+      "evidence": "Actual task preamble and dispatch-show returned dispatched status and this exact session identity; CLI reported 1.0.116, parent process argv copilot --acp.",
+      "implementationHost": "GitHub Copilot CLI ACP",
+      "nativeFusionHigh": "unobserved",
+      "nativeAutopilot": "unobserved",
+      "nativeAllowAll": "unobserved",
+      "nativeSessionStarted": false
+    },
+    {
+      "step": "wait",
+      "questionMessageId": "msg_74f61ae18f3a",
+      "evidence": "ask returned pending:true and End your turn; Orca wakes you with the answer. Worker ended its turn without worker_done; no polling or replacement was started."
+    },
+    {
+      "step": "notification-and-additional-instruction",
+      "messageId": "msg_48ea8d690185",
+      "observedAt": "2026-11-26T22:34:45.407+09:00",
+      "revision": 2,
+      "instruction": "Reuse the same worker/session, do not start item13; no separate native is needed for this document-centered implementation.",
+      "evidence": "The reply arrived as a new user notification in this same chat after the ended turn, naming the same request/task/dispatch and input hashes. Coordinator explicitly marked the input hashes as received claims, not independently remeasured."
+    },
+    {
+      "step": "resume-and-acknowledge",
+      "acknowledgmentMessageId": "msg_9939a61067db",
+      "revision": 2,
+      "evidence": "This same worker resumed, remeasured the specification hash with existing evidence snapshot and matched it, then replied to msg_48ea8d690185 acknowledging revision 2 and continued. No new implementation session or worker."
+    }
+  ],
+  "limitations": [
+    "Sanitized manual observation summary with real message IDs, not raw private session logs or automatic authenticity proof.",
+    "Native model/mode/permission observations are not supplied by ACP; no native settings are claimed.",
+    "Current real dispatch demonstrates notification-driven resume, not all Orca versions or terminal-only mailbox lifetime.",
+    "Success/incomplete acceptance is separately exercised by synthetic existing-helper fixtures and manual review, not by settling this real dispatch prematurely."
+  ]
+}

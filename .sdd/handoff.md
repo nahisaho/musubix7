@@ -1,5 +1,12 @@
 # 引継ぎ
 
+## item14: 任意の Orca 委譲プロファイル（#16）
+
+- 正本 `.sdd/specs/orca-handoff.md` と REQ-ORCA-01〜07、実装前AI承認。基準は item11 製品 `d007b4400c88f1132b0cff04e84e94ea4525e8d5`。旧Doneを保全し、新しい optional reference と共通Skill/READMEの入口だけ追加。helper / manifest schema / 通常Copilot・Claude利用は不変。
+- 実装は同じ Copilot CLI ACP worker、別native/Claude/subagentなし。native Fusion High / Autopilot / Allow All は未観測で代用しない。coordinatorの revision 2 もこの範囲を確認。実Orcaの開始・追加指示・turn終了待機・通知による同session再開と受領は `artifacts/item14/orca-observation.json`。
+- 焦点は同一testの静的assertion Red→Green。receipt成功/未完受入は既存evidenceを使う隔離**模擬fixture**、installerは両配置の正常導入/編集拒否。これらを実ホスト行動保証としない。最新の回帰・未観測・性能計数は `artifacts/item14/report.md`、現在結果は `.sdd/verification/item14/`。3言語は入力一致の既存currentを再利用し、再実行しない。
+- 最終SHA・納品manifest・全entry hash・source archiveは外部 item14-delivery の `delivery.json`。item13はその最終SHAの `.github/skills/sdd-tdd/scripts/install.mjs` で preview→確認→apply、既存導入は編集保護/unknown adoptを守る。item13の実装、既存site/DB/preview、他Issue、push/merge/release/main変更はしない。
+
 ## item9（旧Doneとは別）
 
 - **v3最新scope: 今回必須受入完了。** 監督が伝達した実coordinator受信指示21:02/21:05/21:12を正本へ追記。Linux Copilot/Claudeと1/2/3/4/6・統合/保全/納品は受入済。macOS/native Windowsは未検証の将来pendingとして#15 open、WSL専用実機は個別対象外で今回blockerではない。全環境成功とはしない。以下v1/v2のblockedは当時の履歴。

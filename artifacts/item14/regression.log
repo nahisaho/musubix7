@@ -1,0 +1,29 @@
+✔ REQ-HARD-06: CLI stdout itself respects exact UTF8 byte boundary without JSON overhead (92.330955ms)
+✔ REQ-HARD-06: explicit closure and exact UTF8 byte budget reject unknown/ambiguous/cycle/missing (4.136097ms)
+✔ REQ-HARD-03: recorded assertion Red/Green and refactor baseline reject inconsistent events (5.014132ms)
+✔ REQ-INIT-008: manifest と check別 current の成功を受理する (43.84031ms)
+✔ REQ-INIT-009: missing/corrupt/interrupted/failed/未完了/skip を拒否する (500.553515ms)
+✔ REQ-INIT-005/009: 無関係変更は再利用、関連入力・command・共通config・lockはstale (304.302406ms)
+✔ REQ-INIT-008/010: 通常gateはhistoryを読まず、古い成功でcurrentを復活させない (217.268716ms)
+✔ REQ-INIT-010: recordは監査を保存し、未完了と最新失敗を直接反映する (349.664821ms)
+✔ REQ-INIT-009/010: 監査保存失敗の中断はcurrent成功でも拒否する (87.252988ms)
+✔ REQ-INIT-009: 壊れたincomingの更新失敗もmarkerを残して過去成功を拒否する (82.040369ms)
+✔ REQ-INIT-004/009: 不正manifestと入力・旧results方式を拒否する (451.041035ms)
+✔ REQ-INIT-011: 非Git project の snapshot/record/check は subprocess 不要 (133.709665ms)
+✔ REQ-HARD-01: explicit trace accepts many-to-many and rejects missing/unknown/duplicate (8.57635ms)
+✔ REQ-HARD-02: new change binds current declarations/inputs and accepts unchanged correct specs (4.315029ms)
+✔ REQ-INIT-006: メタデータと相対参照が有効 (1.827728ms)
+✔ REQ-PRINCIPLES: 実行段階の判断を共通Skillから参照できる (0.274054ms)
+✔ REQ-ORCA: optional Japanese profile exposes reference-only handoff and separate observations (0.728437ms)
+✔ REQ-ORCA: receipt evidence reference reuses current gate, rejecting incomplete, missing and stale (synthetic) (4.27068ms)
+✔ REQ-ORCA: existing installer carries optional profile to both hosts and protects local edits (15.130676ms)
+✔ REQ-INIT-006: Claude 用コピーも同じ本体と helper を使える (45.111898ms)
+✔ REQ-HARD-04: preview no writes, safe copy/link update, edits and unknown baseline protected (16.440466ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2361.075628

@@ -1,0 +1,11 @@
+✔ REQ-ORCA: optional Japanese profile exposes reference-only handoff and separate observations (1.744267ms)
+✔ REQ-ORCA: receipt evidence reference reuses current gate, rejecting incomplete, missing and stale (synthetic) (4.20475ms)
+✔ REQ-ORCA: existing installer carries optional profile to both hosts and protects local edits (17.363688ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.036928

@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { installSkill } from '../.github/skills/sdd-tdd/scripts/install.mjs';
+import { checkManifest, snapshot } from '../.github/skills/sdd-tdd/scripts/evidence.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skill = join(root, '.github', 'skills', 'sdd-tdd');
@@ -38,6 +39,85 @@ test('REQ-PRINCIPLES: 実行段階の判断を共通Skillから参照できる',
   assert.match(workflow, /トレードオフ/);
   assert.match(workflow, /無関係な変更/);
   assert.match(workflow, /失敗・未確認/);
+});
+
+function orcaExamples() {
+  const entry = readFileSync(join(skill, 'SKILL.md'), 'utf8');
+  assert.match(entry, /\]\(references\/orca-handoff\.md\)/, 'optional profile must be discoverable');
+  const guide = readFileSync(join(skill, 'references', 'orca-handoff.md'), 'utf8');
+  const examples = [...guide.matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => JSON.parse(m[1]));
+  assert.equal(examples.length, 2, 'one thin handoff and one receipt, not a new execution schema');
+  return { guide, handoff: examples[0], receipt: examples[1] };
+}
+
+// SDD-TEST: TEST-ORCA-PROFILE
+test('REQ-ORCA: optional Japanese profile exposes reference-only handoff and separate observations', () => {
+  const { guide, handoff, receipt } = orcaExamples();
+  for (const key of ['requestId', 'revision', 'taskId', 'dispatchId', 'itemId', 'root',
+    'source', 'specRefs', 'acceptanceRefs', 'operations', 'roles', 'notify', 'artifacts']) {
+    assert.ok(Object.hasOwn(handoff, key), `handoff missing ${key}`);
+  }
+  assert.ok(handoff.specRefs.length > 0 && handoff.acceptanceRefs.length > 0);
+  assert.ok(!Object.hasOwn(handoff, 'specification'), 'reference the source, do not copy it');
+  assert.notDeepEqual(handoff.roles.implementation, handoff.roles.compatibilityOnly);
+  assert.ok(Object.hasOwn(receipt, 'inputSnapshot'));
+  assert.ok(Object.hasOwn(receipt, 'commit'));
+  assert.ok(Object.hasOwn(receipt, 'requiredResults'));
+  assert.ok(Object.hasOwn(receipt, 'limitations'));
+  for (const text of ['unknown', 'ACP', 'terminal-only', 'worker_done', 'revision',
+    '実行中', '通知待ち', '受入中', 'blocked', '共有global/auth', 'dogfood', '真正性']) {
+    assert.ok(guide.includes(text), `guide missing boundary ${text}`);
+  }
+});
+
+// SDD-TEST: TEST-ORCA-ACCEPT
+test('REQ-ORCA: receipt evidence reference reuses current gate, rejecting incomplete, missing and stale (synthetic)', (t) => {
+  const { receipt } = orcaExamples();
+  const temp = mkdtempSync(join(tmpdir(), 'musubix7-orca-receipt-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const manifestPath = receipt.requiredResults.evidenceManifest;
+  const manifestDir = dirname(join(temp, manifestPath));
+  mkdirSync(join(manifestDir, 'current'), { recursive: true });
+  writeFileSync(join(temp, 'input.md'), 'current request revision 2');
+  const check = { id: 'focused', command: 'node --test tests/focused.test.mjs', inputs: ['input.md'] };
+  writeFileSync(join(temp, manifestPath), JSON.stringify({ checks: [check] }));
+  const current = join(manifestDir, 'current', 'focused.json');
+  assert.equal(checkManifest(temp, manifestPath).ok, false, 'a successful prose receipt is not evidence');
+  const pass = { id: check.id, command: check.command, status: 'pass', executed: true,
+    exitCode: 0, skipped: 0, inputs: snapshot(temp, check.inputs) };
+  writeFileSync(current, JSON.stringify(pass));
+  assert.equal(checkManifest(temp, manifestPath).ok, true);
+  for (const incomplete of [
+    { status: 'incomplete', executed: false },
+    { exitCode: 1 }, { skipped: 1 }, { command: 'old command' }, { inputs: {} },
+  ]) {
+    writeFileSync(current, JSON.stringify({ ...pass, ...incomplete }));
+    assert.equal(checkManifest(temp, manifestPath).ok, false);
+  }
+  writeFileSync(current, JSON.stringify(pass));
+  writeFileSync(join(temp, 'input.md'), 'new instruction revision 3');
+  assert.equal(checkManifest(temp, manifestPath).ok, false, 'same commit does not imply fresh input');
+});
+
+// SDD-TEST: TEST-ORCA-INSTALL
+test('REQ-ORCA: existing installer carries optional profile to both hosts and protects local edits', (t) => {
+  const { handoff } = orcaExamples();
+  const temp = mkdtempSync(join(tmpdir(), 'musubix7-orca-install-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const options = { mode: 'copy', identity: handoff.source.identity };
+  assert.equal(installSkill(skill, temp, options).ok, true);
+  assert.deepEqual(readdirSync(temp), [], 'preview writes nothing');
+  assert.equal(installSkill(skill, temp, { ...options, apply: true }).ok, true);
+  const ref = 'references/orca-handoff.md';
+  for (const host of ['.github', '.claude']) {
+    const installed = join(temp, host, 'skills', 'sdd-tdd');
+    verifySkill(installed);
+    assert.deepEqual(readFileSync(join(installed, ref)), readFileSync(join(skill, ref)));
+  }
+  const edited = join(temp, '.github', 'skills', 'sdd-tdd', ref);
+  writeFileSync(edited, 'local profile edit');
+  assert.equal(installSkill(skill, temp, { ...options, apply: true }).ok, false);
+  assert.equal(readFileSync(edited, 'utf8'), 'local profile edit');
 });
 
 test('REQ-INIT-006: Claude 用コピーも同じ本体と helper を使える', (t) => {

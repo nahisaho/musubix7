@@ -1,0 +1,25 @@
+{
+  "id": "focused",
+  "command": "node --test --test-name-pattern=REQ-ORCA tests/skills.test.mjs",
+  "status": "pass",
+  "executed": true,
+  "exitCode": 0,
+  "skipped": 0,
+  "tests": 3,
+  "startedAt": "2026-11-26T13:37:26.656Z",
+  "wallSeconds": 0.139582417,
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "linux"
+  },
+  "inputs": {
+    ".sdd/specs/orca-handoff.md": "34a3eea11fce639e41cf3181e1f87557b929a6722498f80a001ee0dd78255759",
+    ".github/skills/sdd-tdd/SKILL.md": "e22048022629e935540699f13a6b2ffd2062b1421feb977fd7107525945a7273",
+    ".github/skills/sdd-tdd/references/orca-handoff.md": "d525bdaa4b27e5e535e8df7906032e91f84be5d0e1b6377e72f077a141342069",
+    "tests/skills.test.mjs": "4c431578e2bc8299193cb0d84ac25e585bc9b652668a1f26145a7302fce2abe0",
+    ".github/skills/sdd-tdd/scripts/evidence.mjs": "fbcc1d83fa892117573382645118ec28386cc9401a0b2974e935426274cc2450",
+    ".github/skills/sdd-tdd/scripts/contract.mjs": "e0f933a5cf911f5edd5fea8a00753e22e26a5802065b451724054e32ad6eeb5e",
+    ".github/skills/sdd-tdd/scripts/install.mjs": "d445c8e1b95dc85e6fd0c2a98824f7bb1e42f725cb4e84a93b7c08f7abbf2b2a"
+  },
+  "log": "artifacts/item14/green.log"
+}

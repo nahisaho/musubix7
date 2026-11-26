@@ -1,0 +1,36 @@
+{
+  "requestId": "issue16-item14",
+  "revision": 2,
+  "taskId": "task_a483628051bd",
+  "dispatchId": "ctx_f7d6543c05d8",
+  "itemId": "item14",
+  "root": "/home/nahisaho/orca/workspaces/musubix7/orca-handoff",
+  "source": {
+    "identity": "d007b4400c88f1132b0cff04e84e94ea4525e8d5 + this change, final commit in external delivery.json",
+    "skillPath": ".github/skills/sdd-tdd"
+  },
+  "input": {
+    "commit": "d007b4400c88f1132b0cff04e84e94ea4525e8d5",
+    "snapshotRef": "red-inputs.json and green-inputs.json"
+  },
+  "specRefs": [".sdd/specs/orca-handoff.md"],
+  "acceptanceRefs": [".sdd/specs/orca-handoff.md#受入対応"],
+  "instructionRef": "msg_48ea8d690185, revision 2, acknowledged msg_9939a61067db; orca-observation.json",
+  "operations": {
+    "allowedRef": ".sdd/specs/orca-handoff.md#目的範囲と判断",
+    "forbiddenRef": ".sdd/specs/orca-handoff.md#目的範囲と判断"
+  },
+  "roles": {
+    "implementation": "this GitHub Copilot CLI 1.0.116 ACP session only",
+    "compatibilityOnly": "Claude Code placement/copy compatibility tests only; no Claude session"
+  },
+  "preflightRef": "orca-observation.json",
+  "notify": {
+    "supervisor": "orca_session_id:7efa50e7-d5c1-4d8d-8923-40efbddc1820",
+    "dispatch": "dispatch:ctx_f7d6543c05d8"
+  },
+  "artifacts": {
+    "root": "artifacts/item14",
+    "receiptRef": "external item14-delivery/receipt.json after final acceptance"
+  }
+}
