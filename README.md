@@ -1,7 +1,7 @@
 # musubix7
 
 **Agent Skills for AI coding with Spec-Driven Development (SDD) and Test-Driven Development (TDD).**
-Use them with GitHub Copilot CLI or Claude Code.
+Works with GitHub Copilot CLI and Claude Code. Choose either host.
 
 English | [日本語](README-ja.md)
 

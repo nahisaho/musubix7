@@ -1,7 +1,7 @@
 # musubix7
 
 **仕様駆動開発（SDD）とテスト駆動開発（TDD）によるAIコーディングを支援するAgent Skills。**  
-GitHub Copilot CLIまたはClaude Codeで利用可能です。
+GitHub Copilot CLI と Claude Code で利用できます。どちらか一方のホストを選べます。
 
 [English](README.md) | 日本語
 
