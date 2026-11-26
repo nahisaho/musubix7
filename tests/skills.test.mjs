@@ -76,7 +76,10 @@ test('REQ-INIT-006: Claude 用コピーも同じ本体と helper を使える', 
     cpSync(source, join(manual, '.github/skills/sdd-tdd'), { recursive: true });
     symlinkSync('../../.github/skills/sdd-tdd', join(manual, '.claude/skills/sdd-tdd'));
     const opts = { mode: 'link', identity: 'manual-verified' };
-    assert.match(installSkill(source, manual, opts).issues.join(), /unknown baseline/);
+    const unknownPreview = installSkill(source, manual, opts);
+    assert.match(unknownPreview.issues.join(), /unknown baseline/);
+    assert.ok(unknownPreview.differences?.some((d) => d.status === 'unchanged'),
+      'protected unknown preview must still show proposed file comparison');
     assert.equal(installSkill(source, manual, { ...opts, apply: true }).ok, false);
     assert.equal(installSkill(source, manual, { ...opts, adopt: true, apply: true }).ok, true);
     const outside = join(temp, 'outside');

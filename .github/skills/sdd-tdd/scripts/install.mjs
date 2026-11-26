@@ -60,6 +60,7 @@ function targetState(root, mode) {
 export function installSkill(source, target, options = {}) {
   let baseline = 'unknown';
   let writing = false;
+  let differences = [];
   try {
     const { mode, identity, adopt = false, apply = false } = options;
     requireThat(['copy', 'link'].includes(mode) && nonempty(identity), 'mode copy/link and source identity required');
@@ -70,6 +71,13 @@ export function installSkill(source, target, options = {}) {
     const stored = lstatSync(metadata, { throwIfNoEntry: false }) ?
       JSON.parse(readFileSync(metadata)) : null;
     const before = targetState(root, mode);
+    differences = locations.flatMap((location, index) =>
+      [...new Set([...Object.keys(files), ...Object.keys(before[index]?.files ?? {})])].sort()
+        .map((path) => ({
+          path: `${location}/${path}`,
+          status: !Object.hasOwn(files, path) ? 'remove' : !before[index]?.files[path] ? 'add' :
+            before[index].files[path] === files[path] ? 'unchanged' : 'change',
+        })));
     if (stored) {
       baseline = 'known';
       requireThat(isObject(stored) && stored.version === 1 && stored.mode === mode &&
@@ -84,12 +92,6 @@ export function installSkill(source, target, options = {}) {
     } else {
       baseline = 'new';
     }
-    const differences = locations.flatMap((location, index) =>
-      Object.keys(files).map((path) => ({
-        path: `${location}/${path}`,
-        status: !before[index]?.files[path] ? 'add' :
-          before[index].files[path] === files[path] ? 'unchanged' : 'change',
-      })));
     if (!apply) return { ok: true, baseline, identity, mode, differences, changed: false };
     // Recheck immediately before writing. This is not a transaction or a multi-writer lock.
     requireThat(same(before, targetState(root, mode)), 'destination changed after preview');
@@ -120,7 +122,7 @@ export function installSkill(source, target, options = {}) {
     writeFileSync(metadata, JSON.stringify({ version: 1, identity, mode, files, targets: after }, null, 2) + '\n');
     return { ok: true, baseline, identity, mode, differences, changed: true };
   } catch (error) {
-    return { ok: false, baseline, issues: [error.message], changed: writing, incomplete: writing };
+    return { ok: false, baseline, differences, issues: [error.message], changed: writing, incomplete: writing };
   }
 }
 

@@ -1,0 +1,27 @@
+✖ REQ-HARD-04: preview no writes, safe copy/link update, edits and unknown baseline protected (21.831332ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.062758
+
+✖ failing tests:
+
+test at tests/skills.test.mjs:43:3
+✖ REQ-HARD-04: preview no writes, safe copy/link update, edits and unknown baseline protected (21.831332ms)
+  AssertionError [ERR_ASSERTION]: protected unknown preview must still show proposed file comparison
+      at TestContext.<anonymous> (file:///home/nahisaho/orca/workspaces/musubix7/priority-hardening/tests/skills.test.mjs:81:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
