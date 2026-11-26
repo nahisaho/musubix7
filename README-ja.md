@@ -49,15 +49,16 @@ node ../musubix7-skills/bin/musubix.mjs init
 ```
 
 取得先を変更する場合は3行すべてのパスを揃えてください。表示される導入元commitを控え、
-最後のコマンドも導入先rootで実行します。**この再構成したREADMEは後続の変更であり、既存tagの成果物には含まれません。**
+最後のコマンドも導入先rootで実行します。**この再構成したREADMEは0.1.2候補に含まれ、旧tagの成果物には含まれません。**
 
 ### npm でインストールする方法(推奨)
 
-2026-11-27の公開metadataでは`latest`は**0.1.0**で、0.1.1は未公開です。
-公開済み0.1.0はCLI等を欠く旧配布物のため、この導入には使えません。
-[npmの0.1.1](https://www.npmjs.com/package/musubix7/v/0.1.1)と
-[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.1)は別々に確認してください。
-候補0.1.1の公開処理はEOTPで停止しており、Releaseはdraftです。
+2026-11-27の公開metadataでは`latest`は**0.1.1**です。
+公開済み0.1.0/0.1.1はCLI・ECR・MIT LICENSEを欠く旧8ファイル版のため、この導入には使えません。
+訂正版**0.1.2**候補は両Skill・CLI・MIT表示・両READMEを含み、所有者による手動公開の準備中です。
+公開済みの正規版としてはまだ確認していません。
+[npmの0.1.2](https://www.npmjs.com/package/musubix7/v/0.1.2)と
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2)は別々に確認してください。
 
 **現在のlatestでは実行しないでください。latestがCLI対応の訂正版になったことを確認した後にだけ**、
 導入先プロジェクトrootで実行します。

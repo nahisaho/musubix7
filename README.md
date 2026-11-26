@@ -49,16 +49,18 @@ node ../musubix7-skills/bin/musubix.mjs init
 
 If you change the checkout location, update all three paths. Keep the printed
 source commit for reference, and run the final command from the target root too.
-**These rewritten READMEs are a later change, not part of the existing tag's artifacts.**
+**These rewritten READMEs are included in the 0.1.2 candidate, not the older tags' artifacts.**
 
 ### Install with npm (recommended)
 
-Public metadata checked on 2026-11-27 still lists **0.1.0** as `latest`; 0.1.1 is
-unpublished. Published 0.1.0 is an older distribution missing the CLI and other
-files, so do not use it for this installation. Check
-[npm 0.1.1](https://www.npmjs.com/package/musubix7/v/0.1.1) and the
-[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.1) separately.
-The candidate's publish attempt stopped with EOTP; its Release is a draft.
+Public metadata checked on 2026-11-27 lists **0.1.1** as `latest`.
+Published 0.1.0 and 0.1.1 contain the older eight-file distribution without the
+CLI, ECR, or MIT license files; do not use either for this installation.
+The corrected **0.1.2** candidate includes both Skills, the CLI, MIT notices,
+and both READMEs, and is being prepared for manual publication by the owner.
+It is not yet a verified public release. Check
+[npm 0.1.2](https://www.npmjs.com/package/musubix7/v/0.1.2) and the
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2) separately.
 
 **Do not run this with today's latest. Only after confirming that latest is the
 corrected, CLI-ready release**, run from the target project root:

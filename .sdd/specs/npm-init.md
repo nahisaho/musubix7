@@ -12,7 +12,7 @@ Linux / Node.js 24で検証し、Node.js 22以上を前提とする。他OS/host
 
 | REQ | 条件・例と反例 | TEST / 検証 |
 |---|---|---|
-| REQ-NPM-01 | musubix7のbin musubix（訂正版0.1.1）。runtime依存と自動配置lifecycleなし。未知command/optionは非zero・無書込 | TEST-NPM-CWD / TEST-NPM-ARGS、pack実検証 |
+| REQ-NPM-01 | musubix7のbin musubix（訂正版0.1.2候補）。runtime依存と自動配置lifecycleなし。未知command/optionは非zero・無書込 | TEST-NPM-CWD / TEST-NPM-ARGS、pack実検証 |
 | REQ-NPM-02 | initの対象は呼出cwd。sdd-tddとexisting-code-requirementsを.github/skillsと.claude/skillsへcopyする。別project/配布source/既存文書・他Skill・code/configを変更しない | TEST-NPM-CWD、隔離tarball実検証 |
 | REQ-NPM-03 | 初回は明示initで新規作成、同一再実行はmetadata/ファイルの書込なし。既存installerのdefault、copy/link、採用手順、sdd-tdd baseline形式は互換 | TEST-NPM-CWD、既存TEST-HARD-INSTALL |
 | REQ-NPM-04 | 全Skill/hostを先行検査。後方の編集・余剰/欠落・unknown baseline・mode変更・外部/壊れたsymlink・配布sourceとのaliasを検出したら全体を非zero/無書込で拒否。unknownを黙って採用しない | TEST-NPM-PROTECT / TEST-NPM-LINKS / TEST-NPM-BASELINE |

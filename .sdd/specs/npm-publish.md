@@ -75,3 +75,17 @@ tag移動やpackage変更より、既存sourceを明示checkoutする方が版�
 version/README/直接依存正本だけを更新し、新機能・自動移行は追加しない。
 焦点は既存npm-init/skills tests、実0.1.1 packの全entry guard、実Actions必須gate。
 公開済みなら再publishせず内容確認、未完runは正確なID/URLで引き継ぐ。
+
+## 変更 PUB-PREPARE-012（Issue23 / item20、AI承認）
+
+所有者e414によりnpm公開は所有者手動へ移管し、e445が正しいmainからの0.1.2準備を承認した。
+既存0.1.0/0.1.1は旧8ファイル版として公開済みのため上書きしない。
+version・英日READMEの現状注意・直接依存正本だけを更新し、既存21-entry契約と
+CLI/両Skill/MIT/安全init/runtime依存なしを維持する。推奨latest commandは変えない。
+履歴と既存REQ-PUB-01〜06は保全するが、今回はActionsを開始しない。
+
+最小設計（AI承認）: 最終sourceから単一tgzを作り、既存文書/配布契約testと
+全entry/bytes/MIT guardで確認後、そのtgzだけを隔離targetへ導入してlocal bin/init/no-opを確認する。
+同tgzとchecksumを所有者へ渡し、旧cwdの暗黙publishでなくarchiveを直接指定してもらう。
+OTP/認証は所有者の端末だけで扱う。新version/tagは0.1.2だけ、旧tag/draftは不変。
+通常push/annotated tagとdraft準備までとし、npm公開・registry確認・GitHub Release公開は別段階。
