@@ -43,3 +43,24 @@ Red→同一test Green、影響する既存Node回帰とpack/init、workflowの�
 command/env/入力hash、旧current/納品保全、source subset/実tgzの全entry hash、
 Issues22/24とIssue23の方式/実装/外部前提を分けたreport/receipt、coauthored local commit、
 最終cleanを保存する。実Actions/registry公開/Secret動作/全OSは未実施として残す。
+
+## 変更 PUB-SOURCE-01（Issue23 / item20、2026-11-27、AI承認）
+
+所有者e335がmain/push/v0.1.0/Actions公開、e347がworkflow登録更新を承認した。
+上記のローカル準備限定は当時の記録として維持する。既存v0.1.0 tagのsource
+`43d76b8ba487d2986e3273296ee7d2c8ac867405`は移動せず、main上のworkflow定義だけを更新する。
+
+| REQ | 観測可能な条件 | TEST |
+|---|---|---|
+| REQ-PUB-06 | workflow定義SHAと公開source入力SHAを分離する。checkoutは入力commitを明示し、40桁形式・実HEAD一致・workflow定義SHAの祖先であることを公開前に検査する。不一致/非祖先は非zero | TEST-PUB-SOURCE |
+
+最小設計（AI承認）: checkoutの`ref`を既存commit入力へ向け、`fetch-depth: 0`で
+workflow定義の履歴を含めて祖先照合する。checkout直後の小さいshell stepで境界を検査する。
+履歴取得はCI公開境界だけで、製品Skillの通常gateを変更しない。
+tag移動やpackage変更より、既存sourceを明示checkoutする方が版の同一性を保てる。
+新trigger/job/matrix、認証変更、runtime/package/README変更は不要。
+既存REQ-PUB-01のHEAD一致と他のversion/archive/token gateは保つ。
+
+検証は実Git履歴を使う焦点testのassertion Red→Green、Actions構文とshell構文。
+既存suite/pack成功はsource不変で再利用し、実Actions inventoryのid/path/stateを
+登録受入とする。登録未完/公開未完は別に残し、旧Doneを上書きしない。

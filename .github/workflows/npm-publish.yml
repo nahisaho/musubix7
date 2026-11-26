@@ -9,7 +9,7 @@ on:
         required: true
         type: string
       commit:
-        description: Approved full 40-character commit SHA on the selected ref
+        description: Approved full 40-character source SHA in the selected workflow ref history
         required: true
         type: string
 
@@ -29,10 +29,19 @@ jobs:
     env:
       EXPECTED_VERSION: ${{ inputs.version }}
       EXPECTED_COMMIT: ${{ inputs.commit }}
+      WORKFLOW_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Confirm source commit
+        run: |
+          [[ "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+          git merge-base --is-ancestor "$EXPECTED_COMMIT" "$WORKFLOW_COMMIT"
+          printf 'Workflow definition: %s\nPackage source: %s\n' "$WORKFLOW_COMMIT" "$EXPECTED_COMMIT"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '24.22.1'
@@ -44,8 +53,6 @@ jobs:
           NPM_VERSION="$(npm --version)"
           printf 'npm %s\n' "$NPM_VERSION"
           [[ "$NPM_VERSION" == 11.* ]]
-          [[ "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
           node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; assert.equal(JSON.parse(readFileSync("package.json")).version, process.env.EXPECTED_VERSION, "package version mismatch");'
       - name: Run existing Node tests
         run: npm test

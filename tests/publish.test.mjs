@@ -9,6 +9,46 @@ import { checkPackage } from '../scripts/check-package.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+// SDD-TEST: TEST-PUB-SOURCE
+test('workflow checks out the approved source and rejects mismatched or unrelated commits', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/npm-publish.yml'), 'utf8');
+  const checkout = workflow.match(/- uses: actions\/checkout@[^\n]+\n([\s\S]*?)(?=      - )/)[1];
+  assert.match(checkout, /ref: \$\{\{ inputs\.commit \}\}/);
+  assert.match(checkout, /fetch-depth: 0/);
+  assert.match(workflow, /WORKFLOW_COMMIT: \$\{\{ github\.sha \}\}/);
+  const script = workflow.match(/- name: Confirm source commit\n        run: \|\n([\s\S]*?)(?=      - )/)[1]
+    .split('\n').map((line) => line.replace(/^          /, '')).join('\n');
+  const temp = mkdtempSync(join(tmpdir(), 'musubix7-source-'));
+  try {
+    const git = (...args) => {
+      const p = spawnSync('git', args, { cwd: temp, encoding: 'utf8',
+        env: { ...process.env, GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.invalid',
+          GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.invalid' } });
+      assert.equal(p.status, 0, p.stderr);
+      return p.stdout.trim();
+    };
+    git('init', '--quiet');
+    git('commit', '--quiet', '--allow-empty', '-m', 'source');
+    const source = git('rev-parse', 'HEAD');
+    git('commit', '--quiet', '--allow-empty', '-m', 'workflow definition');
+    const definition = git('rev-parse', 'HEAD');
+    git('checkout', '--quiet', '--detach', source);
+    const check = (commit, workflowCommit) => spawnSync('bash', ['-e', '-o', 'pipefail', '-c', script], {
+      cwd: temp, encoding: 'utf8',
+      env: { ...process.env, EXPECTED_COMMIT: commit, WORKFLOW_COMMIT: workflowCommit },
+    });
+    assert.equal(check(source, definition).status, 0, 'older approved source must be accepted');
+    assert.notEqual(check(definition, definition).status, 0, 'HEAD mismatch must fail');
+    assert.notEqual(check('main', definition).status, 0, 'non-SHA input must fail');
+    git('checkout', '--quiet', '--orphan', 'unrelated');
+    git('commit', '--quiet', '--allow-empty', '-m', 'unrelated source');
+    const unrelated = git('rev-parse', 'HEAD');
+    assert.notEqual(check(unrelated, definition).status, 0, 'unrelated source must fail');
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
 // SDD-TEST: TEST-PUB-ARCHIVE
 test('publish guard accepts exactly the verified tarball and rejects version, content, extra and missing files', async (t) => {
   const temp = mkdtempSync(join(tmpdir(), 'musubix7-publish-'));
