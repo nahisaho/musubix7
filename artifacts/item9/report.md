@@ -10,7 +10,7 @@
 | 2 新変更/入力binding | 実装済 #10 | 新task/所有正本/影響参照/更新または非影響理由/現在bindingを確認。古い宣言/入力/参照不足/旧Done再利用を拒否、仕様不変bugfix/refactorを受理。 |
 | 3 記録上のTDD | 実装済 #12 | 順序/同一TEST-command-test内容/結果内訳/現入力を照合。compile等他失敗/skip/逆順拒否、refactor既存Green基準を受理。siteの実Red/Greenログを後から転記した記録も照合（真正性を格上げしない）。 |
 | 4 安全な導入更新 | 実装済 #13 | 無変更preview、copy/link/空白path、unknown保護/明示adopt、編集/外部link拒否、更新後同一性。siteでa8ae409一致を採用→dab9259へ両配置更新。削除/mode切替は自動化せず手動レビュー要求。 |
-| 5 実環境 | **Linux両ホスト検証済、全体blocked #15** | v2で実Claude2.1.332のSkill発見/読込→仕様先行→新規/継続の実Red/Greenを確認。前報の禁止解釈は誤りと訂正。他OS接続先なし。全環境完了にはしない。 |
+| 5 実環境 | **今回scope受入済、将来pending #15** | Linux両ホストの実session検証済。所有者確定scopeによりmacOS/native Windowsは未検証の将来pending、WSL専用実機は個別対象外。全環境成功とはしない。 |
 | 6 選択context | 実装済 #14 | 明示REQ/feature/fileと宣言depsのみ。未知/曖昧/不足/循環/不正予算/overflow拒否。CLI stdout自身のUTF8 bytesを制限。site実出力51,372bytes、同値成功/51,371拒否・stdout空。 |
 
 唯一の新正本は `.sdd/specs/priority-hardening.md`。各段階前に受入/反例/設計/互換性をAI承認。旧initial-harnessの正しいREQ/Doneを変更しない。native todos/depsはphase12→site-proof→phase346、各小taskと完了条件、host-check blockedを保持。新JSONは任意の小宣言/記録だけでnative計画を置換しない。既存evidence manifest/手動利用を新schemaへ切替えない。共通guard/snapshotを再利用し独自runner/scheduler/Git監視/依存推論なし。
@@ -66,6 +66,18 @@ checkプロセスはNode起動のみでGit subprocess0、history open0。測定s
 宣言網羅・意味・実行/時刻/失敗内訳の真偽はagent責任。hashで真正性やTDD実行事実を保証しない。site TDD JSONは観測済み実ログからの事後転記でstart/endはlogのfilesystem capture envelope、認証された時刻ではない。installerは原子的/耐電源断/同時writer更新でなく、削除やmode切替は保留。途中失敗はincompleteを返し自動削除/rollbackしない。未宣言依存/環境も自動発見しない。いずれもsecurity boundaryでない。
 
 ## 納品
+
+### v3: 最終受入scopeの訂正
+
+監督から伝達された実際のcoordinator受信指示を反映する。21:02以降の新規GitHub Issueはmusubix7自身の改修/不具合/強化のみ。dogfoodサイト新課題はローカル仕様/task/報告で管理、既存#11/過去履歴は保全し#11への新規作業コメントなし。21:05の所有者判断でWSL専用実機は個別対象外（未実施でありLinux結果の転用なし、blockerに数えない）。21:12の所有者判断でmacOS/native Windows実機は将来pending・未検証として#15へ保持し今回必須gateから除外する。
+
+従って今回の必須scope（1/2/3/4/6、Linux Copilot、完了済み実Claudeライフサイクル、統合/保全/納品）は受入済み。これは全環境成功ではなく、担当AIの創作承認でもない。過去v1/v2のblocked判断/納品/ログ/Doneは当時の記録として保全する。
+
+code/Skill/DB/API/testsは不変、新ホスト実行なし。正本へのscope追記は既存integrationの宣言入力のため旧currentがstaleになることを保存し、同じ既存統合commandで現在正本を再確認する（実装未変更でもhashだけ書き換えて旧実行と偽らない）。入力一致のsite全gateは出典/current/hash照合により再利用。関連contractは新しい文書入力へbinding更新する。監督自身のNode17全pass・各gate正常・archive整合・trailer・raw Red以外diff空白正常の確認も受領したが、それを担当自身の新規実行とはしない。rawログの元空白は改変しない。
+
+新しい納品名は `/tmp/musubix7-item9-priority-hardening-v3-source.tar.gz`、`/tmp/shopping-dogfood-item9-priority-hardening-v3-source.tar.gz`、全file manifest/SHA256/画像一覧/最新commitsは `/tmp/musubix7-item9-priority-hardening-v3-delivery.json`。v3 stateは今回scope完了と将来pending/個別対象外を明示し、v1/v2を同名上書きしない。#15は将来pendingのためopen維持、今回blockerではない。公開/push/merge/release/worker_done送信なし。
+
+v3実結果: `scope-v3/old-current-stale.json` と `old-contract-stale.json` に旧入力の拒否を保存。incomplete→現在全入力snapshot→manifestと同一の既存統合command→前後一致→record/checkを実施し、Node17/TS1/Python1/Rust1、構文/型/check全exit0、skip/ignored0。現在currentはok:true（28内容read/112723bytes）、contractはok:true（18/133440）。siteはcurrent全入力一致で既存10tests/静的gateを再利用、実行し直していない。`scope-v3/checks.json` に出典hashを保持。旧Skill/code/tests/examplesとsite実装・正本・旧item7にdiffなし。追加ホスト実行は行っていない。
 
 ### v2: Claude実ホスト受入の訂正
 

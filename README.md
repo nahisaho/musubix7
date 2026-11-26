@@ -100,4 +100,4 @@ copilot --model fusion --autopilot --allow-all
 
 ## 実行環境の限界
 
-実行した native OS は Linux のみ。Copilot/ClaudeのLinux実セッションは検証済みだが、macOS、native Windows、WSLは未実施でitem9項目5全体はblocked #15。Linux上のコピー検査をそれらのnative実行とみなさない。[実行記録](docs/verification.md) にコマンドと結果を残す。
+実行した native OS は Linux のみ。Copilot/ClaudeのLinux実セッションは検証済み。最新の所有者scopeによりitem9の今回必須受入は完了。macOS/native Windowsは未検証の将来pending（#15）、WSL専用実機検証は個別対象外であり、今回のblockerではない。全環境成功やWSL実施済みとはしない。正確なscopeは [正本のv3追記](.sdd/specs/priority-hardening.md#v3-最新の所有者受入scope2026-11-26)、結果は [実行記録](docs/verification.md) を参照。

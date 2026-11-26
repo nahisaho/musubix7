@@ -2,6 +2,9 @@
 
 ## item9（旧Doneとは別）
 
+- **v3最新scope: 今回必須受入完了。** 監督が伝達した実coordinator受信指示21:02/21:05/21:12を正本へ追記。Linux Copilot/Claudeと1/2/3/4/6・統合/保全/納品は受入済。macOS/native Windowsは未検証の将来pendingとして#15 open、WSL専用実機は個別対象外で今回blockerではない。全環境成功とはしない。以下v1/v2のblockedは当時の履歴。
+- 21:02以降GitHub新規Issueはmusubix7自身のみ。dogfoodサイト新課題はローカル仕様/task/報告、既存#11/過去履歴保全、#11新規コメントなし。code/Skill/DB/API変更なし、新ホスト実行なし。正本がintegration入力なのでstaleを保存して既存統合commandを現在正本で確認し、入力不変のsite gateは再利用。v1/v2納品を保全しv3別名、worker_doneなし。
+
 - 正本 `.sdd/specs/priority-hardening.md`、AI承認、新native tasks/deps。旧initial-harness/discount/Done/失敗履歴は不変。Issue10（1/2）、12（3）、13（4）、14（6）を先行し、小段階で実装。実装commits a8ae409/d6aa158/dab9259。詳細 `artifacts/item9/report.md`、最終commit/archive SHAは外部item9 delivery manifest。
 - 実行済: focused実assertion Red→同一Green、製品最終Node17+TS/Python/Rust各1/skip0、5helper構文/TS型/Cargo check。サイトはIssue11/b4702ffで並び順、最終10tests+type/lint/format/build全成功。旧サイトDB全7表/所有者/旧報告/履歴保全、keep-open preview HTTP200。最新helperを安全adopt/preview/applyで両配置へ導入、context51,372bytes境界を実測。
 - **blocked/未完了: 項目5、Issue15（他OSのみ）。** v2で前報の禁止解釈を訂正し、許可済みnative Claude2.1.332/実model claude-opus-5-5の同一sessionでSkill発見/読込・仕様先行・新規/継続Red→同一Greenを実証。旧Done/ログ不変、subagent0。他OS接続先なしで全環境完了に丸めない。詳細artifacts/item9/host-check.mdとclaude-v2/。今回docs/artifactsのみで既存current成功は入力一致により再利用、関連contract bindingだけ更新。v1納品は保全しv2別名。公開/push/merge/release/worker_done送信なし。

@@ -23,6 +23,12 @@ Copilot CLI1.0.116は `copilot skill list --json` でproject sdd-tdd enabledを�
 
 phase1の複合 `$?`/tee付きcommand2件はClaude権限層に拒否された。正確な拒否はstream/result permission_denialsに保全。認証拒否ではなく、権限を緩めず単純な許可済みnative node commandを実行し、Bash toolの実exit1/Green成功を観測した。`.exit`ファイルはその実観測を手動転記したと明記（shell自動captureではない）。phase2拒否0。設定/auth回避やモデルfallbackなし。fixtureの独立再実行も3pass/skip0、構文成功。
 
-**項目5: Linux Copilot/Claudeの実session受入は検証済み、全体はblocked #15。** 残る不足はmacOS/native Windows/WSLの実環境・実機受入。Linuxコピー/構文/模擬platformを代替実証にしない。製品helper/Skill/site実装/設定/DBは変更せず、今回の変更は文書・実証artifactと関連bindingのみ。既存の製品17+3言語各1とsite10+静的gateは現在入力一致を確認して**再利用**し、再実行とはしない。
+**v2時点の判定:** Linux Copilot/Claudeの実session受入は検証済みだが、当時は他OS未検証を全体blockedとしていた。v2での文書・実証artifact変更では製品17+3言語各1とsite10+静的gateを入力一致で**再利用**した履歴を維持する。最新scopeは次のv3判定を優先する。
+
+## v3: 所有者確定scopeでの受入
+
+監督がcoordinator inboxで確認した所有者指示（21:02/21:05/21:12）を反映。今回必須scopeは項目1/2/3/4/6、Linux Copilot、実Claudeライフサイクル、最終統合/保全/納品で受入済み。macOS/native Windowsは**未検証・将来pending**として#15に保持し今回必須gateから除外。WSL専用実機検証は**個別対象外**、未実施のままでblockerに数えない。Linux結果を他OS実施済みとせず、全環境成功とは言わない。
+
+GitHubへの新規Issueはmusubix7自身の改修/不具合/強化のみ。今後のdogfoodサイト課題はローカル仕様/変更task/報告で管理し、既存#11/過去履歴を保全、#11へ新規コメントなし。新たな実装/ホスト実行やcode/Skill/DB/API変更なし。正本追記はintegrationの宣言入力なので旧currentはstaleとして拒否を保存し、現在正本を含む同一の既存統合commandを再確認する。サイト全gateは宣言入力不変なので再利用。過去v1/v2のblocked記録・生ログ・Doneは当時の履歴として維持し、今回の完了判断へ置き換えて偽装しない。
 
 再利用: 過去Copilot/Claude公式文書確認やitem7のnative画面観測は出典付きの履歴であり、今回のClaude/他OS成功ではない。未実施をpassやskip0の自動テスト結果で埋めない。利用不能な独立reviewerを起動せず自己reviewと明記する。

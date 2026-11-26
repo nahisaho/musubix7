@@ -1,0 +1,32 @@
+{
+  "current": {
+    "ok": true,
+    "issues": [],
+    "io": {
+      "files": 28,
+      "bytes": 112723
+    }
+  },
+  "trace": {
+    "ok": true,
+    "issues": [],
+    "io": {
+      "files": 18,
+      "bytes": 133440
+    }
+  },
+  "site": {
+    "reused": true,
+    "reexecuted": false,
+    "check": {
+      "ok": true,
+      "issues": [],
+      "io": {
+        "files": 22,
+        "bytes": 150793
+      }
+    },
+    "currentSha256": "62fa416a046d28c8bd1e9983f9bb9414a5a647fe83b800a26c8547cd0b65a6a3"
+  },
+  "scope": "accepted-current-required-scope; macOS/native Windows future pending; dedicated WSL out of scope"
+}

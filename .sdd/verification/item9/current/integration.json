@@ -7,7 +7,7 @@
   "skipped": 0,
   "inputs": {
     ".sdd/specs/initial-harness.md": "13fdd7220948a82613b3d5092a0f1067682c906db81c3212b1634d845739c155",
-    ".sdd/specs/priority-hardening.md": "b772eb4751b30d9ed7d7c0f9f480e7483ec7b6758ce3e414ae4be8560665ec8a",
+    ".sdd/specs/priority-hardening.md": "ab6ca5c727e7b47ab99777de90c3ecb42b26140fa4f05d511b890dcf76702823",
     ".sdd/specs/discount.md": "625f0e0bcc79393cffb68b929b0b7734869544f6bce6cec7493f7c028de2c8dc",
     ".github/skills/sdd-tdd/SKILL.md": "10f0ced27375492801dc93350a4071e69dc76d20d9522c1c7332ed814f62bea2",
     ".github/skills/sdd-tdd/references/contracts.md": "b799ce0941bdc3263b9db7feb723371b0350b154a8ade9f051363c996c13d4ef",
@@ -33,5 +33,5 @@
     "examples/rust/Cargo.toml": "e37679d409857c02f3c0600b042d40ec5376007ab6f23f29d034a050522d099a",
     "examples/rust/Cargo.lock": "93052e002e15ea8ed84a781d0a73ca1b68b04c53f92b89c9d54d398008f0b3d1"
   },
-  "environment": "Linux native Node24.22.1; root17 + TS1 + PY1 + Rust1 pass; host acceptance separately blocked"
+  "environment": "Linux native Node24.22.1; v3 scope appendix is a declared spec input, full existing integration command rerun: Node17+TS1+PY1+Rust1 pass. Current owner scope accepted; macOS/Windows future pending, dedicated WSL out of scope."
 }
