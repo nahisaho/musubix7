@@ -50,16 +50,18 @@ ln -s ../../.github/skills/existing-code-requirements .claude/skills/existing-co
 
 ### npmによる両Skillの配置
 
-**0.1.0は対象を限定した初回preview（MIT）。正規branchは`main`、版は`v0.1.0`。
-公開状況は[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.0)と
-[npmの0.1.0](https://www.npmjs.com/package/musubix7/v/0.1.0)を別々に確認する。**
-この案内の準備時点ではregistry未公開であり、公開成功を先取りしない。
+**訂正版0.1.1は対象を限定したpreview（MIT）。正規branchは`main`、版は`v0.1.1`。
+公開状況は[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.1)と
+[npmの0.1.1](https://www.npmjs.com/package/musubix7/v/0.1.1)を別々に確認する。**
+この案内の準備時点では0.1.1は未公開であり、公開成功を先取りしない。
+既存npm 0.1.0は旧branchの8ファイル版で、CLI・ECR・LICENSEを欠くため、この導入手順には使わない。
+Git tag v0.1.0とも内容が異なる。0.1.1はCLI・両Skill・MIT表示と必要なhelper/referenceを揃えた訂正版である。
 公開はGitHub Actionsの明示的な手動開始だけで行う（下記）。
 公開後はNode.js 22以上の環境で、導入したい
 プロジェクトのrootから次を**順次**実行する（`&`による並列起動ではない）。
 
 ```sh
-npm install musubix7@0.1.0 && npx musubix init
+npm install musubix7@0.1.1 && npx musubix init
 ```
 
 `musubix7`がpackage名、`musubix`がlocal bin名。公開前のlocal検証とregistry installの
@@ -70,7 +72,7 @@ npm install musubix7@0.1.0 && npx musubix init
 # このcheckoutのrootで実行。出力tarballの絶対pathを控える
 npm pack --ignore-scripts
 # 別の新規/使い捨てtarget rootへ移動し、上の実ファイルを指定する
-npm install --ignore-scripts --no-audit --no-fund /absolute/path/musubix7-0.1.0.tgz
+npm install --ignore-scripts --no-audit --no-fund /absolute/path/musubix7-0.1.1.tgz
 npx --no-install musubix init
 # local bin解決のみをofflineでも確認できる
 npm_config_offline=true npx musubix init
@@ -106,8 +108,8 @@ Copilot CLI / Claude Codeの**どちらか片方だけで利用できる**。両
 所有者指定により公開経路は `.github/workflows/npm-publish.yml` へ集約する。
 `workflow_dispatch`だけで開始し、通常push、tag、releaseでは起動しない。
 旧`private:true`仮gateは公開可能なmanifestと矛盾するため除去したが、
-この変更だけでは公開承認にならない。0.1.0 previewのmain統合・tag・Release・Actions公開は
-2026-11-27の所有者指示で承認されたが、承認と実際の公開結果は区別する。
+この変更だけでは公開承認にならない。2026-11-27の所有者e385により訂正版0.1.1の
+main・tag・Release・Actions公開が承認されたが、承認と実際の公開結果は区別する。
 対象版と完全なcommit SHAをレビューし、版ごとの明示承認後にのみ、公開担当者が
 Actionsの「Run workflow」で該当refを選び、versionと40桁commitを入力する。
 checkout HEAD/manifestとの不一致は停止する。workflowはdefault branchにも存在する必要がある。

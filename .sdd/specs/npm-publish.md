@@ -64,3 +64,14 @@ tag移動やpackage変更より、既存sourceを明示checkoutする方が版�
 検証は実Git履歴を使う焦点testのassertion Red→Green、Actions構文とshell構文。
 既存suite/pack成功はsource不変で再利用し、実Actions inventoryのid/path/stateを
 登録受入とする。登録未完/公開未完は別に残し、旧Doneを上書きしない。
+
+## 変更 PUB-RELEASE-011（Issue23 / item20、AI承認）
+
+所有者e385「v0.1.1で公開する」により、正しい製品manifestを0.1.1へ上げ、
+既存手動Actionsで新版source/tag/Release/npmを対応させる。
+先行npm0.1.0は旧branchの8ファイル版であり、受入source43d76b8の20ファイル版とは異なる。
+既存npm版/tag/draftを変更・削除せず、新しい版を使うのが最小の互換性維持策である。
+安定REQ-PUB-01〜06、bin/API/Skill/host/MIT/init安全性は変更しない。
+version/README/直接依存正本だけを更新し、新機能・自動移行は追加しない。
+焦点は既存npm-init/skills tests、実0.1.1 packの全entry guard、実Actions必須gate。
+公開済みなら再publishせず内容確認、未完runは正確なID/URLで引き継ぐ。
