@@ -15,6 +15,7 @@ if (action === 'prepare') {
   writeFileSync(join(root, 'test.mjs'), '// SDD-TEST: TEST-X\n');
   writeFileSync(join(root, 'src.mjs'), 'export const x = 1;\n');
   const inputs = ['spec.md', 'test.mjs', 'src.mjs'];
+  // Synthetic current fixture for read-boundary measurement, not execution evidence.
   save('manifest.json', { checks: [{ id: 'unit', command: 'node --test test.mjs', inputs }] });
   save('current/unit.json', { id: 'unit', command: 'node --test test.mjs', status: 'pass',
     executed: true, exitCode: 0, skipped: 0, inputs: snapshot(root, inputs) });

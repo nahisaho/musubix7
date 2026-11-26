@@ -1,5 +1,12 @@
 # 引継ぎ
 
+## item9（旧Doneとは別）
+
+- 正本 `.sdd/specs/priority-hardening.md`、AI承認、新native tasks/deps。旧initial-harness/discount/Done/失敗履歴は不変。Issue10（1/2）、12（3）、13（4）、14（6）を先行し、小段階で実装。実装commits a8ae409/d6aa158/dab9259。詳細 `artifacts/item9/report.md`、最終commit/archive SHAは外部item9 delivery manifest。
+- 実行済: focused実assertion Red→同一Green、製品最終Node17+TS/Python/Rust各1/skip0、5helper構文/TS型/Cargo check。サイトはIssue11/b4702ffで並び順、最終10tests+type/lint/format/build全成功。旧サイトDB全7表/所有者/旧報告/履歴保全、keep-open preview HTTP200。最新helperを安全adopt/preview/applyで両配置へ導入、context51,372bytes境界を実測。
+- **blocked/未完了: 項目5、Issue15。** Linux Copilot同一native sessionは実証。Claude2.1.332と認証ありを確認したが別agent起動禁止に従い実session未実施。他OS接続先なし。全環境完了に丸めない。worker/subagent/独立reviewなし、自己review。公開/push/merge/release/worker_done送信なし。
+- 通常gateのhistory/Git非依存と選択context実bytesを再測定（合成currentの内容read境界だけ）。意味/宣言網羅/実行真正性/security boundaryは保証しない。再開時はcurrentと入力を照合し、必要な実環境と許可された直接Claude sessionで残受入を行う。
+
 - 正本: `.sdd/specs/initial-harness.md` とデモ一機能の `.sdd/specs/discount.md`、判断は AI承認。デモ正本は元の Red/Green と `0165d5d` より後の文書補完であり、当初から spec-first だったとはしない。
 - 決定: 共通本体 `.github/skills/sdd-tdd/`、Claude はリンクまたはコピー。質問・計画・レビュー・セッション/圧縮と fallback は同スキルの `references/hosts.md`。別実装担当なし。
 - 未完了・制限: 本受入仕上げの未解決指摘なし。macOS、native Windows、WSL、Claude 実セッションは未実施。Copilot の対話 UI slash 入力、質問フォーム、セッション圧縮の実行も本仕上げでは試していない。

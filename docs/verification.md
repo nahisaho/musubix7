@@ -1,5 +1,9 @@
 # 検証と実測
 
+item9 の追加検証:
+
+今回の唯一の追加正本は [priority-hardening](../.sdd/specs/priority-hardening.md)、6項目別の実装/検証/blocked、実コマンド/Red-Green/自己review/実サイト/保全/測定は [item9報告](../artifacts/item9/report.md)。旧記録は削除・上書きしない。製品は任意補助1/2/3/4/6を実装、Linux最終統合はNode17+各言語1成功。実サイト並び順は別Issue11/commit b4702ff、全gate10成功。項目5はCopilot Linuxのみ実session検証、Claude CLI/認証ありだが実session未実施、他OS接続先なしで **blocked #15**。copy/link/構文を実ホスト実証へ昇格しない。
+
 正本: harness は [initial-harness](../.sdd/specs/initial-harness.md)、3言語共通デモは [discount](../.sdd/specs/discount.md)。すべて Linux native、2026-11-26、Node 24.22.1、npm 11.19.1、Python 3.14.4、Rust/Cargo 1.99.0。macOS、Windows、WSL、Claude 実セッションは未実施。
 
 ## TDD の実行記録

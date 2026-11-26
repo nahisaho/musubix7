@@ -1,0 +1,19 @@
+
+added 1 package in 367ms
+
+> test
+> node --test discount.test.mjs
+
+✔ 100以上は10、それ以外は0 (0.755675ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.703229
+
+> typecheck
+> tsc --noEmit --strict --target es2022 discount.ts
+

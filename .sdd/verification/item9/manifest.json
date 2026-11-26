@@ -1,0 +1,20 @@
+{
+  "checks": [{
+    "id": "integration",
+    "command": "node --test tests/evidence.test.mjs tests/skills.test.mjs && node --check .github/skills/sdd-tdd/scripts/evidence.mjs && node --check .github/skills/sdd-tdd/scripts/contract.mjs && node --check .github/skills/sdd-tdd/scripts/tdd.mjs && node --check .github/skills/sdd-tdd/scripts/install.mjs && node --check .github/skills/sdd-tdd/scripts/context.mjs && (cd examples/typescript && npm test && npm run typecheck) && (cd examples/python && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_discount) && (cd examples/rust && cargo test --offline && cargo check --offline)",
+    "inputs": [
+      ".sdd/specs/initial-harness.md", ".sdd/specs/priority-hardening.md", ".sdd/specs/discount.md",
+      ".github/skills/sdd-tdd/SKILL.md",
+      ".github/skills/sdd-tdd/references/contracts.md", ".github/skills/sdd-tdd/references/helpers.md",
+      ".github/skills/sdd-tdd/references/verification.md", ".github/skills/sdd-tdd/references/workflow.md",
+      ".github/skills/sdd-tdd/references/interview.md", ".github/skills/sdd-tdd/references/hosts.md",
+      ".github/skills/sdd-tdd/scripts/evidence.mjs", ".github/skills/sdd-tdd/scripts/contract.mjs",
+      ".github/skills/sdd-tdd/scripts/tdd.mjs", ".github/skills/sdd-tdd/scripts/install.mjs",
+      ".github/skills/sdd-tdd/scripts/context.mjs", "tests/evidence.test.mjs", "tests/skills.test.mjs",
+      "examples/typescript/discount.ts", "examples/typescript/discount.test.mjs",
+      "examples/typescript/package.json", "examples/typescript/package-lock.json",
+      "examples/python/discount.py", "examples/python/test_discount.py",
+      "examples/rust/src/lib.rs", "examples/rust/Cargo.toml", "examples/rust/Cargo.lock"
+    ]
+  }]
+}

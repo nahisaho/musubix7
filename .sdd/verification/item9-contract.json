@@ -1,0 +1,130 @@
+{
+  "specs": [
+    ".sdd/specs/priority-hardening.md"
+  ],
+  "tests": [
+    "tests/evidence.test.mjs",
+    "tests/skills.test.mjs",
+    "artifacts/item9/host-check.md"
+  ],
+  "links": [
+    {
+      "req": "REQ-HARD-01",
+      "test": "TEST-HARD-TRACE"
+    },
+    {
+      "req": "REQ-HARD-02",
+      "test": "TEST-HARD-CHANGE"
+    },
+    {
+      "req": "REQ-HARD-03",
+      "test": "TEST-HARD-TDD"
+    },
+    {
+      "req": "REQ-HARD-04",
+      "test": "TEST-HARD-INSTALL"
+    },
+    {
+      "req": "REQ-HARD-05",
+      "test": "TEST-HARD-HOST"
+    },
+    {
+      "req": "REQ-HARD-06",
+      "test": "TEST-HARD-CONTEXT"
+    },
+    {
+      "req": "REQ-HARD-06",
+      "test": "TEST-HARD-CONTEXT-CLI"
+    }
+  ],
+  "inputs": [
+    ".sdd/specs/priority-hardening.md",
+    ".sdd/specs/initial-harness.md",
+    "tests/evidence.test.mjs",
+    "tests/skills.test.mjs",
+    "artifacts/item9/host-check.md",
+    ".github/skills/sdd-tdd/SKILL.md",
+    ".github/skills/sdd-tdd/references/contracts.md",
+    ".github/skills/sdd-tdd/references/helpers.md",
+    ".github/skills/sdd-tdd/references/verification.md",
+    ".github/skills/sdd-tdd/scripts/evidence.mjs",
+    ".github/skills/sdd-tdd/scripts/contract.mjs",
+    ".github/skills/sdd-tdd/scripts/tdd.mjs",
+    ".github/skills/sdd-tdd/scripts/install.mjs",
+    ".github/skills/sdd-tdd/scripts/context.mjs"
+  ],
+  "change": {
+    "id": "item9-priority-hardening",
+    "kind": "feature",
+    "previousDone": [
+      "initial-harness",
+      "item6-continuation"
+    ],
+    "owner": ".sdd/specs/priority-hardening.md",
+    "refs": [
+      {
+        "path": ".sdd/specs/priority-hardening.md",
+        "status": "updated",
+        "reason": "新契約だけを唯一の正本へ段階ごとに事前AI承認"
+      },
+      {
+        "path": ".sdd/specs/initial-harness.md",
+        "status": "unaffected",
+        "reason": "正しい旧REQ/過去Doneを維持"
+      }
+    ],
+    "impacts": {
+      "requirements": {
+        "status": "updated",
+        "reason": "HARD01-06のみ新設、旧REQ維持"
+      },
+      "specification": {
+        "status": "updated",
+        "reason": "唯一のpriority-hardening正本"
+      },
+      "design": {
+        "status": "updated",
+        "reason": "任意の小Node補助と共通guard再利用"
+      },
+      "plan": {
+        "status": "updated",
+        "reason": "native todos/deps、旧Done非再利用、host-checkはblocked"
+      },
+      "tests": {
+        "status": "updated",
+        "reason": "既存suiteへfocused tests追加"
+      },
+      "api": {
+        "status": "updated",
+        "reason": "新opt-in APIs/commands、旧evidence契約不変"
+      },
+      "data": {
+        "status": "unaffected",
+        "reason": "ユーザーDB/旧履歴の形式や内容を変更しない"
+      },
+      "config": {
+        "status": "unaffected",
+        "reason": "共有設定/依存manifest変更なし"
+      }
+    }
+  },
+  "binding": {
+    "declaration": "19e99d7793aeab60db368ef4b86d2903bb16013d5e006fed0a3b4c433a98497d",
+    "inputs": {
+      ".sdd/specs/priority-hardening.md": "b772eb4751b30d9ed7d7c0f9f480e7483ec7b6758ce3e414ae4be8560665ec8a",
+      ".sdd/specs/initial-harness.md": "13fdd7220948a82613b3d5092a0f1067682c906db81c3212b1634d845739c155",
+      "tests/evidence.test.mjs": "7af568d3da1f52c8a3bd600e0693361924caf56b9991852ebb8a38899703a720",
+      "tests/skills.test.mjs": "0de159eba77da3c7bfa9641ee2eef43cdd6899e7918f84507001ea08a32e9f7c",
+      "artifacts/item9/host-check.md": "a84a4ddd13f03ae2f1041ed4709c2be393d32bd3a2650c6ca9545498f0fe2714",
+      ".github/skills/sdd-tdd/SKILL.md": "10f0ced27375492801dc93350a4071e69dc76d20d9522c1c7332ed814f62bea2",
+      ".github/skills/sdd-tdd/references/contracts.md": "b799ce0941bdc3263b9db7feb723371b0350b154a8ade9f051363c996c13d4ef",
+      ".github/skills/sdd-tdd/references/helpers.md": "930a325603e140a5248923e6fa6f8807fb0a66a73d09b5c3c09a571a2ad7fa9e",
+      ".github/skills/sdd-tdd/references/verification.md": "39a125aafd04b73e1d94cbee00b69d66266c995483b4f8576fe84d406282794a",
+      ".github/skills/sdd-tdd/scripts/evidence.mjs": "fbcc1d83fa892117573382645118ec28386cc9401a0b2974e935426274cc2450",
+      ".github/skills/sdd-tdd/scripts/contract.mjs": "e0f933a5cf911f5edd5fea8a00753e22e26a5802065b451724054e32ad6eeb5e",
+      ".github/skills/sdd-tdd/scripts/tdd.mjs": "a6177ec35b766934e604e6d01741b798f4e0e0fff9428ad907c88a50c75f29e9",
+      ".github/skills/sdd-tdd/scripts/install.mjs": "d445c8e1b95dc85e6fd0c2a98824f7bb1e42f725cb4e84a93b7c08f7abbf2b2a",
+      ".github/skills/sdd-tdd/scripts/context.mjs": "641ad86d406eb5f32565618fde98acefaa0104fbb7be9ac20acd2993d3fb0725"
+    }
+  }
+}
