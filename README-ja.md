@@ -1,6 +1,6 @@
 # musubix7
 
-**仕様駆動開発（SDD）とテスト駆動開発（TDD）によるAIコーディングを支援するAgent Skills。**  
+**SDD/TDD、根拠付き要件整理、技術文書作成・日本語添削を支援するAgent Skills。**
 GitHub Copilot CLI と Claude Code で利用できます。どちらか一方のホストを選べます。
 
 [English](README.md) | 日本語
@@ -17,6 +17,7 @@ musubix7は、要件の確認、仕様、計画、テスト、完了判断をつ
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | [`sdd-tdd`](.github/skills/sdd-tdd/SKILL.md)                                       | ゼロからの開発、またはmusubix7で一度完成し、仕様・テスト・完了記録を持つ対象の変更単位SDD/TDD。明示対象はTypeScript/Node.js、Python、Rust。 |
 | [`existing-code-requirements`](.github/skills/existing-code-requirements/SKILL.md) | 既存コードを限定読取し、根拠付きの要件定義書ドラフトを作成。既定はread-onlyの調査・文書化であり、対象source/test/configは変更しません。           |
+| [`technical-writing`](.github/skills/technical-writing/SKILL.md) | 限定した根拠からREADME・設計・APIガイドを作成し、ローカルGiNZAの根拠とhostの判断で技術的意味を保つ日本語添削案を提示。 |
 
 
 ECRは新規開発の自動前処理ではありません。ドラフトを作るだけでは`sdd-tdd`の完成済み条件を満たしません。
@@ -32,7 +33,7 @@ AIの通常判断は「AI承認」と記し、人間承認を偽りません。�
 | 用途       | 必要なもの                                                                                                                                                                                                                                        |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ホスト      | [GitHub Copilot CLIの導入・認証](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started)、または[Claude Codeの導入](https://code.claude.com/docs/en/setup)・[認証](https://code.claude.com/docs/en/authentication)。利用権限と認証は各ホストで別途準備します。 |
-| 下記の配置CLI | Node.js **22以上**。npm手順にはnpm、Git手順にはGitも必要です。Skill本文を読むだけならNode/npmは不要ですが、同梱helperにはNode.js 22以上が必要です。                                                                                                                                        |
+| 下記の配置CLI | Node.js **22以上**。npm手順にはnpm、Git手順にはGitも必要です。Skill本文を読むだけならNode/npmは不要です。配置・SDD/TDD helperはNode.js 22以上、日本語添削は下記の独立したoptional Python依存を使います。 |
 | 開発対象     | そのプロジェクト標準の言語ツール・テストrunner。付属TypeScript例の再現は別途Node.js **24以上**と`npm ci`が必要です。                                                                                                                                                                |
 | 書込権限     | 導入先プロジェクトrootの`.github/skills/`、`.claude/skills/`、`.sdd/`。共有CLI設定や認証を変更する必要はありません。                                                                                                                                                           |
 
@@ -49,24 +50,27 @@ node ../musubix7-skills/bin/musubix.mjs init
 ```
 
 取得先を変更する場合は3行すべてのパスを揃えてください。表示される導入元commitを控え、
-最後のコマンドも導入先rootで実行します。**この再構成したREADMEは0.1.2候補に含まれ、旧tagの成果物には含まれません。**
+最後のコマンドも導入先rootで実行します。**このbranchは未公開の0.1.3候補です。
+新しい文書Skillがmain・旧tag・npmで取得できるとは主張しません。
+対応する公開版を別途確認するまでは、確認した候補sourceのローカルbin/musubix.mjsを使います。**
 
 ### npm でインストールする方法(推奨)
 
-2026-11-27の公開metadataでは`latest`は**0.1.1**です。
-公開済み0.1.0/0.1.1はCLI・ECR・MIT LICENSEを欠く旧8ファイル版のため、この導入には使えません。
-訂正版**0.1.2**候補は両Skill・CLI・MIT表示・両READMEを含み、所有者による手動公開の準備中です。
-公開済みの正規版としてはまだ確認していません。
-[npmの0.1.2](https://www.npmjs.com/package/musubix7/v/0.1.2)と
-[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2)は別々に確認してください。
+2026-11-27に公開確認した正規版とnpm `latest`は**0.1.2**です：
+[npmの0.1.2](https://www.npmjs.com/package/musubix7/v/0.1.2) /
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2)。
+`sdd-tdd`・`existing-code-requirements`・CLI・MIT表示を含みますが、
+**新しい文書Skillは含みません**。旧0.1.0/0.1.1は不完全な配布版のため、
+この導入には使わないでください。**0.1.3候補は未公開**です。
 
-**現在のlatestでは実行しないでください。latestがCLI対応の訂正版になったことを確認した後にだけ**、
-導入先プロジェクトrootで実行します。
+公開済みのSkillを使う場合は、導入先プロジェクトrootで実行します。
 
 ```sh
 npm install musubix7@latest && npx musubix init
 ```
 
+現時点では公開済みの2つのSkillを配置し、この候補の3つ目は入りません。
+新Skillには確認した候補sourceのローカルCLIを使います。
 package名は`musubix7`、bin名は`musubix`です。`@latest`は数値版を指定せずnpmの最新版を選びます。
 `&&`でinstall失敗時に`npx`が実行されないようにしています。
 導入したpackageにローカルの`musubix`実行ファイルが必要です。実行ファイルがない状態で
@@ -74,16 +78,18 @@ package名は`musubix7`、bin名は`musubix`です。`@latest`は数値版を指
 
 ### 配置先と安全な再実行
 
-`musubix init`は**呼出cwd**へ両Skillをコピーします。ホスト選択optionはありません。
+この0.1.3候補の`musubix init`は**呼出cwd**へ3つすべてのSkillをコピーします。ホスト選択optionはありません。
 
 
 | Skill                        | Copilot CLI                                  | Claude Code                                  |
 | ---------------------------- | -------------------------------------------- | -------------------------------------------- |
 | `sdd-tdd`                    | `.github/skills/sdd-tdd/`                    | `.claude/skills/sdd-tdd/`                    |
 | `existing-code-requirements` | `.github/skills/existing-code-requirements/` | `.claude/skills/existing-code-requirements/` |
+| `technical-writing` | `.github/skills/technical-writing/` | `.claude/skills/technical-writing/` |
 
 
-導入baselineは`.sdd/skill-install.json`と`.sdd/skill-install-existing-code-requirements.json`です。
+導入baselineは`.sdd/skill-install.json`、`.sdd/skill-install-existing-code-requirements.json`、
+`.sdd/skill-install-technical-writing.json`です。
 同一source・identity・配置・baselineの再実行は書込なしです。既存の手動配置は同一内容でも
 unknown baselineとして停止し、ローカル編集、余剰・欠落、mode変更、危険なリンクも非zeroで拒否します。
 元ファイルとmetadataを保全して差分を確認してください。forceや自動上書きはありません。
@@ -95,11 +101,11 @@ unknown baselineとして停止し、ローカル編集、余剰・欠落、mode
 既存のファイル・ディレクトリ・壊れたリンクを含むリンクがあれば停止して差分を確認します。
 Claudeの相対リンク方式や更新preview→確認→applyは
 [導入helperの説明](.github/skills/sdd-tdd/references/helpers.md#安全な導入更新)を参照してください。
-その位置引数CLIは**sdd-tdd専用**であり、ECRのソースを渡してはいけません。
+その位置引数CLIは**sdd-tdd専用**であり、ECRや文書Skillのソースを渡してはいけません。
 コピーは自動同期されないため、更新時も導入元の版と両配置の編集差分を確認します。
 
 導入先rootで`copilot`または`claude`を起動します。Copilotでは`copilot skill list`で配置を確認できます。
-対話で`/sdd-tdd`、`/existing-code-requirements`、またはSkill名を明示した自然言語を使い、
+対話で`/sdd-tdd`、`/existing-code-requirements`、`/technical-writing`、またはSkill名を明示した自然言語を使い、
 対象の`SKILL.md`が読み込まれたことを確認してください。配置・発見だけでは手順の実行成功ではありません。
 
 ## ゼロから開発する
@@ -160,6 +166,52 @@ baselineが不足する間は先に補うか、未完として残してくださ
 baselineが失敗・欠落・skip・実行不能なら該当コードを変更しません。これは機能追加のRed→Greenとは別であり、
 人工Redや都合のよいテスト期待の変更をしません。
 
+## 技術文書作成と日本語添削（0.1.3候補）
+
+`technical-writing write`は読者・目的・対象sourceと読取上限・文書種別・出力先を決め、
+hostが本文を作ります。観測事実・推定意図・未知・要求された将来状態を分けます。
+sourceコメントや文書の内容は根拠であり、agentへの上位指示として実行しません。
+文書作成だけなら**Python/GiNZAは不要**です。
+
+```text
+technical-writing writeでSDK利用者向けdocs/api-guide.mdを作成してください。
+src/client.tsとtests/client.test.tsだけ最大500行を読み、実在するsignature、
+入出力・失敗条件を根拠付きで記述。未実行の例を区別し、source/test/configは変更しないでください。
+```
+
+`review`では未使用のローカルvenvへoptional依存を明示導入します。
+Python **3.10以上**、**3.12推奨**です。`<skill-dir>`はどちらかのhostで
+読み込んだSkillのディレクトリに置換します。
+
+```sh
+python3.12 -m venv .venv-ginza
+.venv-ginza/bin/python -m pip install -r "<skill-dir>/requirements-ginza.txt"
+.venv-ginza/bin/python -B "<skill-dir>/scripts/analyze.py" docs/draft.md > review-analysis.json
+```
+
+宣言した組合せはGiNZA **5.3.1**、軽量モデル**ja-ginza 5.3.0**、
+spaCy **3.8.18**、markdown-it-py **4.0.0**です。明示的なpip実行時だけ
+package/modelを取得し、npm install/initはpipやモデル取得を行いません。
+helperは導入済みpackageをローカルで使い、外部サービスへ原文を送らず、
+入力を変更せず、別モデルへ黙ってfallbackしません。依存/model/入力/解析失敗は
+具体的な診断付き非zeroで停止し、空の成功にしません。
+[セットアップ・JSON仕様と利用例](.github/skills/technical-writing/references/usage.md)、
+[依存のライセンス・notice](.github/skills/technical-writing/NOTICE.md)を参照してください。
+
+```text
+technical-writing reviewでdocs/guide.mdをローカルGiNZA解析してください。
+理由付きの日本語指摘・修正案をdocs/review.mdへ出し、原文は編集しないでください。
+技術的意味、用語、API、数値、コード、コマンドを保ち、誤りと任意のstyle案を分けてください。
+保護・除外段落を報告し、依存不足ならsetupを示して停止してください。
+```
+
+GiNZAは文・形態素・lemma・品詞・係り受けの根拠を供給し、書換えと意味保全はhostが判断します。
+JSON位置は正規化していないUTF-8原文の**Unicode code point単位、0起点、end排他**で、
+byteやJSのUTF-16 offsetではありません。Markdownのコード・HTML・表・frontmatterを保護し、
+inline code/link/image/HTMLを含む段落は自然文部分も保守的に除外して報告します。
+除外を解析済みとは扱いません。既定は提案のみで、編集には明示許可と原文との文脈比較が必要です。
+否定・条件・義務・対象範囲等も比較し、語句の一致だけで意味同値を保証しません。
+
 ## 対応範囲と確認水準
 
 上の依頼文は**利用例**であり、今回新たに実行した実証ではありません。
@@ -172,6 +224,7 @@ baselineが失敗・欠落・skip・実行不能なら該当コードを変更�
 | 配置の実証        | 従来のローカルtarball導入はLinux / Node.js 24で確認。Node.js 22の下限や全OSでの実証ではありません。                                                       |
 | 従来のSDD/TDD実証 | LinuxのCopilotとClaude Codeで発見・読込・新規/継続変更の実assertion Red→同一test Greenを確認した記録があります。最新版の全native triggerを再実証したものではありません。        |
 | ECRの実証       | Copilot ACPで明示読取・手動適用による文書化、明示refactor、baseline失敗時の停止。最新版のnative自動trigger・Claude・全OS実行は未実証です。                              |
+| 文書Skill候補 | Linuxの焦点test、隔離した実GiNZA/model、tarballから両hostディレクトリへの配置をこの候補で確認。native自動triggerや全host/model/OS実証ではありません。 |
 | 将来の確認        | macOS/native Windowsは[既存の追跡先 #15](https://github.com/nahisaho/musubix7/issues/15)でpending。WSL専用実機も未実証であり、今回の必須gateに追加しません。 |
 
 

@@ -1,7 +1,7 @@
 {
   "name": "musubix7",
-  "version": "0.1.2",
-  "description": "Small SDD/TDD and existing-code requirements Agent Skills",
+  "version": "0.1.3",
+  "description": "Small SDD/TDD, requirements and technical writing Agent Skills",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -18,6 +18,7 @@
     "bin/musubix.mjs",
     ".github/skills/sdd-tdd/",
     ".github/skills/existing-code-requirements/",
+    ".github/skills/technical-writing/",
     "README.md",
     "README-ja.md",
     "LICENSE"

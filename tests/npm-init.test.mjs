@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const names = ['sdd-tdd', 'existing-code-requirements'];
+const names = ['sdd-tdd', 'existing-code-requirements', 'technical-writing'];
 const hosts = ['.github', '.claude'];
 
 function snapshot(directory, times = false) {
@@ -48,7 +48,7 @@ function fixture(t) {
 }
 
 // SDD-TEST: TEST-NPM-CWD
-test('npm init uses caller cwd, installs both Skills/hosts and repeat is a write-free no-op', (t) => {
+test('npm init uses caller cwd, installs all Skills/hosts and repeat is a write-free no-op', (t) => {
   const { source, target, run } = fixture(t);
   for (const [path, content] of [
     ['README.md', 'user documentation'], ['.sdd/specs/user.md', 'user spec'],
@@ -82,6 +82,29 @@ test('npm init uses caller cwd, installs both Skills/hosts and repeat is a write
   assert.equal(JSON.parse(second.stdout).changed, false);
   assert.deepEqual(snapshot(target, true), beforeRepeat, 'no metadata or content rewrites');
   assert.deepEqual(snapshot(source, true), sourceBefore, 'never write distribution source');
+});
+
+// SDD-TEST: TEST-TW-INSTALL
+test('new writing Skill unknown baseline and edits prevent writes to every other target', async (t) => {
+  for (const baseline of ['unknown', 'edited']) {
+    await t.test(baseline, (t) => {
+      const { source, target, run } = fixture(t);
+      const destination = join(target, '.claude/skills/technical-writing');
+      if (baseline === 'unknown') {
+        cpSync(join(source, '.github/skills/existing-code-requirements'), destination, { recursive: true });
+      } else {
+        assert.equal(run('init').status, 0);
+        assert.ok(existsSync(join(destination, 'SKILL.md')), 'writing Skill must be installed before editing');
+        writeFileSync(join(destination, 'SKILL.md'), 'user writing instructions');
+      }
+      writeFileSync(join(source, '.github/skills/sdd-tdd/SKILL.md'), 'changed upstream');
+      const before = snapshot(target, true);
+      const result = run('init');
+      assert.notEqual(result.status, 0, 'writing Skill conflict must reject the entire batch');
+      assert.match(result.stdout + result.stderr, /unknown baseline|protected/);
+      assert.deepEqual(snapshot(target, true), before);
+    });
+  }
 });
 
 // SDD-TEST: TEST-NPM-ARGS

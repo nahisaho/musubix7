@@ -10,6 +10,11 @@ Linux / Node.js 24で検証し、Node.js 22以上を前提とする。他OS/host
 
 ## 観測可能な受入
 
+v0.1.3変更（Issue #25、AI承認）: REQ-NPM-02/05/07の対象Skillを
+`technical-writing`を含む3つへ拡張する。新Skillの要件・変更単位と検証は
+[technical-writing](technical-writing.md)を正本とし、以下の0.1.2時点の完了記録は保持する。
+全target先行検査、baseline形式、単一Skill APIのdefault、安全境界は不変。
+
 | REQ | 条件・例と反例 | TEST / 検証 |
 |---|---|---|
 | REQ-NPM-01 | musubix7のbin musubix（訂正版0.1.2候補）。runtime依存と自動配置lifecycleなし。未知command/optionは非zero・無書込 | TEST-NPM-CWD / TEST-NPM-ARGS、pack実検証 |

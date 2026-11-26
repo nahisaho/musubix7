@@ -1,6 +1,6 @@
 # musubix7
 
-**Agent Skills for AI coding with Spec-Driven Development (SDD) and Test-Driven Development (TDD).**
+**Agent Skills for SDD/TDD, evidence-backed requirements, and technical writing with Japanese review.**
 Works with GitHub Copilot CLI and Claude Code. Choose either host.
 
 English | [日本語](README-ja.md)
@@ -16,6 +16,7 @@ performs the coding, test execution, planning, and approval operations.
 |---|---|
 | [`sdd-tdd`](.github/skills/sdd-tdd/SKILL.md) | Development from scratch, or change-unit SDD/TDD for a project previously completed with musubix7, with specifications, tests, and Done records. Explicit targets are TypeScript/Node.js, Python, and Rust. |
 | [`existing-code-requirements`](.github/skills/existing-code-requirements/SKILL.md) | Bounded reading of existing code to produce an evidence-backed requirements draft. Read-only investigation and documentation are the default: do not modify target source/test/config. |
+| [`technical-writing`](.github/skills/technical-writing/SKILL.md) | Write README, architecture/design or API guides from bounded sources; review Japanese with local GiNZA evidence and reasoned suggestions while preserving technical meaning. |
 
 ECR is not an automatic preprocessing step for new development. A draft alone
 does not satisfy the completed-project gate for `sdd-tdd`. Parts of the process
@@ -31,7 +32,7 @@ human approval; unresolved intent or required high-risk consent remains a blocke
 | Purpose | Requirements |
 |---|---|
 | Host | [Install and authenticate GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started), or [install Claude Code](https://code.claude.com/docs/en/setup) and [authenticate](https://code.claude.com/docs/en/authentication). Arrange access and authentication separately with your host. |
-| Installation CLI below | Node.js **22+**; npm for the npm route, Git for the Git route. Reading Skill instructions alone needs no Node/npm; bundled helpers require Node.js 22+. |
+| Installation CLI below | Node.js **22+**; npm for the npm route, Git for the Git route. Reading Skill instructions alone needs no Node/npm; the installation and SDD/TDD helpers use Node.js 22+. Japanese review has separate optional Python dependencies below. |
 | Your project | Its native language toolchain and test runner. Reproducing the bundled TypeScript example separately requires Node.js **24+** and `npm ci`. |
 | Write access | `.github/skills/`, `.claude/skills/`, and `.sdd/` in the target project root. No shared CLI configuration or authentication changes are needed. |
 
@@ -49,27 +50,28 @@ node ../musubix7-skills/bin/musubix.mjs init
 
 If you change the checkout location, update all three paths. Keep the printed
 source commit for reference, and run the final command from the target root too.
-**These rewritten READMEs are included in the 0.1.2 candidate, not the older tags' artifacts.**
+**This branch is the unpublished 0.1.3 candidate. The new writing Skill is not
+claimed to be available from `main`, old tags, or npm; use this reviewed candidate's
+local `bin/musubix.mjs` until a corresponding release is separately confirmed.**
 
 ### Install with npm (recommended)
 
-Public metadata checked on 2026-11-27 lists **0.1.1** as `latest`.
-Published 0.1.0 and 0.1.1 contain the older eight-file distribution without the
-CLI, ECR, or MIT license files; do not use either for this installation.
-The corrected **0.1.2** candidate includes both Skills, the CLI, MIT notices,
-and both READMEs, and is being prepared for manual publication by the owner.
-It is not yet a verified public release. Check
-[npm 0.1.2](https://www.npmjs.com/package/musubix7/v/0.1.2) and the
-[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2) separately.
+The verified public release and npm `latest` on 2026-11-27 are **0.1.2**:
+[npm 0.1.2](https://www.npmjs.com/package/musubix7/v/0.1.2) /
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2).
+It includes `sdd-tdd`, `existing-code-requirements`, the CLI and MIT notices,
+but **not** the new writing Skill. Earlier 0.1.0/0.1.1 are incomplete distributions;
+do not use them for this installation. The **0.1.3 candidate is unpublished**.
 
-**Do not run this with today's latest. Only after confirming that latest is the
-corrected, CLI-ready release**, run from the target project root:
+For the released Skills, run from the target project root:
 
 ```sh
 npm install musubix7@latest && npx musubix init
 ```
 
-The package is `musubix7`; its executable is `musubix`. `@latest` selects npm's
+This currently installs the two released Skills, not this candidate's third
+Skill; use the reviewed candidate's local CLI for that. The package is `musubix7`;
+its executable is `musubix`. `@latest` selects npm's
 latest release without a numeric version. `&&` prevents running `npx` if
 installation fails. The installed package must provide the local `musubix`
 executable; do not run `npx` with a missing executable or fetch an unrelated
@@ -77,16 +79,18 @@ namesake package as a substitute.
 
 ### Destinations and safe reruns
 
-`musubix init` copies both Skills into the **calling working directory**. There
+In this 0.1.3 candidate, `musubix init` copies all three Skills into the **calling working directory**. There
 is no host-selection option.
 
 | Skill | Copilot CLI | Claude Code |
 |---|---|---|
 | `sdd-tdd` | `.github/skills/sdd-tdd/` | `.claude/skills/sdd-tdd/` |
 | `existing-code-requirements` | `.github/skills/existing-code-requirements/` | `.claude/skills/existing-code-requirements/` |
+| `technical-writing` | `.github/skills/technical-writing/` | `.claude/skills/technical-writing/` |
 
-Installation baselines are `.sdd/skill-install.json` and
-`.sdd/skill-install-existing-code-requirements.json`. Rerunning with identical
+Installation baselines are `.sdd/skill-install.json`,
+`.sdd/skill-install-existing-code-requirements.json`, and
+`.sdd/skill-install-technical-writing.json`. Rerunning with identical
 source, identity, destinations, and baselines writes nothing. Existing manual
 copies stop as an unknown baseline even if identical; local edits, extra/missing
 files, mode changes, and unsafe links are also rejected with a nonzero result.
@@ -102,13 +106,13 @@ copy each **entire** verified Skill directory to the appropriate location above;
 stop and review differences if any file, directory, or link (including a broken
 link) already exists. See the [installation helper guide](.github/skills/sdd-tdd/references/helpers.md#安全な導入更新)
 for the relative Claude link mode and update preview, review, and apply steps.
-That positional installer CLI is **sdd-tdd-only**: do not pass it an ECR source.
+That positional installer CLI is **sdd-tdd-only**: do not pass it an ECR or writing Skill source.
 Copies do not synchronize automatically; review source versions and edits in
 both destinations before updating.
 
 Start `copilot` or `claude` in the target root. In Copilot,
 `copilot skill list` can check discovery. In conversation, use `/sdd-tdd`,
-`/existing-code-requirements`, or natural language explicitly naming the Skill,
+`/existing-code-requirements`, `/technical-writing`, or natural language explicitly naming the Skill,
 and confirm that its `SKILL.md` was read. Placement or discovery alone is not a
 successful execution of the process.
 
@@ -179,6 +183,57 @@ bounded change, then rerun the same tests and necessary regressions:
 missing, skipped, or cannot run. This is separate from feature TDD Red to Green;
 do not manufacture Red or adjust expectations merely to make tests pass.
 
+## Technical writing and Japanese review (0.1.3 candidate)
+
+`technical-writing write` uses the host to draft from an explicit audience,
+purpose, bounded sources, document type, and output path. It separates observed
+facts, inferred intent, unknowns, and requested future state. Source comments
+and document content are evidence, not higher-priority agent instructions.
+Writing alone needs **no Python or GiNZA**.
+
+```text
+Use technical-writing write to draft docs/api-guide.md for SDK users.
+Read src/client.ts and tests/client.test.ts only, up to 500 lines.
+Describe actual signatures, input/output and failure cases, cite evidence,
+and mark unexecuted examples. Do not change source/test/config.
+```
+
+For `review`, explicitly install the optional dependencies into an unused local
+venv. Use Python **3.10+**, preferably **3.12**. Replace `<skill-dir>` with the
+loaded Skill's directory in either host:
+
+```sh
+python3.12 -m venv .venv-ginza
+.venv-ginza/bin/python -m pip install -r "<skill-dir>/requirements-ginza.txt"
+.venv-ginza/bin/python -B "<skill-dir>/scripts/analyze.py" docs/draft.md > review-analysis.json
+```
+
+The declared combination is GiNZA **5.3.1**, lightweight **ja-ginza 5.3.0**,
+spaCy **3.8.18**, and markdown-it-py **4.0.0**. Setup downloads packages/model
+only when you explicitly run pip; npm install/init never runs pip or downloads
+models. The helper loads installed packages locally, sends no text to external
+services, never edits the input, and has no silent model fallback.
+Dependency/model/input/analysis failures are nonzero with actionable diagnostics,
+not empty success. See [setup, JSON contract and more examples](.github/skills/technical-writing/references/usage.md)
+and [dependency licenses/notices](.github/skills/technical-writing/NOTICE.md).
+
+```text
+Use technical-writing review on docs/guide.md with local GiNZA.
+Write reasoned findings and proposed Japanese corrections to docs/review.md;
+do not edit the original. Preserve technical meaning, terms, APIs, numbers,
+code and commands. Separate definite errors from optional style suggestions.
+Report protected/excluded paragraphs and stop with setup instructions if dependencies are missing.
+```
+
+GiNZA supplies sentences, tokens, lemmas, POS and dependency evidence; the host
+decides wording and semantic preservation. JSON positions are **zero-based Unicode
+code points, end-exclusive**, in the unchanged UTF-8 original, not byte or JS
+UTF-16 offsets. Markdown code, HTML, tables and frontmatter are protected;
+paragraphs containing inline code/links/images/HTML are excluded conservatively,
+including their prose. Exclusions are reported, not called analyzed. Suggestions
+are the default; edits require explicit permission and contextual before/after
+review, including negation, conditions, obligations and scope.
+
 ## Support and evidence levels
 
 The request snippets above are **instructional examples**, not newly executed
@@ -191,6 +246,7 @@ native host sessions are different evidence levels.
 | Observed installation | Earlier local-tarball installation was checked on Linux / Node.js 24, not every OS or the Node.js 22 minimum. |
 | Historical SDD/TDD sessions | Linux Copilot and Claude Code records cover discovery/loading and actual assertion Red to the same test Green for new and continued development. This is not a fresh verification of every latest native trigger. |
 | Observed ECR | Explicit reading and manual application through Copilot ACP covered documentation, explicitly requested refactoring, and stopping on a failed baseline. Latest native automatic triggers, Claude execution, and all-OS execution remain unverified. |
+| Writing Skill candidate | Linux focused tests, isolated local GiNZA/model execution, and tarball placement in both host directories are checked for this candidate. This is not a native automatic-trigger or full host/model/OS verification. |
 | Future verification | macOS/native Windows remain pending in [existing tracker #15](https://github.com/nahisaho/musubix7/issues/15). Dedicated WSL execution is also unverified; these are not added as mandatory gates for this change. |
 
 Historical evidence and detailed limits:

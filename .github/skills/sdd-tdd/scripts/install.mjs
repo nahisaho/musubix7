@@ -68,7 +68,7 @@ function targetState(root, mode, locations) {
 
 function prepareSkill(source, target, options, origins) {
   const { mode, identity, adopt = false, skill = 'sdd-tdd' } = options;
-  requireThat(['sdd-tdd', 'existing-code-requirements'].includes(skill), 'unsupported Skill');
+  requireThat(['sdd-tdd', 'existing-code-requirements', 'technical-writing'].includes(skill), 'unsupported Skill');
   requireThat(['copy', 'link'].includes(mode) && nonempty(identity), 'mode copy/link and source identity required');
   const locations = [`.github/skills/${skill}`, `.claude/skills/${skill}`];
   const root = realpathSync(target);
