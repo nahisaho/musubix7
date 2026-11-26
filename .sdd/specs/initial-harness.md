@@ -10,7 +10,7 @@
 |---|---|---|---|
 | REQ-INIT-001 | 不足する意図のみ一度に一問尋ね、目的、除外、受入条件、例・反例、仮定を一機能一正本に収める | 既知事項は質問しない / 回答を捏造しない | スキルと正本の目視確認 |
 | REQ-INIT-002 | 安定ID、テスト対応、設計判断を正本に記録し、ネイティブ計画に依存と完了条件・進捗を記す | 未完了を完了にしない | スキルと正本の目視確認 |
-| REQ-INIT-003 | 実 assertion failure を Red とし、同じテストを Green、必要なら Refactor する | import・compile error、skip、既存挙動の characterization は Red でない | [3言語共通の discount 正本](discount.md) と [実行記録](../../docs/verification.md)。正本補完は元の Red/Green より後 |
+| REQ-INIT-003 | 実 assertion failure を Red とし、同じテストを Green、必要なら Refactor する | import・compile error、skip、既存挙動の characterization は Red でない | [3言語共通の discount 正本](discount.md) と [実行記録](../../docs/verification.md#正本先読み後の3言語新規一時プロジェクト)。正本補完は元の Red/Green より後だが、別の新規プロジェクトで正本先読み後に再実証 |
 | REQ-INIT-004 | 必須検証の最新結果が missing、failed、skipped、未実施、stale なら完了を拒否する | 関連入力変更は stale、無関係変更は再利用可能 | `tests/evidence.test.mjs` |
 | REQ-INIT-005 | 影響・リスクに応じて編集時、機能完了時、統合前の検証を分け、全体 gate とレビューを明示する | 共通設定変更は範囲を広げ、過去の失敗を無関係な成功で消さない | `tests/evidence.test.mjs`、実測・差分確認 |
 | REQ-INIT-006 | 両ホストが一つの共通スキル本体を利用し、差分は発見・操作だけとする | Claude に Copilot モデルを強制しない | `tests/skills.test.mjs`、導入手順、[ホスト差分](../../.github/skills/sdd-tdd/references/hosts.md)。公式確認と実利用を区別 |

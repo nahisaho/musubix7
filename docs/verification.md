@@ -49,3 +49,21 @@
 - **ホスト差分:** [hosts](../.github/skills/sdd-tdd/references/hosts.md) に質問・計画・レビュー・セッション/圧縮と fallback を追加。Copilot 内蔵ドキュメント、Claude 公式 tools/commands/CLI 情報の確認と実利用の範囲を区別した。
 - **再利用:** helper の実装・既存6テストと3言語の実装・テスト・設定・lock は `0165d5d` から変更なし。既存の Node evidence 6件・構文チェック、各言語テストと型/コンパイル検査の成功を再利用する。新しい正本は元テストの既知の条件を集約しただけで、挙動・期待値の変更なしを目視照合した。これを新正本に対する新規実行済み evidence や新たな Red と呼ばない。full/staged の実測値は前回の履歴であり、今回は再測定しない。
 - **今回実行:** `node --test tests/skills.test.mjs` は2件成功、失敗・skip 0、exit 0（132.013119ms）。追加した参照を含むメタデータ・相対参照と Claude 用コピー/helper 起動を確認した。`git diff --exit-code 0165d5d -- .github/skills/sdd-tdd/scripts tests examples/typescript examples/python examples/rust` は差分なし・exit 0で、上記の再利用対象が未変更と確認できた。`git diff --check` は成功。使い捨ての `node --input-type=module` によるローカル Markdown 参照先チェックは11ファイル・32リンク成功（anchor と外部 URL の全件検査は対象外）。恒久的な checker や framework は追加していない。
+
+## 正本先読み後の3言語新規一時プロジェクト
+
+2026-11-26、同一 Copilot セッション・Linux native。最初に `287bbe91f993664586a41c1d5278db1496861ef7` の [discount 正本](../.sdd/specs/discount.md) を読み、既存の AI承認、REQ-DISCOUNT-001/002 と100・99の例を確認した。実証直前と Green 後の正本 SHA-256 はともに `d245feb64ac0e7a01cdb0f69c2543c85a1e0ca6c299aade74803a1c3b137904e`。本実行記録へのリンクを正本に後から追記したため、現在の正本全体の hash は異なるが、受入条件・承認は変更していない。
+
+その後このセッション専用の `.git/copilot-runtime/session-state/` 内に新規の `spec-first-discount/{typescript,python,rust,cargo-home}` を作り、3つの独立した一時プロジェクトに、既存デモと同じテストと **新しいコンパイル可能な常時0の stub** を用意した。Red を確認してから stub のみを `total >= 100` の分岐に変更し、同じテストを Green にした。テスト本体は Red/Green 間で SHA-256 が一致し、既存デモとも `cmp`（Rust は test module を `diff`）で一致。必要な Refactor はなく、実施していない。既存デモの過去の時系列は変わらない。
+
+各行のコマンドは対応する一時プロジェクト内で実行。Rust の `CARGO_HOME="$PWD/../cargo-home"` は今回専用ディレクトリ、`--offline` は外部依存なしのこのデモに適用。各テストには100と99の2 assertion があるが、Red は最初の100の失敗で停止し、99は到達していない。Green は両 assertion に到達し成功。
+
+| stack / test ID | 実コマンド（Red・Green共通） | Red の実測 | Green の実測 |
+|---|---|---|---|
+| TypeScript / TEST-DISCOUNT-TS-001 | `node --test discount.test.mjs` | exit 1、1テスト失敗、skip 0。100の1 assertion が `0 !== 10` で失敗 | exit 0、1テスト成功、2 assertion 成功、skip 0 |
+| Python / TEST-DISCOUNT-PY-001 | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_discount` | exit 1、1テスト失敗、skip 0。100の1 assertion が `0 != 10` で失敗 | exit 0、1テスト成功、2 assertion 成功、skip 0 |
+| Rust / TEST-DISCOUNT-RS-001 | `CARGO_HOME="$PWD/../cargo-home" cargo test --offline` | exit 101、コンパイル成功後1テスト失敗、ignored 0。100の1 assertion が `left: 0, right: 10` で失敗 | exit 0、1 unit test・2 assertion 成功、ignored 0。doc-test 対象0 |
+
+Red は import/compiler/setup error、skip、既存挙動の characterization ではない。テスト SHA-256 は TypeScript `03efb60187bb453e2fcffe1f0a1012399c411ea13034144a4076d32f85f8a22a`、Python `6465117c8fbb4292dbced389d56a58368ff0d3b95152d0f1effb9fd8c1260a2b`、Rust は `#[cfg(test)]` 以降 `c3400ab1c41fc41f77b92522a91cdbf3a9c49c0dcd4a7378d235a4a55eed41d4`。3言語とも Red/Green で同じ値を確認した。一時プロジェクトのみを後始末し、製品の既存実装・テストは変更していない。
+
+**再利用:** `287bbe9` までに実行済みの既存 helper 回帰・構文検査、3言語の既存成果に対するテスト・型/コンパイル検査、全体 gate と warm 計測は、実装・テスト・設定・lock の未変更を照合して履歴として再利用した。今回の一時プロジェクト実行はそれらを再実行したことを意味しない。macOS、native Windows、WSL、Claude 実セッションは引き続き未実施。
