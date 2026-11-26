@@ -1,0 +1,62 @@
+{
+  "verifiedAt": "2026-11-26T12:09:19.240Z",
+  "phases": [
+    {
+      "phase": "phase1",
+      "session": "d24b5ebb-3185-43cc-9468-7e505bccad61",
+      "model": "claude-opus-5-5",
+      "discoveredAndLoaded": true,
+      "specificationBeforeTestsAndCode": true,
+      "red": {
+        "exit": 1,
+        "tests": 2,
+        "pass": 1,
+        "fail": 1,
+        "skipped": 0
+      },
+      "green": {
+        "exit": 0,
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "skipped": 0
+      },
+      "identicalTestBetweenRedAndGreen": "02d40215b54fff91e7cc6ee89fd2800eea2faff29cbf84ef4fea70d093b05eaa",
+      "invocationExit": 0,
+      "subagentsSpawned": 0,
+      "permissionDenials": 2
+    },
+    {
+      "phase": "phase2",
+      "session": "d24b5ebb-3185-43cc-9468-7e505bccad61",
+      "model": "claude-opus-5-5",
+      "discoveredAndLoaded": true,
+      "specificationBeforeTestsAndCode": true,
+      "red": {
+        "exit": 1,
+        "tests": 3,
+        "pass": 2,
+        "fail": 1,
+        "skipped": 0
+      },
+      "green": {
+        "exit": 0,
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0
+      },
+      "identicalTestBetweenRedAndGreen": "efd8c6edd1882df5399675e4d16fe9a87162765a96f502017082b09a61051d0d",
+      "invocationExit": 0,
+      "subagentsSpawned": 0,
+      "permissionDenials": 0
+    }
+  ],
+  "initialDoneUnchanged": "f260d7d7e3d0f5e0ca3853e5169e0ef022d1581c6223f87aaf8383ca8cfb0c03",
+  "phase1EvidenceBytePreserved": true,
+  "existingAssertionsPreserved": true,
+  "limitations": [
+    "local transcript/file consistency, not tamper-proof execution authentication",
+    "exit files transcribed from observed native tool results, not captured using $?"
+  ]
+}

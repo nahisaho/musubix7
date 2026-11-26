@@ -1,0 +1,46 @@
+{
+  "node": "v24.22.1",
+  "platform": "linux",
+  "records": [
+    {
+      "root": "/home/nahisaho/orca/workspaces/musubix7/priority-hardening",
+      "command": "node --test tests/evidence.test.mjs tests/skills.test.mjs && node --check .github/skills/sdd-tdd/scripts/evidence.mjs && node --check .github/skills/sdd-tdd/scripts/contract.mjs && node --check .github/skills/sdd-tdd/scripts/tdd.mjs && node --check .github/skills/sdd-tdd/scripts/install.mjs && node --check .github/skills/sdd-tdd/scripts/context.mjs && (cd examples/typescript && npm test && npm run typecheck) && (cd examples/python && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_discount) && (cd examples/rust && cargo test --offline && cargo check --offline)",
+      "currentSha256": "874400c919c338d040ec78978f58227bc5d003d19287f7ebf43f61492c5ed270",
+      "current": {
+        "ok": true,
+        "issues": [],
+        "io": {
+          "files": 28,
+          "bytes": 111175
+        }
+      },
+      "reused": true,
+      "reexecuted": false,
+      "reason": "Only docs/host-proof artifacts changed; all declared implementation/test/spec/config inputs match existing current"
+    },
+    {
+      "root": "/tmp/work",
+      "command": "npm test && npm run typecheck && npm run lint && npm run format:check && npm run build",
+      "currentSha256": "62fa416a046d28c8bd1e9983f9bb9414a5a647fe83b800a26c8547cd0b65a6a3",
+      "current": {
+        "ok": true,
+        "issues": [],
+        "io": {
+          "files": 22,
+          "bytes": 150793
+        }
+      },
+      "reused": true,
+      "reexecuted": false,
+      "reason": "Only docs/host-proof artifacts changed; all declared implementation/test/spec/config inputs match existing current"
+    }
+  ],
+  "updatedContract": {
+    "ok": true,
+    "issues": [],
+    "io": {
+      "files": 18,
+      "bytes": 128498
+    }
+  }
+}

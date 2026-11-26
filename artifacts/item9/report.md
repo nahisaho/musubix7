@@ -10,7 +10,7 @@
 | 2 新変更/入力binding | 実装済 #10 | 新task/所有正本/影響参照/更新または非影響理由/現在bindingを確認。古い宣言/入力/参照不足/旧Done再利用を拒否、仕様不変bugfix/refactorを受理。 |
 | 3 記録上のTDD | 実装済 #12 | 順序/同一TEST-command-test内容/結果内訳/現入力を照合。compile等他失敗/skip/逆順拒否、refactor既存Green基準を受理。siteの実Red/Greenログを後から転記した記録も照合（真正性を格上げしない）。 |
 | 4 安全な導入更新 | 実装済 #13 | 無変更preview、copy/link/空白path、unknown保護/明示adopt、編集/外部link拒否、更新後同一性。siteでa8ae409一致を採用→dab9259へ両配置更新。削除/mode切替は自動化せず手動レビュー要求。 |
-| 5 実環境 | **一部検証済、全体blocked #15** | 同一Copilot Linuxで発見→仕様→実Red/Green→継続変更。Claude2.1.332/認証ありを実確認したが追加agent禁止により別実session未実施。他OS接続先なし。全環境完了にはしない。 |
+| 5 実環境 | **Linux両ホスト検証済、全体blocked #15** | v2で実Claude2.1.332のSkill発見/読込→仕様先行→新規/継続の実Red/Greenを確認。前報の禁止解釈は誤りと訂正。他OS接続先なし。全環境完了にはしない。 |
 | 6 選択context | 実装済 #14 | 明示REQ/feature/fileと宣言depsのみ。未知/曖昧/不足/循環/不正予算/overflow拒否。CLI stdout自身のUTF8 bytesを制限。site実出力51,372bytes、同値成功/51,371拒否・stdout空。 |
 
 唯一の新正本は `.sdd/specs/priority-hardening.md`。各段階前に受入/反例/設計/互換性をAI承認。旧initial-harnessの正しいREQ/Doneを変更しない。native todos/depsはphase12→site-proof→phase346、各小taskと完了条件、host-check blockedを保持。新JSONは任意の小宣言/記録だけでnative計画を置換しない。既存evidence manifest/手動利用を新schemaへ切替えない。共通guard/snapshotを再利用し独自runner/scheduler/Git監視/依存推論なし。
@@ -31,7 +31,7 @@ Redはimport/setup/compile失敗/skipではない。同一testのSHAは各phase�
 
 TypeScript初回typecheckはtsc欠落exit127（typescript-final.log）。Redに数えず、既存lockに従い `npm ci --ignore-scripts --no-audit --no-fund` 復元後、test/typecheckを成功させ、最終統合でも再実行。製品にはlint/formatter設定なし。Rust fmt/clippyは未導入かつ既存必須gate外、実行したとはしない。siteの既存lint/format/buildは実行済み。最終currentは実行前incomplete→入力snapshot→native完全command→前後一致→record→check。製品current ok:true/28内容read/111175bytes、site ok:true/22read/150793bytes。
 
-**再利用:** 旧REQ/旧Done/過去の実証は履歴として維持し、新成功に流用していない。既存3言語コードは不変だが今回は最終統合で全て再実行。旧item7のブラウザ購入/再起動実証は出典付きの過去結果で今回再実行とはしない。**未実施:** Claude実session、macOS/native Windows/WSL、全browser/支援技術/電源断/同時writer/本番公開/実決済。
+**再利用:** 旧REQ/旧Done/過去の実証は履歴として維持し、新成功に流用していない。既存3言語コードは不変だがv1最終統合で全て再実行。旧item7のブラウザ購入/再起動実証は出典付きの過去結果で今回再実行とはしない。v2はdocs/artifactsのみのため入力照合してv1統合成功を再利用。**未実施:** macOS/native Windows/WSL、全browser/支援技術/電源断/同時writer/本番公開/実決済。
 
 ## 実サイトでの意味的受入と保全
 
@@ -66,5 +66,15 @@ checkプロセスはNode起動のみでGit subprocess0、history open0。測定s
 宣言網羅・意味・実行/時刻/失敗内訳の真偽はagent責任。hashで真正性やTDD実行事実を保証しない。site TDD JSONは観測済み実ログからの事後転記でstart/endはlogのfilesystem capture envelope、認証された時刻ではない。installerは原子的/耐電源断/同時writer更新でなく、削除やmode切替は保留。途中失敗はincompleteを返し自動削除/rollbackしない。未宣言依存/環境も自動発見しない。いずれもsecurity boundaryでない。
 
 ## 納品
+
+### v2: Claude実ホスト受入の訂正
+
+前報のClaude未実施理由はOrca worker禁止と許可済みnativeホスト実証を混同した誤りとして訂正する。認証済み実CLIを独立fixtureだけで2回（同一session resume）呼び、製品/siteコードを変更させていない。Claude Code2.1.332、実model `claude-opus-5-5`（モデル指定なし）、session `d24b5ebb-3185-43cc-9468-7e505bccad61`。Skill発見はinit.skills、読込はnative Skill成功とworkflow/hosts Readの実出力。全invocation/順序/モデル/command/結果/正確な権限拒否は `claude-v2/` に保存、認証runtime metadataとthinkingのみ除去したstreamを納品し元streamはprivate session artifactに保全する。
+
+新規は先行する唯一のshipping正本REQ-SHIP-01/AI承認→stub→`node --test shipping.test.mjs` 実Red exit1（1pass/1fail、0!==5）→同一test Green exit0（2pass）。同session継続は正本へ先にREQ-SHIP-02を追加→新change shipping-express→旧2pass/新assertion fail（0!==7）→同一test Green3pass。両方skip0、test hash一致、両mjs構文成功。旧Done hash f260d7d7...0c03とphase1の全証跡bytesを保全。実セッションにTodoWrite/Task toolが提供されずSkill規定の短いhandoffで計画を保持した。初回の複合exit記録command2件は権限拒否され、単純な許可済みnative commandの実結果からexitを手動転記したと区別。認証回避やbypassフラグ/設定変更なし。subagent spawned0。
+
+監督提供/model画面を保存し「Copilot Fusion ✓ ← High →」を確認。Autopilot/Allow Allは監督の別途実観測であり、この/model画面にはmode footerがないため自身が画面再観測したとはしない。詳細は [host-check](host-check.md)、`claude-v2/verified-observations.json`。Linux両ホスト検証済みでも他3OSが未検証なので項目5/Issue15はblocked維持。
+
+v2ではhelper/Skill/tests/正本受入契約/site実装・DB・設定に変更なし。host-checkを含む製品contractのstaleを先に確認し、文書・実証の現在入力へbinding更新。製品current/site currentとsite contractの入力は不変のため、v1の全gate成功を照合して**再利用**（再実行ではない）。独立fixtureの最終3testsと構文は直接確認した。native runner生ログにはassertion出力の空白行末があり、`git diff --check` の該当指摘は実ログbytes保全のため整形せず、ログ以外の差分で通常の空白検査を適用した。v1 archive/manifestは上書きしない。新納品は `/tmp/musubix7-item9-priority-hardening-v2-source.tar.gz`、`/tmp/shopping-dogfood-item9-priority-hardening-v2-source.tar.gz`、最新commit/全file/SHA256/画像は `/tmp/musubix7-item9-priority-hardening-v2-delivery.json`。
 
 新しい報告は本ファイルと `/tmp/work/artifacts/item9/report.md`。製品source `/tmp/musubix7-item9-priority-hardening-source.tar.gz`、site source `/tmp/shopping-dogfood-item9-priority-hardening-source.tar.gz`、SHA256/全file manifest/commit/画像の正確な一覧は `/tmp/musubix7-item9-priority-hardening-delivery.json`。Git管理対象のみから作りDB/auth runtime/secrets/node_modules/.git/dist/build/targetを除外。旧item7成果名を上書きしない。`/tmp`は長期保存領域ではない。項目5 blockedは納品で消えず、全6項目完了とは報告しない。

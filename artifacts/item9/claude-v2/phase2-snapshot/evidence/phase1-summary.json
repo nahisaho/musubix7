@@ -1,0 +1,32 @@
+{
+  "feature": "shipping",
+  "spec": ".sdd/specs/shipping.md",
+  "requirement": "REQ-SHIP-01",
+  "test_id": "TEST-SHIP-BASE",
+  "test_file": "shipping.test.mjs",
+  "node_version": "v24.22.1",
+  "red": {
+    "command": "node --test shipping.test.mjs",
+    "exit_code": 1,
+    "log": "evidence/phase1-red.log",
+    "tests": 2, "pass": 1, "fail": 1, "skipped": 0, "cancelled": 0, "todo": 0,
+    "failure_classification": "assertion",
+    "failure_detail": "AssertionError [ERR_ASSERTION] strictEqual at shipping.test.mjs:8:10, shippingFee(99): actual 0, expected 5",
+    "not_import_setup_compile_or_skip": true,
+    "test_sha256": "02d40215b54fff91e7cc6ee89fd2800eea2faff29cbf84ef4fea70d093b05eaa"
+  },
+  "green": {
+    "command": "node --test shipping.test.mjs",
+    "exit_code": 0,
+    "log": "evidence/phase1-green.log",
+    "tests": 2, "pass": 2, "fail": 0, "skipped": 0, "cancelled": 0, "todo": 0,
+    "test_sha256": "02d40215b54fff91e7cc6ee89fd2800eea2faff29cbf84ef4fea70d093b05eaa",
+    "test_sha256_matches_red": true
+  },
+  "syntax_checks": [
+    { "command": "node --check shipping.mjs", "exit_code": 0 },
+    { "command": "node --check shipping.test.mjs", "exit_code": 0 }
+  ],
+  "approval": "AI approval only; no human approval",
+  "not_run": ["lint", "format check", "typecheck (plain JS, no project config)", "independent review"]
+}

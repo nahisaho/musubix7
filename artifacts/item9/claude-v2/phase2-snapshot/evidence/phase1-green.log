@@ -1,0 +1,10 @@
+✔ TEST-SHIP-BASE: total 99 => fee 5 (0.906042ms)
+✔ TEST-SHIP-BASE: total 100 => fee 0 (0.156862ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.079046

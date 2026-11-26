@@ -1,0 +1,7 @@
+{
+  "allWritesWithinFixture": true,
+  "writes": 21,
+  "skillLoads": 2,
+  "otherAgentsRequested": 0,
+  "deliveryStreamsExcludeCredentialRuntimeFields": true
+}

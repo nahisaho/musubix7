@@ -1,0 +1,12 @@
+2026-11-26 Linux native. Existing authenticated Claude CLI, no model override, no global/project auth/settings edits.
+cwd=/tmp/musubix7-item9-claude-v2-HZczKw
+
+Phase1 stdin: artifacts/item9/claude-v2-phase1-prompt.txt
+claude -p --verbose --output-format stream-json --permission-mode acceptEdits --tools Skill,Read,Write,Edit,Bash,Glob,Grep,TodoWrite --allowedTools Skill Read Write Edit Glob Grep TodoWrite 'Bash(node *)' 'Bash(sha256sum *)' 'Bash(mkdir *)' 'Bash(cat *)' --strict-mcp-config --mcp-config '{"mcpServers":{}}'
+
+Session persistence is Claude's normal local runtime, outside delivered source. Only controlled stdout/stderr and the scratch fixture's non-secret source/evidence are delivered. No Agent/Task/MCP tools are enabled. No bypass-permissions flag, model fallback, credential replacement or auth workaround.
+
+Phase2 stdin: artifacts/item9/claude-v2-phase2-prompt.txt
+Same cwd and flags, with --resume d24b5ebb-3185-43cc-9468-7e505bccad61.
+Resolved model in phase1 init and model_usage: claude-opus-5-5 (no model override).
+Initial two compound exit-capture commands were denied by Claude's permission layer. These exact denials are preserved. A simple allowed node command actually executed and reported Exit code 1; manual exit transcription is distinguished from shell capture. No authentication denial occurred and no auth/policy changes were made.

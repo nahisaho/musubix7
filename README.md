@@ -27,7 +27,7 @@ New-Item -ItemType Directory -Force .claude/skills | Out-Null
 Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 ```
 
-各ホストで `新しい機能を SDD/TDD で開発して`、または対象の完成済みプロジェクトで `この変更を差分 SDD/TDD で進めて` と依頼し、スキルが読み込まれること、正本と実行結果を生成することを確認する。Copilot の発見は本リポジトリで実確認済み。受入仕上げでは、この同一 Copilot セッションの native skill tool で `sdd-tdd` をロードし、正本照合・影響判断・完了確認に実際に適用した（対話 UI の `/sdd-tdd` 入力試験ではない）。Claude のコピーと参照解決はローカルテスト済みだが **Claude 実セッションは未検証**。質問・計画・レビュー・セッション/圧縮と利用不能時の扱いは [ホスト差分](.github/skills/sdd-tdd/references/hosts.md)。発見順序・呼び出しは [Copilot CLI skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) と [Claude Code skills](https://code.claude.com/docs/en/skills) を参照。
+各ホストで `新しい機能を SDD/TDD で開発して`、または対象の完成済みプロジェクトで `この変更を差分 SDD/TDD で進めて` と依頼し、スキルが読み込まれること、正本と実行結果を生成することを確認する。Copilot の発見は本リポジトリで実確認済み。受入仕上げでは、この同一 Copilot セッションの native skill tool で `sdd-tdd` をロードし、正本照合・影響判断・完了確認に実際に適用した（対話 UI の `/sdd-tdd` 入力試験ではない）。item9 v2では **Claude Code2.1.332のLinux実セッション**でもSkill発見/読込、正本先行、新規と継続変更の実assertion Red→同一test Green、旧Done保全を独立小fixtureで確認した（[実出力と限界](artifacts/item9/host-check.md)）。質問・計画・レビュー・セッション/圧縮と利用不能時の扱いは [ホスト差分](.github/skills/sdd-tdd/references/hosts.md)。発見順序・呼び出しは [Copilot CLI skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) と [Claude Code skills](https://code.claude.com/docs/en/skills) を参照。
 
 ## 作業の流れ
 
@@ -100,4 +100,4 @@ copilot --model fusion --autopilot --allow-all
 
 ## 実行環境の限界
 
-実行した native OS は Linux のみ。macOS、native Windows、WSL、Claude の実セッションは未実施。Linux 上のコピー検査をそれらの native 実行とみなさない。[実行記録](docs/verification.md) にコマンドと結果を残す。
+実行した native OS は Linux のみ。Copilot/ClaudeのLinux実セッションは検証済みだが、macOS、native Windows、WSLは未実施でitem9項目5全体はblocked #15。Linux上のコピー検査をそれらのnative実行とみなさない。[実行記録](docs/verification.md) にコマンドと結果を残す。

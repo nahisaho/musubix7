@@ -1,0 +1,49 @@
+{
+  "change_id": "shipping-express",
+  "feature": "shipping",
+  "spec": ".sdd/specs/shipping.md",
+  "requirement": "REQ-SHIP-02",
+  "test_id": "TEST-SHIP-EXPRESS",
+  "regression_test_id": "TEST-SHIP-BASE",
+  "test_file": "shipping.test.mjs",
+  "node_version": "v24.22.1",
+  "red": {
+    "command": "node --test shipping.test.mjs",
+    "exit_code": 1,
+    "log": "evidence/phase2-red.log",
+    "tests": 3, "pass": 2, "fail": 1, "skipped": 0, "cancelled": 0, "todo": 0,
+    "baseline_passing": ["TEST-SHIP-BASE: total 99 => fee 5", "TEST-SHIP-BASE: total 100 => fee 0"],
+    "failure_classification": "assertion",
+    "failure_detail": "AssertionError [ERR_ASSERTION] strictEqual at shipping.test.mjs:18:10, expressShippingFee(99): actual 0, expected 7",
+    "not_missing_export_import_setup_compile_or_skip": true,
+    "test_sha256": "efd8c6edd1882df5399675e4d16fe9a87162765a96f502017082b09a61051d0d"
+  },
+  "green": {
+    "command": "node --test shipping.test.mjs",
+    "exit_code": 0,
+    "log": "evidence/phase2-green.log",
+    "tests": 3, "pass": 3, "fail": 0, "skipped": 0, "cancelled": 0, "todo": 0,
+    "test_sha256": "efd8c6edd1882df5399675e4d16fe9a87162765a96f502017082b09a61051d0d",
+    "test_sha256_matches_red": true
+  },
+  "syntax_checks": [
+    { "command": "node --check shipping.mjs", "exit_code": 0 },
+    { "command": "node --check shipping.test.mjs", "exit_code": 0 }
+  ],
+  "done_initial_sha256": {
+    "before": "f260d7d7e3d0f5e0ca3853e5169e0ef022d1581c6223f87aaf8383ca8cfb0c03",
+    "after": "f260d7d7e3d0f5e0ca3853e5169e0ef022d1581c6223f87aaf8383ca8cfb0c03",
+    "unchanged": true
+  },
+  "phase1_evidence_unchanged": true,
+  "impact": {
+    "REQ-SHIP-01": "unchanged",
+    "shippingFee_api_behavior": "unchanged; TEST-SHIP-BASE passed in Red and Green runs",
+    "api": "additive export expressShippingFee",
+    "data_db_config_dependencies": "none changed",
+    "migration_rollback": "not needed"
+  },
+  "approval": "AI approval only; no human approval",
+  "exit_code_observation": "Exit codes from Bash tool status (Red: 'Exit code 1'; Green: '&& echo GREEN_EXIT_0' ran); .exit files written manually",
+  "not_run": ["lint", "format check", "typecheck (no project config)", "independent review"]
+}

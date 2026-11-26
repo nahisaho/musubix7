@@ -2,7 +2,7 @@
 
 item9 の追加検証:
 
-今回の唯一の追加正本は [priority-hardening](../.sdd/specs/priority-hardening.md)、6項目別の実装/検証/blocked、実コマンド/Red-Green/自己review/実サイト/保全/測定は [item9報告](../artifacts/item9/report.md)。旧記録は削除・上書きしない。製品は任意補助1/2/3/4/6を実装、Linux最終統合はNode17+各言語1成功。実サイト並び順は別Issue11/commit b4702ff、全gate10成功。項目5はCopilot Linuxのみ実session検証、Claude CLI/認証ありだが実session未実施、他OS接続先なしで **blocked #15**。copy/link/構文を実ホスト実証へ昇格しない。
+今回の唯一の追加正本は [priority-hardening](../.sdd/specs/priority-hardening.md)、6項目別の実装/検証/blocked、実コマンド/Red-Green/自己review/実サイト/保全/測定は [item9報告](../artifacts/item9/report.md)。旧記録は削除・上書きしない。製品は任意補助1/2/3/4/6を実装、Linux最終統合はNode17+各言語1成功。実サイト並び順は別Issue11/commit b4702ff、全gate10成功。v2でClaude未実施理由の禁止解釈を訂正し、認証済みClaude2.1.332/claude-opus-5-5の実sessionでSkill発見/読込→仕様先行→新規/継続assertion Red/Green、旧Done保全を実証。詳細 [host-check](../artifacts/item9/host-check.md)。他OS接続先なしで **項目5全体はblocked #15**。v2はdocs/artifactsのみ、関連bindingを更新し既存全gateは入力一致で再利用（再実行ではない）。下記のClaude未実施記述は各過去実行時点の履歴であり、現在状態はこのv2追記を参照。
 
 正本: harness は [initial-harness](../.sdd/specs/initial-harness.md)、3言語共通デモは [discount](../.sdd/specs/discount.md)。すべて Linux native、2026-11-26、Node 24.22.1、npm 11.19.1、Python 3.14.4、Rust/Cargo 1.99.0。macOS、Windows、WSL、Claude 実セッションは未実施。
 
