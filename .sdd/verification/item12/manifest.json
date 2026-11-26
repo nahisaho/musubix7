@@ -1,0 +1,1 @@
+{"checks":[{"id":"skills","command":"node --test tests/skills.test.mjs","inputs":[".sdd/specs/four-principles.md",".github/skills/sdd-tdd/SKILL.md",".github/skills/sdd-tdd/references/interview.md",".github/skills/sdd-tdd/references/workflow.md","tests/skills.test.mjs"]}]}

@@ -35,7 +35,9 @@ Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 
 [TDD記録・選択context補助](.github/skills/sdd-tdd/references/helpers.md) も任意。TDD順序はagent提供記録の検査、contextは明示selector/宣言depsだけでUTF8実bytesを制限し、不明/循環/overflowを完全成功にしない。
 
-1. 欠けた意図だけを一問ずつ確認し、通常は妥当な仮定を AI が記録して自走する。機能ごとに `.sdd/specs/<feature>.md` を唯一の仕様とし、目的・除外・受入条件・例・反例・仮定・REQ ID・テスト対応・設計判断・AI承認を記す。
+開始時に目的・成功条件・根拠、前提・未解決点、対象・非対象を整理し、判断に影響する不明点は調査後も不明なら一問ずつ確認し回答前の該当実装を保留する。設計は必要な案のトレードオフを比べて最小の十分な方法を選び、変更は依頼と必要な依存に限定する。焦点検証と必要な回帰の実結果で完了を判断する。[曖昧な依頼・明確な小変更・失敗時の具体例](.github/skills/sdd-tdd/references/workflow.md#簡潔な判断例)。
+
+1. 判断に影響する欠けた意図だけを一問ずつ確認し、解決済みの通常の設計判断は AI が理由を記録して進める。機能ごとに `.sdd/specs/<feature>.md` を唯一の仕様とし、目的・除外・受入条件・例・反例・仮定・REQ ID・テスト対応・設計判断・AI承認を記す。
 2. ホストの計画機能に依存と完了条件・進捗を記す。runner はプロジェクトの標準を使い、assertion Red、同一テストの Green、必要な Refactor を確認する。
 3. 変更影響を判断し、テスト・仕様・実装を照合する。検証の段階と evidence の扱いは [検証手順](.github/skills/sdd-tdd/references/verification.md)、実例は [3言語デモ](examples/README.md) と [実行記録](docs/verification.md)。デモの [共通正本](.sdd/specs/discount.md) は元の Red/Green 後に補完したもので、最初から spec-first だったとは主張しない。
 4. 完了前に必須チェックの結果とリスク比例レビューを確認し、引継ぎに実行済・再利用・未実施と未完了を残す。helper は宣言されたファイルの内容と手動記録を照合するだけで、自動影響解析や実行証明はしない。

@@ -1,0 +1,13 @@
+✔ REQ-INIT-006: メタデータと相対参照が有効 (3.182008ms)
+✔ REQ-PRINCIPLES: 実行段階の判断を共通Skillから参照できる (0.36387ms)
+✔ REQ-INIT-006: Claude 用コピーも同じ本体と helper を使える (79.113351ms)
+✔ REQ-HARD-04: preview no writes, safe copy/link update, edits and unknown baseline protected (19.59092ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 227.107916
+skills-wall-seconds=0.27

@@ -1,0 +1,26 @@
+{
+  "id": "node-regression",
+  "command": "node --test tests/*.test.mjs",
+  "status": "pass",
+  "executed": true,
+  "exitCode": 0,
+  "skipped": 0,
+  "inputs": {
+    ".sdd/specs/four-principles.md": "0ee7bbf7139f32e3eabba9f4170006393f46647e5aa38e64a64447f40b25ce25",
+    "README.md": "8954666e26347dd3f908b9fecf821ebd37ddafb999b23813583d7f4ed5318b8f",
+    ".github/skills/sdd-tdd/SKILL.md": "94d77d0de3f2065d441afbac3bc7f8e00855c9b99b800c05887463289272b70e",
+    ".github/skills/sdd-tdd/references/contracts.md": "b799ce0941bdc3263b9db7feb723371b0350b154a8ade9f051363c996c13d4ef",
+    ".github/skills/sdd-tdd/references/helpers.md": "930a325603e140a5248923e6fa6f8807fb0a66a73d09b5c3c09a571a2ad7fa9e",
+    ".github/skills/sdd-tdd/references/hosts.md": "80534f50e8832b1dc97f28a4305197e0ff5766c09e9843bb824a84947801105d",
+    ".github/skills/sdd-tdd/references/interview.md": "873f9718a30be847e4580480c68a0a852cd0ec285c31864f0196a32136fc3230",
+    ".github/skills/sdd-tdd/references/verification.md": "39a125aafd04b73e1d94cbee00b69d66266c995483b4f8576fe84d406282794a",
+    ".github/skills/sdd-tdd/references/workflow.md": "a381a392dec19cfe9860a8a687885741050539b35fa5bb3e39003c33035b6df8",
+    ".github/skills/sdd-tdd/scripts/context.mjs": "641ad86d406eb5f32565618fde98acefaa0104fbb7be9ac20acd2993d3fb0725",
+    ".github/skills/sdd-tdd/scripts/contract.mjs": "e0f933a5cf911f5edd5fea8a00753e22e26a5802065b451724054e32ad6eeb5e",
+    ".github/skills/sdd-tdd/scripts/evidence.mjs": "fbcc1d83fa892117573382645118ec28386cc9401a0b2974e935426274cc2450",
+    ".github/skills/sdd-tdd/scripts/install.mjs": "d445c8e1b95dc85e6fd0c2a98824f7bb1e42f725cb4e84a93b7c08f7abbf2b2a",
+    ".github/skills/sdd-tdd/scripts/tdd.mjs": "a6177ec35b766934e604e6d01741b798f4e0e0fff9428ad907c88a50c75f29e9",
+    "tests/evidence.test.mjs": "7af568d3da1f52c8a3bd600e0693361924caf56b9991852ebb8a38899703a720",
+    "tests/skills.test.mjs": "c42d69fd5f55d79cea8bbd68052e8eb95f3b02309a03dea4b010819a5ac09145"
+  }
+}

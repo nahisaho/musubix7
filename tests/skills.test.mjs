@@ -25,6 +25,21 @@ function verifySkill(dir) {
 
 test('REQ-INIT-006: メタデータと相対参照が有効', () => verifySkill(skill));
 
+// SDD-TEST: TEST-PRINCIPLES-START
+// SDD-TEST: TEST-PRINCIPLES-DESIGN
+// SDD-TEST: TEST-PRINCIPLES-IMPLEMENT
+// SDD-TEST: TEST-PRINCIPLES-ACCEPT
+test('REQ-PRINCIPLES: 実行段階の判断を共通Skillから参照できる', () => {
+  const entry = readFileSync(join(skill, 'SKILL.md'), 'utf8');
+  const interview = readFileSync(join(skill, 'references', 'interview.md'), 'utf8');
+  const workflow = readFileSync(join(skill, 'references', 'workflow.md'), 'utf8');
+  assert.match(entry, /成功条件と確認方法/);
+  assert.match(interview, /未回答の部分を実装しない/);
+  assert.match(workflow, /トレードオフ/);
+  assert.match(workflow, /無関係な変更/);
+  assert.match(workflow, /失敗・未確認/);
+});
+
 test('REQ-INIT-006: Claude 用コピーも同じ本体と helper を使える', (t) => {
   const rootCopy = mkdtempSync(join(tmpdir(), 'musubix7-skill-'));
   t.after(() => rmSync(rootCopy, { recursive: true, force: true }));
