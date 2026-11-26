@@ -103,3 +103,43 @@ Red は import/compiler/setup error、skip、既存挙動の characterization �
 **機能完了の結合回帰:** `node --test tests/evidence.test.mjs tests/skills.test.mjs && node --check .github/skills/sdd-tdd/scripts/evidence.mjs` を実行し exit 0、10件成功・失敗/skip 0（2098.399228ms）、構文検査成功。その後、監査保存件数だけでなく保存された失敗・未完了・成功の内容も保持されている assertion を追加したため、**最終統合 gate** として同じコマンドを一度再実行し、10件成功・失敗/skip 0（2237.778074ms）、構文検査成功。metadata、ローカル参照、Claude 用コピーと snapshot 起動も含む。入力変更のない結果を別名 gate として重複実行したものではない。前の編集ループの8件は2111.454022msであり、CLI更新・異常系まで実行する新回帰の範囲は旧6件の速度目標と異なる。検査を弱めて旧目標の0.5秒へ合わせない。
 
 `git diff --exit-code 6025eab -- examples/typescript examples/python examples/rust` は差分なし・exit 0。この3言語の実装・テスト・設定・lock に対する既存テストと型/コンパイル検査のみ再利用し、helper の変更に対する旧回帰結果は再利用していない。`git diff --check` 成功、日本語 Markdown のローカル参照先チェックは11ファイル・36リンク成功（anchor未検査）。formatter/linter は未設定なので今回も追加しない。実施OSはLinuxのみ、macOS/native Windows/WSL/Claude実セッションは未実施のまま。
+
+## Git非依存と境界一括取得（0e47d7e 後）
+
+所有者から musubix6 の Git command 多用による遅延の報告を受領した。本セッションによる旧版実測での原因証明ではない。実測前に正本へ REQ-INIT-011/012 と AI承認を記録した。**helper の不要な Git を今回除去したのではなく、元々 Git を起動しない既存経路を確認した**。製品 helper のコード・current 構造は変更せず、Git wrapper、自動影響解析、永続 cache、追加runnerは作っていない。
+
+### Gitなしの回帰（最初からGreen）
+
+`node --test --test-name-pattern='非Git project' tests/evidence.test.mjs` は exit 0、1件成功・skip 0（207.489455ms）。非Gitの新規一時ディレクトリ、空の PATH、Node の `--import` による test-only guard で `node:child_process` の spawn/exec/execFile（sync含む）/fork を例外化した状態でも、実際の snapshot/record/check CLI が成功した。これは既存挙動を固定する回帰であり、新たな assertion Red を観測したとは主張しない。以下はソース上の文字列検索ではなく Linux の実プロセストレース。
+
+### 同じ代表ケースで history I/O / Git / elapsed を再実測
+
+実コマンド: `node .git/copilot-runtime/session-state/4ad1b1b8-b71a-4bfc-a0d3-fbb5b0930176/files/git-history-io.mjs`（専用ローカル測定artifact、製品コマンドではない）。Linux、Node 24.22.1、strace 6.19。今回作成した `git-history-io-scratch/feature` に正本・discount実装・テスト・package/lockをコピーし、先に native `node --test discount.test.mjs` を成功させ、check 1個・テスト1件（2 assertion）と current、manifest、入力内容を固定した。履歴だけを0件から2000件へ増やした。
+
+各通常gateは `strace -f -e trace=process -s 4096 -o <専用trace> <node実体> <helper実体> check manifest.json --json`。Nodeとその子プロセスを追跡し、trace の `execve` に現れる Git executable の起動を数えた。strace自身や fixture 準備の Git、coordinator/他session は対象外。通常gateはGitだけでなく外部commandを実行しない。先行 Node test も別途 trace し、この1件の実行では Git 起動0を確認したが、他stackの native tooling 内部までゼロという主張ではない。
+
+I/O境界は前回同様 helper の manifest/current/宣言入力の内容読込Bufferのみ（process/module/metadata/物理diskは対象外）。elapsed は `performance.now()` による **strace 起動から終了まで**で、計測負荷を含む。各条件1回 warm-up 後5回、新しい子プロセス、warm filesystem、cold未測定。履歴生成・先行テスト・後始末は除外。前回の非trace計測と速度比較しない。
+
+| 履歴件数 / 総bytes | 各gate内容読込 | 各gateのGit起動 | elapsed 5標本（ms） | 中央値 |
+|---|---|---|---|---|
+| 0 / 0 | 7回 / 5617bytes | 0回 | 100.660, 98.694, 91.184, 100.162, 97.340 | 98.694ms |
+| 2000 / 16,384,000（8192bytes/件） | 7回 / 5617bytes | 0回 | 94.119, 95.233, 106.940, 96.785, 93.975 | 95.233ms |
+
+全10回 `ok:true` / exit 0、I/OとGit回数は全標本で同一。時間差はノイズを含み速度改善率とはしない。製品の監査履歴は削除せず synthetic history のある専用 scratch だけを後始末した。
+
+### 必要なGit境界はファイル数に比例しない
+
+同じ測定内の別の新規 Git fixture を準備し、baseline commit 後の変更集合を `/usr/bin/git --no-optional-locks status --porcelain=v1 -z --untracked-files=all --renames` で取得し、その1回の Buffer を assertions と報告に共有した。fixture作成・add/commit/mv等の準備は境界の回数・elapsedから除外。共有global設定は変更せず、fixture commit の名前/email/署名無効化はそのコマンドだけの `-c` 指定。境界も同じ strace 方式で計測した。これは反復benchmarkではなく各ケース1回の実証。
+
+| 変更対象 | 境界Git起動 | trace込みelapsed | 観測 |
+|---|---:|---:|---|
+| tracked変更1件 | 1 | 16.749ms | ` M tracked\0` |
+| 変更54件 / path token 55個 | 1 | 18.262ms | tracked変更、削除、staged rename（新旧2パス）、未追跡51件を保持 |
+
+後者では ` D delete me\0`、`R  renamed\nname\0old name\0`、`?? untracked space\nname\0` を生出力の assertion で確認した。空白・改行での line splitting はしていない。`\0` はNUL、`\n` はパスに含めた実改行の可読表記。Linuxで作成可能なUTF-8名であり、native Windows等で不可能な名前の実証ではない。baseline直後の status は0bytesだったが、それを tests PASS としていない。unknown impact は自動判定未実装の agent 判断で、必要な範囲拡大か未解決として扱う。具体的な一括取得・再利用期間・空/不明の保守的手順は [検証reference](../.github/skills/sdd-tdd/references/verification.md#git-は必要な境界で一括取得する)。
+
+### 今回の段階検証と再利用
+
+編集loopの新規Git非依存回帰1件に続き、影響範囲の結合回帰・今回の統合確認として `node --test tests/evidence.test.mjs tests/skills.test.mjs && node --check .github/skills/sdd-tdd/scripts/evidence.mjs` を一度実行。exit 0、11件成功・失敗/skip 0（2285.461039ms）、構文検査成功。metadata/相対参照/Claudeコピー検査を含む。機能完了と統合前で同じ現在結果を共有し、別名で重複実行しない。製品動作変更なしなのでRedは作っていない。
+
+`git diff --exit-code 0e47d7e -- .github/skills/sdd-tdd/scripts/evidence.mjs examples/typescript examples/python examples/rust` で helper 本体と3言語成果・設定・lockが未変更と一括確認（exit 0）。3言語の既存テスト・型/コンパイル検査は再利用し、今回再実行したとはしない。旧benchmarkは履歴のまま、今回のtrace付き計測と混同しない。`git diff --check` 成功、ローカルMarkdown参照先チェック11ファイル・39リンク成功（anchor未検査）。formatter/linter未設定、Linux以外/Claude実セッション未検証、単一writer・非tamperproof等の既存限界は維持。分離COPILOT_HOMEで `high` / `fusion` を開始時に再読確認。設定・組織policy・他sessionは変更していない。

@@ -156,3 +156,29 @@ test('REQ-INIT-004/009: 不正manifestと入力・旧results方式を拒否す�
   rmSync(manifest);
   assert.equal(run(root, 'check', manifest).status, 1);
 });
+
+test('REQ-INIT-011: 非Git project の snapshot/record/check は subprocess 不要', (t) => {
+  const { root, manifest, check, pass } = fixture(t);
+  const guard = join(root, 'no-process.mjs');
+  writeFileSync(guard, `
+import childProcess from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
+for (const name of ['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execFileSync', 'fork']) {
+  childProcess[name] = () => { throw new Error('subprocess forbidden: ' + name); };
+}
+syncBuiltinESMExports();
+`);
+  const guarded = (...args) => spawnSync(process.execPath, ['--import', guard, script, ...args], {
+    cwd: root, encoding: 'utf8', env: { ...process.env, PATH: '' },
+  });
+  const snap = guarded('snapshot', ...check.inputs);
+  assert.equal(snap.status, 0, snap.stderr);
+  assert.deepEqual(JSON.parse(snap.stdout), pass.inputs);
+  const incoming = join(root, 'incoming.json');
+  writeFileSync(incoming, JSON.stringify(pass));
+  const recorded = guarded('record', manifest, 'test', incoming);
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const checked = guarded('check', manifest);
+  assert.equal(checked.status, 0, checked.stderr);
+  assert.equal(checked.stdout.trim(), 'PASS');
+});

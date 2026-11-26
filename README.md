@@ -44,6 +44,8 @@ Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 
 manifest と結果の例、全履歴監査の別コマンド、旧 `results` 配列の保全・移行、同時 writer・電源断等の限界は [検証手順](.github/skills/sdd-tdd/references/verification.md#current-と監査を分ける小さな機械的照合) を参照する。所有者から旧版の `.sdd/tdd.jsonl` 肥大化と読込み遅延の報告を受けたが、本セッションによる旧版の原因実測や速度比較ではない。
 
+通常テスト・current 照合は Git 必須ではなく、helper は元々 Git 起動0の経路。Git 多用による旧版遅延も所有者報告であり、旧版の実測証明ではない。対象が既知なら計画・引数・manifest を使い、Git 変更集合が必要な境界だけで NUL区切りの status を一括取得し、同じ実行内で共有する。ファイルごとの反復や永続 cache は作らず、HEAD 一致だけで未コミット変更を見落とさない。[具体的手順と空/不明の扱い](.github/skills/sdd-tdd/references/verification.md#git-は必要な境界で一括取得する)、[Git起動/I/O実測](docs/verification.md#git非依存と境界一括取得0e47d7e-後) を参照。
+
 | 段階 | 実施範囲 |
 |---|---|
 | 編集時 | 影響するテストと必要な静的チェック |
