@@ -36,7 +36,7 @@ Copy-Item -Recurse .github/skills/sdd-tdd .claude/skills/sdd-tdd
 3. 変更影響を判断し、テスト・仕様・実装を照合する。検証の段階と evidence の扱いは [検証手順](.github/skills/sdd-tdd/references/verification.md)、実例は [3言語デモ](examples/README.md) と [実行記録](docs/verification.md)。デモの [共通正本](.sdd/specs/discount.md) は元の Red/Green 後に補完したもので、最初から spec-first だったとは主張しない。
 4. 完了前に必須チェックの結果とリスク比例レビューを確認し、引継ぎに実行済・再利用・未実施と未完了を残す。helper は宣言されたファイルの内容と手動記録を照合するだけで、自動影響解析や実行証明はしない。
 
-完成済みプロジェクトでは、元の Done を残して新しい変更 task を作る。機能追加は必要な正本・設計・計画の更新と AI承認を先行し、assertion Red → 同一テスト Green。バグ修正は Issue と正しい期待仕様を確認し、回帰 Red → 最小 fix → Green。挙動不変 refactor は既存 Green を基準とし、人工 Red や不要な要件変更をしない。各変更の影響と不変の理由、API・データ・設定の互換性、必要な移行・復旧を検討し、関連結果のみ再検証する。具体的な分岐と記録は [実装と引継ぎ](.github/skills/sdd-tdd/references/workflow.md#完成後の変更単位) を参照。
+完成済みプロジェクトでは、元の Done を残して新しい変更 task を作る。機能追加は必要な正本の作成・更新、設計・計画の更新と AI承認を先行し、assertion Red → 同一テスト Green。バグ修正は Issue と正しい期待仕様を確認し、回帰 Red → 最小 fix → Green。挙動不変 refactor は既存 Green を基準とし、人工 Red や不要な要件変更をしない。各変更の影響と不変の理由、API・データ・設定の互換性、必要な移行・復旧を検討し、関連結果のみ再検証する。具体的な分岐と記録は [実装と引継ぎ](.github/skills/sdd-tdd/references/workflow.md#完成後の変更単位) を参照。
 
 ### current と監査履歴
 
