@@ -214,6 +214,81 @@ inline code/link/image/HTMLを含む段落は自然文部分も保守的に除�
 除外を解析済みとは扱いません。既定は提案のみで、編集には明示許可と原文との文脈比較が必要です。
 否定・条件・義務・対象範囲等も比較し、語句の一致だけで意味同値を保証しません。
 
+## 任意のOrca Bots向けhandoff
+
+Orca Botsから委譲する作業には、`sdd-tdd`の
+[任意のhandoff・完了受入プロファイル](.github/skills/sdd-tdd/references/orca-handoff.md)
+（日本語の詳細ガイド）を使えます。これは**SDD/TDDハーネスの文書上の拡張**であり、
+Botsのplugin・installer・runtimeではありません。確認済みの識別と参照を担当者が埋める
+薄いhandoff envelopeと完了receiptを定めます。musubix7が自動生成・送信・実行するものではありません。
+**Orcaは任意であり、GitHub Copilot CLIまたはClaude Codeだけで利用できます。**
+
+### セットアップと発見
+
+上記の導入・発見手順を、実際の導入先プロジェクトrootで使います。
+プロファイルは`sdd-tdd`の一部であり、Copilotでは
+`.github/skills/sdd-tdd/references/orca-handoff.md`、Claudeでは
+`.claude/skills/sdd-tdd/references/orca-handoff.md`に配置されます。
+musubix7専用のBots installerはありません。導入元commit/versionと配置内容を確認し、
+hostに`sdd-tdd`とこのreferenceの読取を明示依頼してください。
+配置・発見は実行の証明ではありません。上記のとおり、sourceは**0.1.3 Unreleased**、
+最後に確認したnpm `latest`は**0.1.2**のままです。
+
+Orcaも使う場合は、導入済みの`orca-cli` Skillに従って実行ファイルを解決し、
+そのOrcaビルドが提供するガイドを読みます。次の例の`ORCA`は解決した実行ファイルの
+placeholderであり、そのまま実行するコマンド名ではありません。
+
+```text
+ORCA skills get orca-cli --json
+ORCA skills get orca-cli --reference references/bots.md --json
+ORCA skills get orchestration --json
+```
+
+Bot作成、サービス接続・認証、worker起動、message routing、通知配達は
+**Orcaと選択したhostの責務**であり、`musubix init`は行いません。
+利用可否はそれぞれの版と権限に依存します。このSkillはownerの認証情報や接続先accountへの
+アクセスを付与せず、特定model・tier・実行mode・permission設定を必須にしません。
+
+### 引継ぎ・実行・受入
+
+監督とworkerはプロファイルの例を使い、現在のrequest/revision、task/dispatch/item ID
+（不要なら理由付き`not-applicable`）、対象の絶対root、確認済みSkill source、
+現入力snapshot、仕様・受入条件の正本、許可・禁止操作、役割、永続通知先、
+成果・receiptのパスを参照します。長い指示とnative計画は正本に置き、envelopeへ複製しません。
+導入Skillのidentity・内容と、実際の実装sessionの観測は分離します。
+必須のunknown・不一致は該当作業のblockerであり、希望設定や過去sessionを現在の観測としません。
+
+仕様先行の計画、実assertion Red→同じtestのGreen、必要な回帰とreviewは引き続きhostが行い、
+Orcaは既存workerとmessageを管理します。mail保存receiptと本人の受領・開始は別に確認し、
+段階終了・blocked・全体終了時に永続する監督chat/dispatchへ通知します。
+独自polling loopではなくturn終了で待機し、通知で再開します。
+追加指示は最新revision・入力と照合し、同じ実装sessionの受領を確認します。
+
+受入前に実結果とreceiptを読み、commit・入力snapshot、正確なcommand/result、
+実行済・再利用・未実施のcheck、evidence・review参照、未解決、制限、成果を確認します。
+session終了はworker完了ではありません。必須結果の欠落・失敗・skip・未実施・staleは
+incomplete/blockedのままとし、受入後に限り割当senderが現在のtask/dispatchへ
+`worker_done`を報告します。秘密・認証情報・private raw session log・DBをhandoffへ含めません。
+
+依頼例（説明用であり、今回新たに実行したBots実証ではありません）：
+
+```text
+今回のOrca委譲にsdd-tddと任意のreferences/orca-handoff.mdを使ってください。
+現在のrequest/revision、task/dispatch、対象root、source、入力を対応付けてください。
+既存の仕様・受入条件・操作範囲・通知先を参照してください。
+preflightと最新指示の受領を返し、承認を捏造せずblockerを報告してください。
+実行済・再利用・未実施のcheckを分け、根拠と制限付きのreceiptを返してください。
+現在の必須結果とreviewが受け入れられるまで完了にしないでください。
+```
+
+scheduler、runner、監視サービス、自動連携、意味検証器、真正性保証は追加しません。
+既存manifest/helperは不変です。
+[evidenceガイド](.github/skills/sdd-tdd/references/verification.md)は現在入力との照合を扱いますが、
+hash整合だけでは実行申告の真実性や要件網羅を証明できません。
+[過去のOrcaプロファイル実証記録](https://github.com/nahisaho/musubix7/blob/724998279e5221b2a9f7bccb63caec511809bfa5/artifacts/item14/report.md)
+では静的検査、合成fixtureでの模擬受入、ACPでの実通知・再開を区別しています。
+全Bots connector、native host設定、lifecycle、OSの実証ではありません。
+
 ## 対応範囲と確認水準
 
 上の依頼文は**利用例**であり、今回新たに実行した実証ではありません。

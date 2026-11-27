@@ -236,6 +236,92 @@ including their prose. Exclusions are reported, not called analyzed. Suggestions
 are the default; edits require explicit permission and contextual before/after
 review, including negation, conditions, obligations and scope.
 
+## Optional Orca Bots handoff
+
+For work delegated through Orca Bots, `sdd-tdd` includes an
+[optional handoff and acceptance profile](.github/skills/sdd-tdd/references/orca-handoff.md)
+(detailed guide in Japanese). This is a **documentation-level extension to the
+SDD/TDD harness**, not a Bots plugin, installer, or runtime. It describes a thin
+handoff envelope and completion receipt that participants fill with verified
+identities and references; musubix7 does not automatically emit, send, or execute
+them. **Orca is optional: GitHub Copilot CLI or Claude Code alone is sufficient.**
+
+### Setup and discovery
+
+Use the installation and discovery steps above in the actual target project
+root. The profile is part of `sdd-tdd`, at
+`.github/skills/sdd-tdd/references/orca-handoff.md` for Copilot or
+`.claude/skills/sdd-tdd/references/orca-handoff.md` for Claude; there is no separate
+musubix7 Bots installer. Confirm the source commit/version and installed contents,
+then explicitly ask the host to read `sdd-tdd` and this reference. Placement or
+discovery does not prove execution. The source remains **0.1.3 Unreleased**;
+**0.1.2** remains the last verified npm `latest`, as described above.
+
+If you also use Orca, resolve its executable using your installed `orca-cli`
+Skill, then read the guides supplied by that Orca build. In the following
+example, `ORCA` is a placeholder for that executable, not a literal command:
+
+```text
+ORCA skills get orca-cli --json
+ORCA skills get orca-cli --reference references/bots.md --json
+ORCA skills get orchestration --json
+```
+
+Bot creation, service connections/authentication, worker launch, message routing,
+and notification delivery belong to **Orca and the chosen host**, not
+`musubix init`. Availability depends on their versions and permissions; this
+Skill grants no access to an owner's credentials or connected accounts and
+requires no fixed model, tier, execution mode, or permission setting.
+
+### Handoff, execution, and acceptance
+
+The supervisor and worker use the profile's examples to reference the current
+request/revision, task/dispatch/item IDs (or justified `not-applicable`), absolute
+target root, verified Skill source, current input snapshot, canonical
+specification/acceptance criteria, allowed/forbidden operations, roles, durable
+notification destination, and artifact/receipt paths. Keep long instructions
+and native plans in their canonical locations; do not copy them into the envelope.
+Check installed Skill identity/content separately from observations of the
+actual implementation session. Required unknowns or mismatches block the
+affected work; requested settings or past sessions are not current observations.
+
+The host still performs specification-first planning, actual assertion
+Red-to-the-same-test-Green, relevant regressions, and review. Orca manages its
+existing workers and messages. Confirm receipt/start separately from a saved
+mail receipt; notify the durable supervisor chat/dispatch at stage end, blockage,
+or completion. Wait by ending the turn and resume on notification, not through
+a custom polling loop. Additional instructions must match the latest revision
+and inputs and be acknowledged by the same implementation session.
+
+Before acceptance, read the actual results and receipt: commit and input
+snapshot, exact commands/results, executed/reused/not-run checks, evidence and
+review references, unresolved items, limitations, and artifacts. Session exit
+is not worker completion. Missing, failed, skipped, unperformed, or stale
+required results remain incomplete/blocked; only after acceptance does the
+assigned sender report `worker_done` for the current task/dispatch. Exclude
+secrets, credentials, private raw session logs, and databases from handoffs.
+
+Example request (instructional, not a newly executed Bots demonstration):
+
+```text
+Use sdd-tdd and its optional references/orca-handoff.md for this Orca delegation.
+Bind the current request/revision, task/dispatch, target root, source and inputs.
+Reference the existing specification, acceptance criteria, scope and notification destination.
+Acknowledge preflight and current instructions; report blockers without inventing approvals.
+Return a receipt separating executed, reused and not-run checks, with evidence and limitations.
+Do not declare completion until current required results and review have been accepted.
+```
+
+This adds no scheduler, runner, monitoring service, automatic integration,
+semantic verifier, or authenticity guarantee. Existing manifests/helpers stay
+unchanged. The [evidence guide](.github/skills/sdd-tdd/references/verification.md)
+describes current-input checks; hash consistency alone proves neither truthful
+execution nor complete requirements coverage. The
+[historical Orca profile report](https://github.com/nahisaho/musubix7/blob/724998279e5221b2a9f7bccb63caec511809bfa5/artifacts/item14/report.md)
+separates static checks, synthetic acceptance fixtures, and an observed ACP
+notification/resume exchange. It is not verification of every Bots connector,
+native host setting, lifecycle, or OS.
+
 ## Support and evidence levels
 
 The request snippets above are **instructional examples**, not newly executed
