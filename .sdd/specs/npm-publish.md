@@ -89,3 +89,36 @@ CLI/両Skill/MIT/安全init/runtime依存なしを維持する。推奨latest co
 同tgzとchecksumを所有者へ渡し、旧cwdの暗黙publishでなくarchiveを直接指定してもらう。
 OTP/認証は所有者の端末だけで扱う。新version/tagは0.1.2だけ、旧tag/draftは不変。
 通常push/annotated tagとdraft準備までとし、npm公開・registry確認・GitHub Release公開は別段階。
+
+## 変更 WIN-PORT-013（Issue #26 / #27、item20 e486、AI承認）
+
+開始候補はGiNZA Skillを含む40d30445c1e3b909c3dce80ee9d3f9e20592dd73。
+独立branch `nahisaho/windows-portability-v013` で0.1.3を維持する。
+観測不具合はIssue #26/#27のnative Windows報告であり、このLinux環境での実行観測とは区別する。
+期待仕様は既存の文書検査・subprocess禁止・安全init・厳密なarchive検証の維持であり、
+Windows全体の製品サポート宣言ではない。元REQ/Doneとtechnical-writingの正本は保全する。
+
+| REQ | 追加の観測可能な受入 | TEST / 検証 |
+|---|---|---|
+| REQ-WIN-01 | LF/CRLFのSkill frontmatter、JSON/shell fence、workflow scriptを抽出する。英日READMEの期待する3 shell blockを非空で比較し、不一致/不正文書を拒否する | skills/publish既存testと焦点回帰 |
+| REQ-WIN-02 | no-subprocess guardをfile URLでimportし元invariantを保つ。npmは引数配列のまま起動しlaunch errorを明示する | evidenceの既存guard test、実npm pack |
+| REQ-WIN-03 | symlink fixtureのdirectory/file能力不足だけを理由付きskipとし、copyと独立検証を実行する。予期しないerrorは失敗のまま | skills/npm-init既存安全test |
+| REQ-WIN-04 | tar listingのLF/CRLF区切りだけを扱いfilename/source bytesをtrimしない。exact entry、version、MIT、全bytes、extra/missing/content拒否を維持 | TEST-PUB-ARCHIVEとlisting回帰、実27-entry pack |
+| REQ-WIN-05 | affected testsと正規/不正archiveをnative Windowsで確認する。未実施なら受入未完のまま安全なclone/bundle手順を渡す | native実行receipt（現在未実施） |
+
+最小設計（AI承認）: test内の既存抽出を小さい共有helperへ寄せる。
+テキスト検査だけで行区切りを解釈し、配布source/解析入力のbytesは変更しない。
+npmは既存npm_execpathまたはNode隣接CLIをNodeで直接起動しshell:trueを使わない。
+symlinkはfixture内でfile/dirごとに実際に試し、既知の能力不足以外をcatchしない。
+tarは終端の区切り1つだけを除き、各行の区切りCRだけを扱う。
+全面正規化・Windows丸ごとskip・新process frameworkより限定的で安全な方法を選ぶ。
+API/DB/metadata/配布allowlist/versionの移行なし。GiNZA/Python/model実装は不変。
+
+計画はnative todo `win-spec → win-red → win-fix → win-check → win-delivery`。
+CRLF/nonempty/malformed assertion Red→同じtest Green、必要な既存tests、
+実packのallowlist/全bytes/MITと拒否caseを確認する。GiNZA実モデル結果は
+`artifacts/technical-writing-v013/report.md` の不変sourceに対する根拠を再利用し再解析しない。
+Linux結果だけでnative Windows完了とせず、Issue #15/#26/#27やitemをcloseしない。
+push/main merge/tag/Release/npm公開/Actions dispatch、共有設定/権限変更は行わない。
+結果は `artifacts/windows-portability-v013/report.md`、取得可能なbundle/checksumと
+PowerShell手順はsession添付へ保存する。

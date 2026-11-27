@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { snapshot } from '../.github/skills/sdd-tdd/scripts/evidence.mjs';
 import { bindContract, checkContract } from '../.github/skills/sdd-tdd/scripts/contract.mjs';
 import { checkTdd } from '../.github/skills/sdd-tdd/scripts/tdd.mjs';
@@ -266,7 +266,7 @@ test('REQ-INIT-004/009: 不正manifestと入力・旧results方式を拒否す�
 
 test('REQ-INIT-011: 非Git project の snapshot/record/check は subprocess 不要', (t) => {
   const { root, manifest, check, pass } = fixture(t);
-  const guard = join(root, 'no-process.mjs');
+  const guard = join(root, 'no-process #guard.mjs');
   writeFileSync(guard, `
 import childProcess from 'node:child_process';
 import { syncBuiltinESMExports } from 'node:module';
@@ -275,7 +275,12 @@ for (const name of ['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execF
 }
 syncBuiltinESMExports();
 `);
-  const guarded = (...args) => spawnSync(process.execPath, ['--import', guard, script, ...args], {
+  const guardURL = pathToFileURL(guard).href;
+  const forbidden = spawnSync(process.execPath, ['--import', guardURL, '--input-type=module', '-e',
+    "import { spawnSync } from 'node:child_process'; spawnSync('forbidden');"], { encoding: 'utf8' });
+  assert.notEqual(forbidden.status, 0);
+  assert.match(forbidden.stderr, /subprocess forbidden: spawnSync/);
+  const guarded = (...args) => spawnSync(process.execPath, ['--import', guardURL, script, ...args], {
     cwd: root, encoding: 'utf8', env: { ...process.env, PATH: '' },
   });
   const snap = guarded('snapshot', ...check.inputs);

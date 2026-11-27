@@ -7,15 +7,14 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { installSkill } from '../.github/skills/sdd-tdd/scripts/install.mjs';
 import { checkManifest, snapshot } from '../.github/skills/sdd-tdd/scripts/evidence.mjs';
+import { fencedBlocks, requireSymlinks, skillHeader } from './helpers.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skill = join(root, '.github', 'skills', 'sdd-tdd');
 
 function verifySkill(dir, name = 'sdd-tdd', hasReferences = true) {
   const text = readFileSync(join(dir, 'SKILL.md'), 'utf8');
-  const header = text.match(/^---\nname: ([a-z0-9-]+)\ndescription: (.+)\n---\n/);
-  assert.ok(header, 'Skill requires name and nonempty description frontmatter');
-  assert.equal(header[1], name);
+  skillHeader(text, name);
   const docs = [join(dir, 'SKILL.md'), ...(hasReferences ?
     readdirSync(join(dir, 'references')).map((f) => join(dir, 'references', f)) : [])];
   for (const doc of docs) {
@@ -30,6 +29,20 @@ function verifySkill(dir, name = 'sdd-tdd', hasReferences = true) {
 test('REQ-INIT-006: メタデータと相対参照が有効', () => verifySkill(skill));
 
 const extractionSkill = join(root, '.github', 'skills', 'existing-code-requirements');
+
+// SDD-TEST: TEST-WIN-TEXT
+test('Skill frontmatter accepts LF/CRLF and still rejects malformed headers', () => {
+  for (const name of ['sdd-tdd', 'existing-code-requirements', 'technical-writing']) {
+    const text = readFileSync(join(root, '.github/skills', name, 'SKILL.md'), 'utf8');
+    for (const ending of ['\n', '\r\n']) {
+      const input = text.replace(/\r?\n/g, ending);
+      skillHeader(input, name);
+      assert.throws(() => skillHeader(input.replace('description: ', 'missing: '), name));
+      assert.throws(() => skillHeader(input.replace(/description: [^\r\n]+/, 'description: '), name));
+      assert.throws(() => skillHeader(input, 'wrong-name'));
+    }
+  }
+});
 
 // SDD-TEST: TEST-ECR-ENTRY
 test('REQ-ECR: independent optional Skill and protected host installation are discoverable', () => {
@@ -48,10 +61,18 @@ test('REQ-ECR: independent optional Skill and protected host installation are di
   }
 });
 
+function verifyInstallationCommands(documents) {
+  const commands = documents.map((text) => fencedBlocks(text, 'sh'));
+  for (const blocks of commands) {
+    assert.equal(blocks.length, 3, 'all three documented installation/usage shell blocks are required');
+    assert.ok(blocks.every((block) => block.trim().length > 0), 'shell blocks must not be empty');
+  }
+  assert.deepEqual(commands[0], commands[1]);
+}
+
 test('bilingual READMEs keep installation commands equivalent and local links resolvable', () => {
   const documents = ['README.md', 'README-ja.md'].map((file) => readFileSync(join(root, file), 'utf8'));
-  const commands = (text) => [...text.matchAll(/```sh\n([\s\S]*?)\n```/g)].map((match) => match[1]);
-  assert.deepEqual(commands(documents[0]), commands(documents[1]));
+  verifyInstallationCommands(documents);
   assert.match(documents[0], /\]\(README-ja\.md\)/);
   assert.match(documents[1], /\]\(README\.md\)/);
   for (const text of documents) {
@@ -60,6 +81,20 @@ test('bilingual READMEs keep installation commands equivalent and local links re
         assert.ok(existsSync(resolve(root, match[1].split('#')[0])), `README link missing: ${match[1]}`);
       }
     }
+  }
+});
+
+test('bilingual command extraction accepts LF/CRLF, rejecting empty and mismatched blocks', () => {
+  const documents = ['README.md', 'README-ja.md'].map((file) => readFileSync(join(root, file), 'utf8'));
+  verifyInstallationCommands(documents.map((text, index) => text.replace(/\r?\n/g, index ? '\r\n' : '\n')));
+  for (const ending of ['\n', '\r\n']) {
+    const inputs = documents.map((text) => text.replace(/\r?\n/g, ending));
+    verifyInstallationCommands(inputs);
+    assert.throws(() => verifyInstallationCommands(['', '']), /blocks are required/);
+    assert.throws(() => verifyInstallationCommands(inputs.map((text) => text.replace(/```sh/g, '```text'))));
+    assert.throws(() => verifyInstallationCommands([inputs[0], inputs[1].replace('npm install', 'npm uninstall')]));
+    assert.throws(() => verifyInstallationCommands(inputs.map((text) =>
+      text.replace(/(```sh\r?\n)[\s\S]*?(\r?\n```)/, '$1$2'))), /must not be empty/);
   }
 });
 
@@ -133,14 +168,23 @@ test('REQ-PRINCIPLES: 実行段階の判断を共通Skillから参照できる',
   assert.match(workflow, /失敗・未確認/);
 });
 
-function orcaExamples() {
+function orcaExamples(guide = readFileSync(join(skill, 'references', 'orca-handoff.md'), 'utf8')) {
   const entry = readFileSync(join(skill, 'SKILL.md'), 'utf8');
   assert.match(entry, /\]\(references\/orca-handoff\.md\)/, 'optional profile must be discoverable');
-  const guide = readFileSync(join(skill, 'references', 'orca-handoff.md'), 'utf8');
-  const examples = [...guide.matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => JSON.parse(m[1]));
+  const examples = fencedBlocks(guide, 'json').map((block) => JSON.parse(block));
   assert.equal(examples.length, 2, 'one thin handoff and one receipt, not a new execution schema');
   return { guide, handoff: examples[0], receipt: examples[1] };
 }
+
+test('JSON handoff fences accept LF/CRLF but reject missing or malformed examples', () => {
+  const guide = readFileSync(join(skill, 'references', 'orca-handoff.md'), 'utf8');
+  for (const ending of ['\n', '\r\n']) {
+    const input = guide.replace(/\r?\n/g, ending);
+    assert.ok(orcaExamples(input).handoff.requestId);
+    assert.throws(() => orcaExamples(input.replace(/```json/g, '```text')));
+    assert.throws(() => orcaExamples(input.replace(/(```json\r?\n)/, '$1{"broken":')));
+  }
+});
 
 // SDD-TEST: TEST-ORCA-PROFILE
 test('REQ-ORCA: optional Japanese profile exposes reference-only handoff and separate observations', () => {
@@ -226,14 +270,16 @@ test('REQ-INIT-006: Claude 用コピーも同じ本体と helper を使える', 
   assert.match(JSON.parse(run.stdout)['SKILL.md'], /^[a-f0-9]{64}$/);
 });
 
-  // SDD-TEST: TEST-HARD-INSTALL
-  test('REQ-HARD-04: preview no writes, safe copy/link update, edits and unknown baseline protected', (t) => {
-    const temp = mkdtempSync(join(tmpdir(), 'musubix7-install space-'));
-    t.after(() => rmSync(temp, { recursive: true, force: true }));
-    const source = join(temp, 'source skill');
-    mkdirSync(source);
-    writeFileSync(join(source, 'SKILL.md'), 'version one');
-    for (const mode of ['copy', 'link']) {
+// SDD-TEST: TEST-HARD-INSTALL
+test('REQ-HARD-04: preview no writes, safe copy/link update and edits protected', async (t) => {
+  for (const mode of ['copy', 'link']) {
+    await t.test(mode, (t) => {
+      const temp = mkdtempSync(join(tmpdir(), 'musubix7-install space-'));
+      t.after(() => rmSync(temp, { recursive: true, force: true }));
+      if (mode === 'link' && !requireSymlinks(t, temp, ['dir'])) return;
+      const source = join(temp, 'source skill');
+      mkdirSync(source);
+      writeFileSync(join(source, 'SKILL.md'), 'version one');
       const target = join(temp, mode);
       mkdirSync(target);
       const options = { mode, identity: 'sha-one' };
@@ -255,27 +301,48 @@ test('REQ-INIT-006: Claude 用コピーも同じ本体と helper を使える', 
       writeFileSync(copilot, 'local edit');
       assert.equal(installSkill(source, target, { ...options, apply: true }).ok, false);
       assert.equal(readFileSync(copilot, 'utf8'), 'local edit');
-      writeFileSync(join(source, 'SKILL.md'), 'version one');
-    }
-    const manual = join(temp, 'manual');
-    mkdirSync(join(manual, '.github/skills'), { recursive: true });
-    mkdirSync(join(manual, '.claude/skills'), { recursive: true });
-    cpSync(source, join(manual, '.github/skills/sdd-tdd'), { recursive: true });
-    symlinkSync('../../.github/skills/sdd-tdd', join(manual, '.claude/skills/sdd-tdd'));
-    const opts = { mode: 'link', identity: 'manual-verified' };
-    const unknownPreview = installSkill(source, manual, opts);
-    assert.match(unknownPreview.issues.join(), /unknown baseline/);
-    assert.ok(unknownPreview.differences?.some((d) => d.status === 'unchanged'),
-      'protected unknown preview must still show proposed file comparison');
-    assert.equal(installSkill(source, manual, { ...opts, apply: true }).ok, false);
-    assert.equal(installSkill(source, manual, { ...opts, adopt: true, apply: true }).ok, true);
-    const outside = join(temp, 'outside');
-    mkdirSync(outside);
-    const unsafe = join(temp, 'unsafe');
-    mkdirSync(unsafe);
-    symlinkSync(outside, join(unsafe, '.github'));
-    assert.equal(installSkill(source, unsafe, { ...opts, apply: true }).ok, false);
-    assert.deepEqual(readdirSync(outside), []);
-    symlinkSync(join(source, 'SKILL.md'), join(source, 'external-link'));
-    assert.equal(installSkill(source, manual, { ...opts, apply: true }).ok, false);
-  });
+    });
+  }
+});
+
+test('REQ-HARD-04: unknown link baseline requires adoption and unsafe directory links are refused', (t) => {
+  const temp = mkdtempSync(join(tmpdir(), 'musubix7-install links-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  if (!requireSymlinks(t, temp, ['dir'])) return;
+  const source = join(temp, 'source');
+  mkdirSync(source);
+  writeFileSync(join(source, 'SKILL.md'), 'version one');
+  const manual = join(temp, 'manual');
+  mkdirSync(join(manual, '.github/skills'), { recursive: true });
+  mkdirSync(join(manual, '.claude/skills'), { recursive: true });
+  cpSync(source, join(manual, '.github/skills/sdd-tdd'), { recursive: true });
+  symlinkSync('../../.github/skills/sdd-tdd', join(manual, '.claude/skills/sdd-tdd'), 'dir');
+  const opts = { mode: 'link', identity: 'manual-verified' };
+  const unknownPreview = installSkill(source, manual, opts);
+  assert.match(unknownPreview.issues.join(), /unknown baseline/);
+  assert.ok(unknownPreview.differences?.some((d) => d.status === 'unchanged'),
+    'protected unknown preview must still show proposed file comparison');
+  assert.equal(installSkill(source, manual, { ...opts, apply: true }).ok, false);
+  assert.equal(installSkill(source, manual, { ...opts, adopt: true, apply: true }).ok, true);
+  const outside = join(temp, 'outside');
+  mkdirSync(outside);
+  const unsafe = join(temp, 'unsafe');
+  mkdirSync(unsafe);
+  symlinkSync(outside, join(unsafe, '.github'), 'dir');
+  assert.equal(installSkill(source, unsafe, { ...opts, apply: true }).ok, false);
+  assert.deepEqual(readdirSync(outside), []);
+});
+
+test('REQ-HARD-04: source file symlinks are refused', (t) => {
+  const temp = mkdtempSync(join(tmpdir(), 'musubix7-install file-link-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  if (!requireSymlinks(t, temp, ['file'])) return;
+  const source = join(temp, 'source');
+  const target = join(temp, 'target');
+  mkdirSync(source);
+  mkdirSync(target);
+  writeFileSync(join(source, 'SKILL.md'), 'version one');
+  symlinkSync(join(source, 'SKILL.md'), join(source, 'external-link'), 'file');
+  assert.equal(installSkill(source, target, { mode: 'copy', apply: true }).ok, false);
+  assert.deepEqual(readdirSync(target), []);
+});

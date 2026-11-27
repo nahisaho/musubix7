@@ -11,6 +11,13 @@ function tar(args) {
   return p.stdout;
 }
 
+export function verifyArchiveEntries(listing, expected) {
+  const entries = listing.split(/\r?\n/);
+  if (entries.at(-1) === '') entries.pop();
+  entries.sort();
+  assert.deepEqual(entries, expected.map((file) => `package/${file}`).sort(), 'actual archive files differ from allowlist');
+}
+
 export function checkPackage(root, manifest, version) {
   const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
   assert.equal(pkg.version, version, 'package version differs from requested version');
@@ -41,8 +48,7 @@ export function checkPackage(root, manifest, version) {
   for (const skill of skills) walk(`.github/skills/${skill}`);
   expected.sort();
   assert.deepEqual(pack.files.map((file) => file.path).sort(), expected, 'pack metadata files differ from allowlist');
-  const entries = tar(['-tzf', archive]).toString('utf8').trimEnd().split('\n').sort();
-  assert.deepEqual(entries, expected.map((file) => `package/${file}`).sort(), 'actual archive files differ from allowlist');
+  verifyArchiveEntries(tar(['-tzf', archive]).toString('utf8'), expected);
   const license = readFileSync(resolve(root, 'LICENSE'));
   for (const skill of skills) {
     assert.deepEqual(readFileSync(resolve(root, `.github/skills/${skill}/LICENSE`)), license, 'Skill license differs');

@@ -7,10 +7,34 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { requireSymlinks } from './helpers.mjs';
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const names = ['sdd-tdd', 'existing-code-requirements', 'technical-writing'];
 const hosts = ['.github', '.claude'];
+
+test('symlink capability gating reports only expected fixture limitations (synthetic errors)', (t) => {
+  const temp = mkdtempSync(join(tmpdir(), 'musubix7-symlink-probe-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  let code = 'EPERM';
+  const mocked = t.mock.method(fs, 'symlinkSync', () => { throw Object.assign(new Error('fixture error'), { code }); });
+  syncBuiltinESMExports();
+  t.after(() => {
+    mocked.mock.restore();
+    syncBuiltinESMExports();
+  });
+  const skipped = [];
+  const context = { skip: (reason) => skipped.push(reason) };
+  assert.equal(requireSymlinks(context, temp, ['dir']), false);
+  assert.match(skipped[0], /dir.*EPERM.*not executed/);
+  assert.deepEqual(readdirSync(temp), [], 'probe leaves no fixtures behind');
+  code = 'EIO';
+  assert.throws(() => requireSymlinks(context, temp, ['file']), { code: 'EIO' });
+  assert.equal(skipped.length, 1, 'unexpected errors must not become skips');
+  assert.deepEqual(readdirSync(temp), []);
+});
 
 function snapshot(directory, times = false) {
   const result = {};
@@ -169,19 +193,20 @@ test('npm init refuses external/broken links and links aliasing package source w
   for (const boundary of ['external', 'broken', 'source-alias', 'metadata']) {
     await t.test(boundary, (t) => {
       const { temp, source, target, run } = fixture(t);
+      if (!requireSymlinks(t, temp, [boundary === 'metadata' ? 'file' : 'dir'])) return;
       const outside = join(temp, 'outside');
       mkdirSync(outside);
       if (boundary === 'external' || boundary === 'broken') {
-        symlinkSync(boundary === 'external' ? outside : join(temp, 'missing'), join(target, '.claude'));
+        symlinkSync(boundary === 'external' ? outside : join(temp, 'missing'), join(target, '.claude'), 'dir');
       } else if (boundary === 'metadata') {
         mkdirSync(join(target, '.sdd'));
-        symlinkSync(join(outside, 'missing'), join(target, '.sdd/skill-install-existing-code-requirements.json'));
+        symlinkSync(join(outside, 'missing'), join(target, '.sdd/skill-install-existing-code-requirements.json'), 'file');
       } else {
         const localSource = join(target, 'node_modules/musubix7');
         cpSync(source, localSource, { recursive: true });
         mkdirSync(join(target, '.claude/skills'), { recursive: true });
         symlinkSync(join(localSource, '.github/skills/existing-code-requirements'),
-          join(target, '.claude/skills/existing-code-requirements'));
+          join(target, '.claude/skills/existing-code-requirements'), 'dir');
       }
       const before = snapshot(target, true);
       const sourceBefore = snapshot(source, true);
