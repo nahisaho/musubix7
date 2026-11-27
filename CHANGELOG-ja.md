@@ -1,0 +1,53 @@
+# 変更履歴
+
+[English](CHANGELOG.md) | 日本語
+
+主な変更の履歴です。公開日はcommit日ではなく、
+[npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
+**UTC日付**です。
+
+## 0.1.3 - Unreleased（未公開）
+
+Gitの`main`から取得できますが、npm・GitHub Releaseでは未公開です。
+検証済みのnpm公開版は引き続き**0.1.2**です。
+
+- [`technical-writing` Skill](.github/skills/technical-writing/SKILL.md)を追加。
+  根拠に沿う技術文書をhostが作成する`write`と、optionalのローカルGiNZA解析を根拠に
+  日本語の修正案を出す`review`を提供します。執筆にはPython不要です。
+  添削用の依存・モデルは明示セットアップで導入し、npm install/initでは取得しません。
+  [#25](https://github.com/nahisaho/musubix7/issues/25)を参照してください。
+- 3つ目のSkill全体・helper・optional依存宣言・ライセンス表示をinstaller/package候補に追加。
+  既存の編集保護、全配置先の事前検査、同一内容の再実行で書き込まない挙動を維持します。
+- Windows向けの開発検査を修正。空の抽出結果を拒否するLF/CRLF対応、npm CLIの安全な起動と
+  エラー報告、file URLによるimport、symlink能力別のskip、tar一覧のLF/CRLFに対応しました。
+  ファイル名・bytes・ライセンス・版の検査は弱めていません
+  （[#26](https://github.com/nahisaho/musubix7/issues/26)、
+  [#27](https://github.com/nahisaho/musubix7/issues/27)）。
+- 所有者が2026-11-27に`83003da`でnative Windowsの修正受入を確認。
+  **55件成功・失敗0件・symlink能力に限定した明示skip 7件**で、
+  実際のnative `tar.exe`による正規archive受入・不正archive拒否も確認済みです。
+  [#26の受入記録](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370)と
+  [#27の受入記録](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402)が、
+  以前の修正報告にある「native未検証」を更新します。skipをリンク安全性の成功とは扱いません。
+  全OS・全hostワークフローやWindowsでのGiNZA/model実行の実証ではなく、
+  広い受入範囲の[#15](https://github.com/nahisaho/musubix7/issues/15)は未完です。
+
+## [0.1.2](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2) - 2026-11-26
+
+- 所有者が公開した、訂正・検証済みの**21ファイル**配布版です。
+  `musubix init`、`sdd-tdd`、`existing-code-requirements`、MIT表示、英日READMEを含みます。
+  registryのtarballと検証済み候補の全bytesが一致しています。
+  `technical-writing`は**含みません**。
+- [npm 0.1.2](https://www.npmjs.com/package/musubix7/v/0.1.2)は**23:44:00Z**、
+  GitHub Releaseは**23:49:02Z**に公開されました
+  （どちらも**日本時間2026-11-27**）。
+
+## 0.1.1 / 0.1.0 - 2026-11-26
+
+- npm公開時刻：[0.1.1](https://www.npmjs.com/package/musubix7/v/0.1.1)は**22:45:42Z**、
+  [0.1.0](https://www.npmjs.com/package/musubix7/v/0.1.0)は**22:11:11Z**です
+  （どちらも**日本時間2026-11-27**）。
+- どちらの公開archiveも旧来の**8ファイル**配布で、`musubix` CLI、
+  `existing-code-requirements` Skill、意図したライセンスファイルを含んでいませんでした。
+  tagやdraft Releaseの説明とは区別し、後の完全な実装がこの2版で配布済みだったとは扱いません。
+  訂正版の**0.1.2**を使ってください。

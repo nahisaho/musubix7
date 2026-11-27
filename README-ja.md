@@ -5,6 +5,8 @@ GitHub Copilot CLI と Claude Code で利用できます。どちらか一方の
 
 [English](README.md) | 日本語
 
+[変更履歴（Gitソース）](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG-ja.md)
+
 musubix7は、要件の確認、仕様、計画、テスト、完了判断をつなぐ**プロセスハーネス**です。
 独自のモデルやエージェント実行基盤ではありません。コーディング、テスト実行、計画、承認操作は
 利用するホストCLIに委ねます。**どちらか片方のホストだけで利用できます。**
@@ -50,9 +52,9 @@ node ../musubix7-skills/bin/musubix.mjs init
 ```
 
 取得先を変更する場合は3行すべてのパスを揃えてください。表示される導入元commitを控え、
-最後のコマンドも導入先rootで実行します。**このbranchは未公開の0.1.3候補です。
-新しい文書Skillがmain・旧tag・npmで取得できるとは主張しません。
-対応する公開版を別途確認するまでは、確認した候補sourceのローカルbin/musubix.mjsを使います。**
+最後のコマンドも導入先rootで実行します。**Gitのmainには、新しい文書Skillを含む
+未公開の0.1.3候補があります。旧tagやnpm 0.1.2には含まれません。
+対応する公開版を別途確認するまでは、確認したsourceのローカルbin/musubix.mjsを使います。**
 
 ### npm でインストールする方法(推奨)
 
@@ -225,7 +227,8 @@ inline code/link/image/HTMLを含む段落は自然文部分も保守的に除�
 | 従来のSDD/TDD実証 | LinuxのCopilotとClaude Codeで発見・読込・新規/継続変更の実assertion Red→同一test Greenを確認した記録があります。最新版の全native triggerを再実証したものではありません。        |
 | ECRの実証       | Copilot ACPで明示読取・手動適用による文書化、明示refactor、baseline失敗時の停止。最新版のnative自動trigger・Claude・全OS実行は未実証です。                              |
 | 文書Skill候補 | Linuxの焦点test、隔離した実GiNZA/model、tarballから両hostディレクトリへの配置をこの候補で確認。native自動triggerや全host/model/OS実証ではありません。 |
-| 将来の確認        | macOS/native Windowsは[既存の追跡先 #15](https://github.com/nahisaho/musubix7/issues/15)でpending。WSL専用実機も未実証であり、今回の必須gateに追加しません。 |
+| Windows修正 | 所有者が`83003da`のnative Windows受入で55件成功・失敗0件・symlink能力別skip 7件を確認し、[#26](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370)・[#27](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402)は完了。全hostワークフローやWindowsでのGiNZA/model実証ではありません。 |
+| 将来の確認        | より広いmacOS/native Windowsのhostワークフロー受入は[既存の追跡先 #15](https://github.com/nahisaho/musubix7/issues/15)でpending。WSL専用実機も未実証であり、今回の必須gateに追加しません。 |
 
 
 履歴と詳しい限界：

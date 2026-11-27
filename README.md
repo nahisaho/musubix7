@@ -5,6 +5,8 @@ Works with GitHub Copilot CLI and Claude Code. Choose either host.
 
 English | [日本語](README-ja.md)
 
+[Changelog (Git source)](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG.md)
+
 musubix7 is a **process harness** connecting requirements, specifications, planning,
 tests, and completion checks. It is not a model or an agent runtime. Your host CLI
 performs the coding, test execution, planning, and approval operations.
@@ -50,9 +52,9 @@ node ../musubix7-skills/bin/musubix.mjs init
 
 If you change the checkout location, update all three paths. Keep the printed
 source commit for reference, and run the final command from the target root too.
-**This branch is the unpublished 0.1.3 candidate. The new writing Skill is not
-claimed to be available from `main`, old tags, or npm; use this reviewed candidate's
-local `bin/musubix.mjs` until a corresponding release is separately confirmed.**
+**Git `main` contains the unreleased 0.1.3 candidate, including the new writing
+Skill. It is not in old tags or npm 0.1.2; use the checked source's local
+`bin/musubix.mjs` until a corresponding release is separately confirmed.**
 
 ### Install with npm (recommended)
 
@@ -247,7 +249,8 @@ native host sessions are different evidence levels.
 | Historical SDD/TDD sessions | Linux Copilot and Claude Code records cover discovery/loading and actual assertion Red to the same test Green for new and continued development. This is not a fresh verification of every latest native trigger. |
 | Observed ECR | Explicit reading and manual application through Copilot ACP covered documentation, explicitly requested refactoring, and stopping on a failed baseline. Latest native automatic triggers, Claude execution, and all-OS execution remain unverified. |
 | Writing Skill candidate | Linux focused tests, isolated local GiNZA/model execution, and tarball placement in both host directories are checked for this candidate. This is not a native automatic-trigger or full host/model/OS verification. |
-| Future verification | macOS/native Windows remain pending in [existing tracker #15](https://github.com/nahisaho/musubix7/issues/15). Dedicated WSL execution is also unverified; these are not added as mandatory gates for this change. |
+| Windows corrections | Owner-confirmed native Windows acceptance of `83003da`: 55 passed, 0 failed, 7 capability-scoped symlink skips; [#26](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370) and [#27](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402) are closed. This is not full host-workflow or Windows GiNZA/model verification. |
+| Future verification | Broader macOS/native Windows host-workflow acceptance remains pending in [existing tracker #15](https://github.com/nahisaho/musubix7/issues/15). Dedicated WSL execution is also unverified; these are not added as mandatory gates for this change. |
 
 Historical evidence and detailed limits:
 [SDD/TDD host sessions](https://github.com/nahisaho/musubix7/blob/724998279e5221b2a9f7bccb63caec511809bfa5/artifacts/item9/host-check.md),

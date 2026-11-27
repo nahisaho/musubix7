@@ -1,0 +1,55 @@
+# Changelog
+
+English | [日本語](CHANGELOG-ja.md)
+
+Selected release history. Published dates below are **UTC**, from
+[npm publication records](https://registry.npmjs.org/musubix7) and the linked
+GitHub Release, not commit dates.
+
+## 0.1.3 - Unreleased
+
+Available from Git `main`; not yet published to npm or as a GitHub Release.
+The verified public npm release remains **0.1.2**.
+
+- Added the [`technical-writing` Skill](.github/skills/technical-writing/SKILL.md):
+  host-led `write` for evidence-backed technical documents and `review` for
+  Japanese suggestions backed by optional local GiNZA analysis. Writing needs
+  no Python; review dependencies/model require explicit setup, never npm
+  install/init downloads. See [#25](https://github.com/nahisaho/musubix7/issues/25).
+- Included the third complete Skill, helper, optional requirements and license
+  notices in the installer/package candidate. Existing edit protection,
+  all-target preflight and identical-rerun no-op behavior are preserved.
+- Fixed Windows development checks: nonempty LF/CRLF extraction, safe npm CLI
+  launch/error reporting, file-URL imports, capability-scoped symlink skips and
+  LF/CRLF tar listings without weakening filename, byte, license or version checks
+  ([#26](https://github.com/nahisaho/musubix7/issues/26),
+  [#27](https://github.com/nahisaho/musubix7/issues/27)).
+- Owner-confirmed native Windows correction acceptance on 2026-11-27 at
+  `83003da`: **55 passed, 0 failed, 7 explicitly capability-scoped symlink skips**;
+  actual native `tar.exe` archive acceptance/rejection was also confirmed.
+  [#26 acceptance](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370)
+  and [#27 acceptance](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402)
+  supersede earlier "native untested" correction reports. Skips are not link-safety
+  passes; this does not establish all-OS/full-host-workflow or Windows GiNZA/model
+  coverage. Broader acceptance remains open in
+  [#15](https://github.com/nahisaho/musubix7/issues/15).
+
+## [0.1.2](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2) - 2026-11-26
+
+- Corrected, verified **21-file** distribution, published by the owner:
+  `musubix init`, `sdd-tdd`, `existing-code-requirements`, MIT notices and
+  English/Japanese READMEs. The registry tarball matched the verified candidate
+  byte for byte. It does **not** contain `technical-writing`.
+- [npm 0.1.2](https://www.npmjs.com/package/musubix7/v/0.1.2) was published at
+  **23:44:00Z**; the GitHub Release at **23:49:02Z**
+  (both **2026-11-27 JST**).
+
+## 0.1.1 / 0.1.0 - 2026-11-26
+
+- npm publication times: [0.1.1](https://www.npmjs.com/package/musubix7/v/0.1.1)
+  at **22:45:42Z**; [0.1.0](https://www.npmjs.com/package/musubix7/v/0.1.0)
+  at **22:11:11Z** (both **2026-11-27 JST**).
+- Both published archives contained the older **eight-file** distribution:
+  no `musubix` CLI, `existing-code-requirements` Skill or intended license files.
+  They did not ship the later complete implementation, regardless of tag or
+  draft Release descriptions. Use the corrected **0.1.2** release instead.
