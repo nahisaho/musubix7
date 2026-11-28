@@ -52,18 +52,17 @@ node ../musubix7-skills/bin/musubix.mjs init
 ```
 
 取得先を変更する場合は3行すべてのパスを揃えてください。表示される導入元commitを控え、
-最後のコマンドも導入先rootで実行します。**Gitのmainには、新しい文書Skillを含む
-未公開の0.1.3候補があります。旧tagやnpm 0.1.2には含まれません。
-対応する公開版を別途確認するまでは、確認したsourceのローカルbin/musubix.mjsを使います。**
+最後のコマンドも導入先rootで実行します。**Gitのmainには文書Skillと以下のsource向け説明があります。
+Git sourceとnpm公開は別であり、公開済み0.1.3のarchiveと現在のmainは比較していません。
+そのsourceから導入する場合は、確認したsourceのローカルbin/musubix.mjsを使います。**
 
 ### npm でインストールする方法(推奨)
 
-2026-11-27に公開確認した正規版とnpm `latest`は**0.1.2**です：
-[npmの0.1.2](https://www.npmjs.com/package/musubix7/v/0.1.2) /
-[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2)。
-`sdd-tdd`・`existing-code-requirements`・CLI・MIT表示を含みますが、
-**新しい文書Skillは含みません**。旧0.1.0/0.1.1は不完全な配布版のため、
-この導入には使わないでください。**0.1.3候補は未公開**です。
+[npmの0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3)は
+**2026-11-27の00:51:35.173 UTC**（**日本時間09:51:35.173**）に公開されました。
+**2026-11-28**の確認時点でnpm `latest`は**0.1.3**ですが、
+GitHubの`v0.1.3` tag・Releaseはありません。npm公開は現在のGit sourceとの同一性を示しません。
+旧0.1.0/0.1.1は不完全な配布版のため、この導入には使わないでください。
 
 公開済みのSkillを使う場合は、導入先プロジェクトrootで実行します。
 
@@ -71,8 +70,8 @@ node ../musubix7-skills/bin/musubix.mjs init
 npm install musubix7@latest && npx musubix init
 ```
 
-現時点では公開済みの2つのSkillを配置し、この候補の3つ目は入りません。
-新Skillには確認した候補sourceのローカルCLIを使います。
+この手順はnpm packageを導入するもので、現在のGitの`main`を取得するものではありません。
+source限定の説明を使う前に、導入した内容を確認してください。
 package名は`musubix7`、bin名は`musubix`です。`@latest`は数値版を指定せずnpmの最新版を選びます。
 `&&`でinstall失敗時に`npx`が実行されないようにしています。
 導入したpackageにローカルの`musubix`実行ファイルが必要です。実行ファイルがない状態で
@@ -80,7 +79,7 @@ package名は`musubix7`、bin名は`musubix`です。`@latest`は数値版を指
 
 ### 配置先と安全な再実行
 
-この0.1.3候補の`musubix init`は**呼出cwd**へ3つすべてのSkillをコピーします。ホスト選択optionはありません。
+Gitの`main`の`musubix init`は**呼出cwd**へ3つすべてのSkillをコピーします。ホスト選択optionはありません。
 
 
 | Skill                        | Copilot CLI                                  | Claude Code                                  |
@@ -168,7 +167,7 @@ baselineが不足する間は先に補うか、未完として残してくださ
 baselineが失敗・欠落・skip・実行不能なら該当コードを変更しません。これは機能追加のRed→Greenとは別であり、
 人工Redや都合のよいテスト期待の変更をしません。
 
-## 技術文書作成と日本語添削（0.1.3候補）
+## 技術文書作成と日本語添削（Gitソース）
 
 `technical-writing write`は読者・目的・対象sourceと読取上限・文書種別・出力先を決め、
 hostが本文を作ります。観測事実・推定意図・未知・要求された将来状態を分けます。
@@ -231,8 +230,8 @@ Botsのplugin・installer・runtimeではありません。確認済みの識別
 `.claude/skills/sdd-tdd/references/orca-handoff.md`に配置されます。
 musubix7専用のBots installerはありません。導入元commit/versionと配置内容を確認し、
 hostに`sdd-tdd`とこのreferenceの読取を明示依頼してください。
-配置・発見は実行の証明ではありません。上記のとおり、sourceは**0.1.3 Unreleased**、
-最後に確認したnpm `latest`は**0.1.2**のままです。
+配置・発見は実行の証明ではありません。上記のとおりnpm `latest`は**0.1.3**ですが、
+このsourceのプロファイルが公開archiveに含まれるかは未検証です。
 
 Orcaも使う場合は、導入済みの`orca-cli` Skillに従って実行ファイルを解決し、
 そのOrcaビルドが提供するガイドを読みます。次の例の`ORCA`は解決した実行ファイルの

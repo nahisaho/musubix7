@@ -52,18 +52,19 @@ node ../musubix7-skills/bin/musubix.mjs init
 
 If you change the checkout location, update all three paths. Keep the printed
 source commit for reference, and run the final command from the target root too.
-**Git `main` contains the unreleased 0.1.3 candidate, including the new writing
-Skill. It is not in old tags or npm 0.1.2; use the checked source's local
-`bin/musubix.mjs` until a corresponding release is separately confirmed.**
+**Git `main` contains the writing Skill and the source documentation below.
+Git source and npm publication are separate: the published 0.1.3 archive has
+not been compared with current `main`. Use the checked source's local
+`bin/musubix.mjs` when installing from that source.**
 
 ### Install with npm (recommended)
 
-The verified public release and npm `latest` on 2026-11-27 are **0.1.2**:
-[npm 0.1.2](https://www.npmjs.com/package/musubix7/v/0.1.2) /
-[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2).
-It includes `sdd-tdd`, `existing-code-requirements`, the CLI and MIT notices,
-but **not** the new writing Skill. Earlier 0.1.0/0.1.1 are incomplete distributions;
-do not use them for this installation. The **0.1.3 candidate is unpublished**.
+[npm 0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) was published on
+**2026-11-27 at 00:51:35.173 UTC** (**09:51:35.173 JST**).
+As checked on **2026-11-28**, npm `latest` is **0.1.3**; no GitHub `v0.1.3`
+tag or Release exists. npm publication does not establish equivalence to
+current Git source. Earlier 0.1.0/0.1.1 are incomplete distributions;
+do not use them for this installation.
 
 For the released Skills, run from the target project root:
 
@@ -71,8 +72,9 @@ For the released Skills, run from the target project root:
 npm install musubix7@latest && npx musubix init
 ```
 
-This currently installs the two released Skills, not this candidate's third
-Skill; use the reviewed candidate's local CLI for that. The package is `musubix7`;
+This installs the npm package, not a checkout of current Git `main`.
+Confirm the installed contents before using source-only documentation.
+The package is `musubix7`;
 its executable is `musubix`. `@latest` selects npm's
 latest release without a numeric version. `&&` prevents running `npx` if
 installation fails. The installed package must provide the local `musubix`
@@ -81,7 +83,7 @@ namesake package as a substitute.
 
 ### Destinations and safe reruns
 
-In this 0.1.3 candidate, `musubix init` copies all three Skills into the **calling working directory**. There
+In Git `main`, `musubix init` copies all three Skills into the **calling working directory**. There
 is no host-selection option.
 
 | Skill | Copilot CLI | Claude Code |
@@ -185,7 +187,7 @@ bounded change, then rerun the same tests and necessary regressions:
 missing, skipped, or cannot run. This is separate from feature TDD Red to Green;
 do not manufacture Red or adjust expectations merely to make tests pass.
 
-## Technical writing and Japanese review (0.1.3 candidate)
+## Technical writing and Japanese review (Git source)
 
 `technical-writing write` uses the host to draft from an explicit audience,
 purpose, bounded sources, document type, and output path. It separates observed
@@ -254,8 +256,8 @@ root. The profile is part of `sdd-tdd`, at
 `.claude/skills/sdd-tdd/references/orca-handoff.md` for Claude; there is no separate
 musubix7 Bots installer. Confirm the source commit/version and installed contents,
 then explicitly ask the host to read `sdd-tdd` and this reference. Placement or
-discovery does not prove execution. The source remains **0.1.3 Unreleased**;
-**0.1.2** remains the last verified npm `latest`, as described above.
+discovery does not prove execution. npm `latest` is **0.1.3**, as described above;
+this source profile's inclusion in the published archive has not been verified.
 
 If you also use Orca, resolve its executable using your installed `orca-cli`
 Skill, then read the guides supplied by that Orca build. In the following

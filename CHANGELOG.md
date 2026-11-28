@@ -6,10 +6,12 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
-## 0.1.3 - Unreleased
+## [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
 
-Available from Git `main`; not yet published to npm or as a GitHub Release.
-The verified public npm release remains **0.1.2**.
+Published to npm at **00:51:35.173Z** (**09:51:35.173 JST**).
+As checked on **2026-11-28**, npm `latest` is **0.1.3**, but no GitHub
+`v0.1.3` tag or Release exists. The source changes below describe Git `main`;
+the published archive's equivalence to current source has not been verified.
 
 - Added the [`technical-writing` Skill](.github/skills/technical-writing/SKILL.md):
   host-led `write` for evidence-backed technical documents and `review` for
@@ -52,4 +54,5 @@ The verified public npm release remains **0.1.2**.
 - Both published archives contained the older **eight-file** distribution:
   no `musubix` CLI, `existing-code-requirements` Skill or intended license files.
   They did not ship the later complete implementation, regardless of tag or
-  draft Release descriptions. Use the corrected **0.1.2** release instead.
+  draft Release descriptions. **0.1.2** was the corrected replacement;
+  npm `latest` is now **0.1.3**.

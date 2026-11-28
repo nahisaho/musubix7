@@ -6,10 +6,12 @@
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
-## 0.1.3 - Unreleased（未公開）
+## [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
 
-Gitの`main`から取得できますが、npm・GitHub Releaseでは未公開です。
-検証済みのnpm公開版は引き続き**0.1.2**です。
+npm公開時刻は**00:51:35.173Z**（**日本時間09:51:35.173**）です。
+**2026-11-28**の確認時点でnpm `latest`は**0.1.3**ですが、
+GitHubの`v0.1.3` tag・Releaseはありません。以下はGitの`main`の変更内容であり、
+公開archiveと現在のsourceの同一性は未検証です。
 
 - [`technical-writing` Skill](.github/skills/technical-writing/SKILL.md)を追加。
   根拠に沿う技術文書をhostが作成する`write`と、optionalのローカルGiNZA解析を根拠に
@@ -50,4 +52,4 @@ Gitの`main`から取得できますが、npm・GitHub Releaseでは未公開で
 - どちらの公開archiveも旧来の**8ファイル**配布で、`musubix` CLI、
   `existing-code-requirements` Skill、意図したライセンスファイルを含んでいませんでした。
   tagやdraft Releaseの説明とは区別し、後の完全な実装がこの2版で配布済みだったとは扱いません。
-  訂正版の**0.1.2**を使ってください。
+  **0.1.2**が訂正版として公開され、その後npm `latest`は**0.1.3**になりました。
