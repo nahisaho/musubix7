@@ -7,6 +7,16 @@ English | [日本語](README-ja.md)
 
 [Changelog (Git source)](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG.md)
 
+**0.1.4 is an unpublished preparation candidate based on public Git `main`.**
+This change updates the package version and bilingual release documentation;
+the three Skills, optional Orca handoff, GiNZA helper and Windows corrections
+already exist in the source baseline, not as new 0.1.4 features.
+The candidate's 27-file package includes the CLI, complete Skills, optional
+Python requirements/notices, bilingual READMEs and MIT licenses. Changelogs,
+development evidence, Python environments and models are not bundled.
+During preparation, the `@latest` installation below still selects published **0.1.3**,
+not this candidate. Publication requires the owner's separate approval and action.
+
 musubix7 is a **process harness** connecting requirements, specifications, planning,
 tests, and completion checks. It is not a model or an agent runtime. Your host CLI
 performs the coding, test execution, planning, and approval operations.
@@ -338,8 +348,8 @@ native host sessions are different evidence levels.
 | Observed installation | Earlier local-tarball installation was checked on Linux / Node.js 24, not every OS or the Node.js 22 minimum. |
 | Historical SDD/TDD sessions | Linux Copilot and Claude Code records cover discovery/loading and actual assertion Red to the same test Green for new and continued development. This is not a fresh verification of every latest native trigger. |
 | Observed ECR | Explicit reading and manual application through Copilot ACP covered documentation, explicitly requested refactoring, and stopping on a failed baseline. Latest native automatic triggers, Claude execution, and all-OS execution remain unverified. |
-| Writing Skill candidate | Linux focused tests, isolated local GiNZA/model execution, and tarball placement in both host directories are checked for this candidate. This is not a native automatic-trigger or full host/model/OS verification. |
-| Windows corrections | Owner-confirmed native Windows acceptance of `83003da`: 55 passed, 0 failed, 7 capability-scoped symlink skips; [#26](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370) and [#27](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402) are closed. This is not full host-workflow or Windows GiNZA/model verification. |
+| Writing Skill evidence | Earlier Linux focused tests, isolated real GiNZA/model execution and both-directory placement are recorded in the [0.1.3 preparation receipt](https://github.com/nahisaho/musubix7/blob/179c582cca3ce1d9cf2a3a365af4f9aad23e73dd/artifacts/technical-writing-v013/report.md). Real-model evidence is reused for unchanged helper/requirements inputs, not rerun for 0.1.4. This is not native automatic-trigger or full host/model/OS verification. |
+| Windows corrections | Owner-confirmed native Windows acceptance of `83003da`: 55 passed, 0 failed, 7 capability-scoped symlink skips; [#26](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370) and [#27](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402) are closed. This is historical evidence, not native execution of the 0.1.4 candidate or full host-workflow/Windows GiNZA/model verification. |
 | Future verification | Broader macOS/native Windows host-workflow acceptance remains pending in [existing tracker #15](https://github.com/nahisaho/musubix7/issues/15). Dedicated WSL execution is also unverified; these are not added as mandatory gates for this change. |
 
 Historical evidence and detailed limits:

@@ -7,6 +7,14 @@ GitHub Copilot CLI と Claude Code で利用できます。どちらか一方の
 
 [変更履歴（Gitソース）](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG-ja.md)
 
+**0.1.4は公開Gitの`main`を基準にした、未公開の準備候補です。**
+今回の変更はpackage版と英日リリース説明の更新です。3つのSkill、optionalのOrca handoff、
+GiNZA helper、Windows修正は基準sourceに存在し、0.1.4で新規追加した機能ではありません。
+候補の27ファイル配布はCLI、Skill全体、optional Python依存宣言・notice、英日README、
+MITライセンスを含みます。変更履歴・開発証跡・Python環境・モデルは同梱しません。
+準備中の下記`@latest`導入手順はこの候補ではなく、公開済みの**0.1.3**を選びます。
+公開には所有者による別途承認と実行が必要です。
+
 musubix7は、要件の確認、仕様、計画、テスト、完了判断をつなぐ**プロセスハーネス**です。
 独自のモデルやエージェント実行基盤ではありません。コーディング、テスト実行、計画、承認操作は
 利用するホストCLIに委ねます。**どちらか片方のホストだけで利用できます。**
@@ -302,8 +310,8 @@ hash整合だけでは実行申告の真実性や要件網羅を証明できま�
 | 配置の実証        | 従来のローカルtarball導入はLinux / Node.js 24で確認。Node.js 22の下限や全OSでの実証ではありません。                                                       |
 | 従来のSDD/TDD実証 | LinuxのCopilotとClaude Codeで発見・読込・新規/継続変更の実assertion Red→同一test Greenを確認した記録があります。最新版の全native triggerを再実証したものではありません。        |
 | ECRの実証       | Copilot ACPで明示読取・手動適用による文書化、明示refactor、baseline失敗時の停止。最新版のnative自動trigger・Claude・全OS実行は未実証です。                              |
-| 文書Skill候補 | Linuxの焦点test、隔離した実GiNZA/model、tarballから両hostディレクトリへの配置をこの候補で確認。native自動triggerや全host/model/OS実証ではありません。 |
-| Windows修正 | 所有者が`83003da`のnative Windows受入で55件成功・失敗0件・symlink能力別skip 7件を確認し、[#26](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370)・[#27](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402)は完了。全hostワークフローやWindowsでのGiNZA/model実証ではありません。 |
+| 文書Skillの根拠 | 従来のLinux焦点test、隔離した実GiNZA/model、両host配置は[0.1.3準備時の記録](https://github.com/nahisaho/musubix7/blob/179c582cca3ce1d9cf2a3a365af4f9aad23e73dd/artifacts/technical-writing-v013/report.md)を参照。実modelの根拠は不変のhelper・依存宣言に対して再利用し、0.1.4で再実行したものではありません。native自動triggerや全host/model/OS実証ではありません。 |
+| Windows修正 | 所有者が`83003da`のnative Windows受入で55件成功・失敗0件・symlink能力別skip 7件を確認し、[#26](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370)・[#27](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402)は完了。過去の根拠であり、0.1.4候補のnative実行や全hostワークフロー・WindowsでのGiNZA/model実証ではありません。 |
 | 将来の確認        | より広いmacOS/native Windowsのhostワークフロー受入は[既存の追跡先 #15](https://github.com/nahisaho/musubix7/issues/15)でpending。WSL専用実機も未実証であり、今回の必須gateに追加しません。 |
 
 

@@ -122,3 +122,25 @@ Linux結果だけでnative Windows完了とせず、Issue #15/#26/#27やitemをc
 push/main merge/tag/Release/npm公開/Actions dispatch、共有設定/権限変更は行わない。
 結果は `artifacts/windows-portability-v013/report.md`、取得可能なbundle/checksumと
 PowerShell手順はsession添付へ保存する。
+
+## 変更 PUB-PREPARE-014（Issue #33 / item35、2026-11-28、AI承認）
+
+所有者の「0.1.3は公開済みなので、0.1.4として公開準備」を根拠に、
+公開main `179c582cca3ce1d9cf2a3a365af4f9aad23e73dd`から最小候補を作る。
+manifest版と英日README/変更履歴だけを更新し、CLI/全3Skill/依存/27-entry
+allowlist/MIT/既存安全initを保全する。既存機能を新版の新規機能と称さず、
+公開済み0.1.3とのsource同一性は未検証のまま区別する。旧仕様・Done・tag・npm版は不変。
+
+| REQ | 今回の観測可能な受入 | 検証 |
+|---|---|---|
+| REQ-PREP-014-01 | 0.1.4は未公開候補、latestはregistry確認時の0.1.3と英日で区別する。推奨installはlatestのまま | 既存skills文書/command検査、registry exact/latest確認、意味レビュー |
+| REQ-PREP-014-02 | 最終local commitから単一実tgzを作り、version/全entry/全bytes/CLI/3Skill/MIT/英日READMEを照合する | 既存TEST-PUB-ARCHIVE、check-package、commit blob照合 |
+| REQ-PREP-014-03 | 同一archiveをscripts無効で隔離導入しlocal binで両host配置、全Skill bytes、編集保護、再実行無書込を確認する | 既存npm-init/skills検査、隔離実archive install/init |
+| REQ-PREP-014-04 | tgz/checksum/日本語手動公開手順/receiptをGit外へ保存し、checksum成功後のみownerが承認済みarchiveを公開する | 納品hash/receipt確認、checksum失敗時publish不可のcommand review |
+
+最小設計（AI承認）: npm標準version toolingをtag/script/lock生成なしで使い、
+既存焦点testとguardを再利用する。版/文書更新に人工Redや新機能testを追加しない。
+runtime/実GiNZA根拠は不変入力を照合して再利用し、candidateで再実行したと称さない。
+Windows受入83003daの55pass/7能力別skipは履歴であり、この候補のnative実行ではない。
+main統合/push、新tag、npm/GitHub Release公開、Actions dispatchは今回許可に含まない。
+衝突するowner編集やimmutable 0.1.4版を検知した場合は停止してcoordinatorへ報告する。

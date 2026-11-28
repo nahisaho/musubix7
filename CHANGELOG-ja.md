@@ -6,6 +6,18 @@
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
+## 0.1.4 - 未公開（Unreleased）
+
+- 公開`main`（`179c582cca3ce1d9cf2a3a365af4f9aad23e73dd`）から
+  [#33](https://github.com/nahisaho/musubix7/issues/33)の候補を準備。
+  package manifestを0.1.3から0.1.4へ上げ、英日リリース・配布説明を整理しました。
+- 既存の27ファイル配布allowlist、CLI、3つのSkill全体、MIT表示を保全しました。
+  optionalのOrca handoff、GiNZA技術文書支援、Windows修正は基準sourceから継承したもので、
+  今回新規追加した機能ではありません。変更履歴・開発証跡・Python環境・モデルはnpm非同梱です。
+- **2026-11-28**の確認時点でnpm `latest`は公開済みの**0.1.3**のままで、
+  exact 0.1.4のregistry版記録はありません。準備をnpm公開・source tag・GitHub Releaseと
+  同一視しません。公開済み0.1.3のarchiveと現在のsourceの同一性は引き続き未検証です。
+
 ## [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
 
 npm公開時刻は**00:51:35.173Z**（**日本時間09:51:35.173**）です。

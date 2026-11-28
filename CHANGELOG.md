@@ -6,6 +6,21 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
+## 0.1.4 - Unreleased
+
+- Prepared a candidate from public `main`
+  (`179c582cca3ce1d9cf2a3a365af4f9aad23e73dd`) for
+  [#33](https://github.com/nahisaho/musubix7/issues/33): bumped the package
+  manifest from 0.1.3 to 0.1.4 and clarified bilingual release/package documentation.
+- Preserved the existing 27-file distribution allowlist, CLI, all three complete
+  Skills and MIT notices. Optional Orca handoff, GiNZA technical writing and
+  Windows corrections are inherited source, not newly introduced by this change.
+  Changelogs/development evidence and Python environments/models remain outside npm.
+- As checked on **2026-11-28**, npm `latest` remains published **0.1.3**;
+  exact 0.1.4 has no registry version record. This preparation is not npm
+  publication, a source tag or a GitHub Release. The published 0.1.3 archive's
+  equivalence to current source remains unverified.
+
 ## [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
 
 Published to npm at **00:51:35.173Z** (**09:51:35.173 JST**).
