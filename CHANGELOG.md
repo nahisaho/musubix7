@@ -6,7 +6,10 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
-## 0.1.4 - Unreleased
+## [0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4) - 2026-11-28
+
+Manually published by the owner to npm at **04:56:12.148Z** (**13:56:12.148 JST**).
+As checked on **2026-11-28**, npm `latest` is **0.1.4**.
 
 - Prepared a candidate from public `main`
   (`179c582cca3ce1d9cf2a3a365af4f9aad23e73dd`) for
@@ -16,15 +19,17 @@ GitHub Release, not commit dates.
   Skills and MIT notices. Optional Orca handoff, GiNZA technical writing and
   Windows corrections are inherited source, not newly introduced by this change.
   Changelogs/development evidence and Python environments/models remain outside npm.
-- As checked on **2026-11-28**, npm `latest` remains published **0.1.3**;
-  exact 0.1.4 has no registry version record. This preparation is not npm
-  publication, a source tag or a GitHub Release. The published 0.1.3 archive's
-  equivalence to current source remains unverified.
+- The registry archive is byte-identical to the verified archive (SHA256
+  `35704845f78dcfe1ea0fd2675404cda079135a94d894c35093818a8986ed7dfb`).
+  All 27 files match source `d143ee1b35db199f3036534ff69905f2f2e1de02` at
+  the immutable annotated [`v0.1.4` tag](https://github.com/nahisaho/musubix7/tree/v0.1.4).
+  No separate GitHub Release exists for this tag. The archive retains preparation-time
+  README wording; this publication-state documentation follow-up is not part of that archive.
 
 ## [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
 
 Published to npm at **00:51:35.173Z** (**09:51:35.173 JST**).
-As checked on **2026-11-28**, npm `latest` is **0.1.3**, and the
+At the **2026-11-28** status check before 0.1.4 publication, npm `latest` was **0.1.3**, and the
 [`v0.1.3` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.3) exists.
 A separate GitHub Release has not been published for this tag.
 The source changes below describe Git `main`;
@@ -72,4 +77,4 @@ the published archive's equivalence to current source has not been verified.
   no `musubix` CLI, `existing-code-requirements` Skill or intended license files.
   They did not ship the later complete implementation, regardless of tag or
   draft Release descriptions. **0.1.2** was the corrected replacement;
-  npm `latest` is now **0.1.3**.
+  npm `latest` is now **0.1.4**.

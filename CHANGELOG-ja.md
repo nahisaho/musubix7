@@ -6,7 +6,10 @@
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
-## 0.1.4 - 未公開（Unreleased）
+## [0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4) - 2026-11-28
+
+所有者が手動でnpmへ公開した時刻は**04:56:12.148Z**（**日本時間13:56:12.148**）です。
+**2026-11-28**の確認時点でnpm `latest`は**0.1.4**です。
 
 - 公開`main`（`179c582cca3ce1d9cf2a3a365af4f9aad23e73dd`）から
   [#33](https://github.com/nahisaho/musubix7/issues/33)の候補を準備。
@@ -14,14 +17,17 @@
 - 既存の27ファイル配布allowlist、CLI、3つのSkill全体、MIT表示を保全しました。
   optionalのOrca handoff、GiNZA技術文書支援、Windows修正は基準sourceから継承したもので、
   今回新規追加した機能ではありません。変更履歴・開発証跡・Python環境・モデルはnpm非同梱です。
-- **2026-11-28**の確認時点でnpm `latest`は公開済みの**0.1.3**のままで、
-  exact 0.1.4のregistry版記録はありません。準備をnpm公開・source tag・GitHub Releaseと
-  同一視しません。公開済み0.1.3のarchiveと現在のsourceの同一性は引き続き未検証です。
+- registry archiveは検証済みarchiveと全bytesが一致します（SHA256
+  `35704845f78dcfe1ea0fd2675404cda079135a94d894c35093818a8986ed7dfb`）。
+  全27ファイルは不変のannotated [`v0.1.4` tag](https://github.com/nahisaho/musubix7/tree/v0.1.4)のsource
+  `d143ee1b35db199f3036534ff69905f2f2e1de02`と一致しています。
+  このtagのGitHub Releaseは別途作成されていません。同梱READMEは準備時の説明を保持し、
+  今回の公開状態の文書追補はそのarchiveには含まれません。
 
 ## [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
 
 npm公開時刻は**00:51:35.173Z**（**日本時間09:51:35.173**）です。
-**2026-11-28**の確認時点でnpm `latest`は**0.1.3**で、
+0.1.4公開前の**2026-11-28**の確認時点ではnpm `latest`は**0.1.3**で、
 [`v0.1.3`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.3)は存在します。
 このtagに対応するGitHub Releaseは別の公開物であり、まだ公開されていません。
 以下はGitの`main`の変更内容であり、
@@ -66,4 +72,4 @@ npm公開時刻は**00:51:35.173Z**（**日本時間09:51:35.173**）です。
 - どちらの公開archiveも旧来の**8ファイル**配布で、`musubix` CLI、
   `existing-code-requirements` Skill、意図したライセンスファイルを含んでいませんでした。
   tagやdraft Releaseの説明とは区別し、後の完全な実装がこの2版で配布済みだったとは扱いません。
-  **0.1.2**が訂正版として公開され、その後npm `latest`は**0.1.3**になりました。
+  **0.1.2**が訂正版として公開され、現在のnpm `latest`は**0.1.4**です。

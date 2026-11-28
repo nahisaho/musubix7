@@ -7,13 +7,14 @@ GitHub Copilot CLI と Claude Code で利用できます。どちらか一方の
 
 [変更履歴（Gitソース）](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG-ja.md)
 
-**0.1.4は公開Gitの`main`を基準にした、未公開の準備候補です。**
+**0.1.4はnpm公開済みで、2026-11-28の確認時点で`latest`です。**
 今回の変更はpackage版と英日リリース説明の更新です。3つのSkill、optionalのOrca handoff、
 GiNZA helper、Windows修正は基準sourceに存在し、0.1.4で新規追加した機能ではありません。
-候補の27ファイル配布はCLI、Skill全体、optional Python依存宣言・notice、英日README、
+公開済みの27ファイル配布はCLI、Skill全体、optional Python依存宣言・notice、英日README、
 MITライセンスを含みます。変更履歴・開発証跡・Python環境・モデルは同梱しません。
-準備中の下記`@latest`導入手順はこの候補ではなく、公開済みの**0.1.3**を選びます。
-公開には所有者による別途承認と実行が必要です。
+registry archiveは検証済みarchiveと不変の`v0.1.4` sourceに全bytesが一致しています。
+同梱READMEは準備時の説明を保持します。このGit文書の追補はsource tagを動かさず、
+確認済みの公開状態を記録するものです。
 
 musubix7は、要件の確認、仕様、計画、テスト、完了判断をつなぐ**プロセスハーネス**です。
 独自のモデルやエージェント実行基盤ではありません。コーディング、テスト実行、計画、承認操作は
@@ -61,17 +62,19 @@ node ../musubix7-skills/bin/musubix.mjs init
 
 取得先を変更する場合は3行すべてのパスを揃えてください。表示される導入元commitを控え、
 最後のコマンドも導入先rootで実行します。**Gitのmainには文書Skillと以下のsource向け説明があります。
-Git sourceとnpm公開は別であり、公開済み0.1.3のarchiveと現在のmainは比較していません。
+Git sourceとnpm公開は別であり、公開済み0.1.4のarchiveは`v0.1.4` source tagと一致しますが、
+その後の`main`の文書変更は含みません。
 そのsourceから導入する場合は、確認したsourceのローカルbin/musubix.mjsを使います。**
 
 ### npm でインストールする方法(推奨)
 
-[npmの0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3)は
-**2026-11-27の00:51:35.173 UTC**（**日本時間09:51:35.173**）に公開されました。
-**2026-11-28**の確認時点でnpm `latest`は**0.1.3**で、
-[`v0.1.3`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.3)は存在します。
+[npmの0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4)は所有者が手動で
+**2026-11-28の04:56:12.148 UTC**（**日本時間13:56:12.148**）に公開しました。
+**2026-11-28**の確認時点でnpm `latest`は**0.1.4**で、
+[`v0.1.4`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.4)は存在します。
 このtagに対応するGitHub Releaseは別の公開物であり、まだ公開されていません。
-npm公開は現在のGit sourceとの同一性を示しません。
+registry archiveと全27ファイルは検証済みarchiveおよびtagのsource
+`d143ee1b35db199f3036534ff69905f2f2e1de02`と一致し、その後のGit文書変更とは区別します。
 旧0.1.0/0.1.1は不完全な配布版のため、この導入には使わないでください。
 
 公開済みのSkillを使う場合は、導入先プロジェクトrootで実行します。
