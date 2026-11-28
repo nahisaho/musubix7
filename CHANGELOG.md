@@ -9,8 +9,10 @@ GitHub Release, not commit dates.
 ## [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
 
 Published to npm at **00:51:35.173Z** (**09:51:35.173 JST**).
-As checked on **2026-11-28**, npm `latest` is **0.1.3**, but no GitHub
-`v0.1.3` tag or Release exists. The source changes below describe Git `main`;
+As checked on **2026-11-28**, npm `latest` is **0.1.3**, and the
+[`v0.1.3` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.3) exists.
+A separate GitHub Release has not been published for this tag.
+The source changes below describe Git `main`;
 the published archive's equivalence to current source has not been verified.
 
 - Added the [`technical-writing` Skill](.github/skills/technical-writing/SKILL.md):

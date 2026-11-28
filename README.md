@@ -61,9 +61,11 @@ not been compared with current `main`. Use the checked source's local
 
 [npm 0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) was published on
 **2026-11-27 at 00:51:35.173 UTC** (**09:51:35.173 JST**).
-As checked on **2026-11-28**, npm `latest` is **0.1.3**; no GitHub `v0.1.3`
-tag or Release exists. npm publication does not establish equivalence to
-current Git source. Earlier 0.1.0/0.1.1 are incomplete distributions;
+As checked on **2026-11-28**, npm `latest` is **0.1.3**, and the
+[`v0.1.3` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.3) exists.
+A separate GitHub Release has not been published for this tag.
+npm publication does not establish equivalence to current Git source.
+Earlier 0.1.0/0.1.1 are incomplete distributions;
 do not use them for this installation.
 
 For the released Skills, run from the target project root:

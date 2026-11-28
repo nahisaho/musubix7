@@ -60,8 +60,10 @@ Git sourceとnpm公開は別であり、公開済み0.1.3のarchiveと現在のm
 
 [npmの0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3)は
 **2026-11-27の00:51:35.173 UTC**（**日本時間09:51:35.173**）に公開されました。
-**2026-11-28**の確認時点でnpm `latest`は**0.1.3**ですが、
-GitHubの`v0.1.3` tag・Releaseはありません。npm公開は現在のGit sourceとの同一性を示しません。
+**2026-11-28**の確認時点でnpm `latest`は**0.1.3**で、
+[`v0.1.3`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.3)は存在します。
+このtagに対応するGitHub Releaseは別の公開物であり、まだ公開されていません。
+npm公開は現在のGit sourceとの同一性を示しません。
 旧0.1.0/0.1.1は不完全な配布版のため、この導入には使わないでください。
 
 公開済みのSkillを使う場合は、導入先プロジェクトrootで実行します。

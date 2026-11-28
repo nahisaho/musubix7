@@ -9,8 +9,10 @@
 ## [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
 
 npm公開時刻は**00:51:35.173Z**（**日本時間09:51:35.173**）です。
-**2026-11-28**の確認時点でnpm `latest`は**0.1.3**ですが、
-GitHubの`v0.1.3` tag・Releaseはありません。以下はGitの`main`の変更内容であり、
+**2026-11-28**の確認時点でnpm `latest`は**0.1.3**で、
+[`v0.1.3`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.3)は存在します。
+このtagに対応するGitHub Releaseは別の公開物であり、まだ公開されていません。
+以下はGitの`main`の変更内容であり、
 公開archiveと現在のsourceの同一性は未検証です。
 
 - [`technical-writing` Skill](.github/skills/technical-writing/SKILL.md)を追加。
