@@ -310,6 +310,18 @@ including their prose. Exclusions are reported, not called analyzed. Suggestions
 are the default; edits require explicit permission and contextual before/after
 review, including negation, conditions, obligations and scope.
 
+## Autonomy profile and sub-agent delegation
+
+`sdd-tdd` includes an optional [autonomy profile and sub-agent delegation procedure](.github/skills/sdd-tdd/references/autonomy.md)
+(in Japanese). The profile drives a request to completion without waiting for approvals:
+ordinary design decisions are labelled "AI approval", and it stops and reports at publishing,
+destructive or irreversible operations, weakened policy, owner-only questions, missing access,
+or a required check that cannot run, with at most two fix attempts for the same failure.
+The delegation procedure hands bounded work to the host's own sub-agents. Sub-agents never
+approve, publish, or answer the owner, and the parent verifies their reports itself.
+The loop and the sub-agents are provided by the host (for example Copilot CLI or Claude Code);
+musubix7 adds no daemon, scheduler, or monitoring. Orca is not required.
+
 ## Optional Orca Bots handoff
 
 For work delegated through Orca Bots, `sdd-tdd` includes an

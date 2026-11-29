@@ -403,3 +403,24 @@ test('REQ-HARD-04: source file symlinks are refused', (t) => {
   assert.equal(installSkill(source, target, { mode: 'copy', apply: true }).ok, false);
   assert.deepEqual(readdirSync(target), []);
 });
+
+test('Issue #45: autonomy reference is linked, bounded, and gives sub-agents no approval authority', () => {
+  const sdd = readFileSync(join(skill, 'SKILL.md'), 'utf8');
+  assert.match(sdd, /\]\(references\/autonomy\.md\)/, 'autonomy reference must be discoverable from SKILL.md');
+  const hosts = readFileSync(join(skill, 'references', 'hosts.md'), 'utf8');
+  assert.match(hosts, /\]\(autonomy\.md\)/, 'hosts.md must point to the delegation procedure');
+  const guide = readFileSync(join(skill, 'references', 'autonomy.md'), 'utf8');
+  for (const [pattern, why] of [
+    [/## 自走プロファイル/, 'autonomy profile'],
+    [/## サブエージェント委譲手順/, 'delegation procedure'],
+    [/停止条件[\s\S]*公開[\s\S]*破壊的/, 'stop conditions'],
+    [/同じ失敗への修正は最大2回/, '2-attempt limit'],
+    [/AI承認/, 'AI approval wording'],
+    [/報告は主張として扱い[\s\S]*親が(?:自分で)?独立に検証/, 'parent verifies independently'],
+    [/サブエージェントに[^。]*(?:公開|push|tag|release)[^。]*承認[^。]*させない|サブエージェントは[^。]*承認[^。]*代行しない/, 'no approval or publish by sub-agents'],
+    [/Orca は任意/, 'Orca optional'],
+    [/daemon[^。]*scheduler[^。]*(?:作らない|不要)/, 'no daemon or scheduler'],
+    [/Claude Code[^\n]*公式情報のみ・実セッション未検証/, 'Claude Code stays unverified'],
+  ]) assert.match(guide, pattern, why);
+  assert.doesNotMatch(hosts, /他セッションの操作や新たな実装担当の起動は代替手段にしない/, 'old absolute sentence must be reconciled');
+});
