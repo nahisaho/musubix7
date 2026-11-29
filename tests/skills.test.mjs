@@ -28,14 +28,20 @@ function verifySkill(dir, name = 'sdd-tdd', hasReferences = true) {
 
 test('REQ-INIT-006: メタデータと相対参照が有効', () => verifySkill(skill));
 
-test('Issue #37: Skills require EARS requirement sentences and disclaim mechanical validation', () => {
+test('Issue #37: Skills require EARS requirement sentences and state that the optional check is form-only', () => {
   const sdd = readFileSync(join(skill, 'SKILL.md'), 'utf8');
   const interview = readFileSync(join(skill, 'references/interview.md'), 'utf8');
   assert.match(sdd, /1要件1ID.*EARS/);
   assert.match(interview, /REQ ID \| EARS要件 \| 受入条件と反例 \| テスト/);
   for (const pattern of ['常時', 'イベント駆動', '状態駆動', '異常系', 'オプション']) assert.ok(interview.includes(pattern), pattern);
   assert.match(interview, /規格化された文法ではない/);
-  assert.match(interview, /機械的に検査しない/);
+  assert.match(interview, /既定のワークフローでは EARS の構文を機械的に検査しない/);
+  assert.match(interview, /形に沿うかだけを検査/);
+  assert.match(interview, /完全・正しいことを意味しない/);
+  const helpers = readFileSync(join(skill, 'references/helpers.md'), 'utf8');
+  assert.match(helpers, /gate ではなく任意/);
+  assert.match(helpers, /検査するのは文の形だけで、完全・正しさ・目的適合は検査しない/);
+  assert.match(helpers, /EARS 規格の validator ではなく/);
   const extraction = readFileSync(join(root, '.github/skills/existing-code-requirements/SKILL.md'), 'utf8');
   assert.match(extraction, /EARS.*未知.*残す/);
   assert.match(extraction, /推測で補わない/);

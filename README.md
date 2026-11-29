@@ -47,13 +47,24 @@ per REQ ID, with the table `REQ ID | EARS requirement | acceptance condition and
 EARS only shapes the sentence; acceptance conditions, counterexamples and REQ-to-test mapping
 remain required. `existing-code-requirements` may describe current observed behaviour in EARS
 without merging facts, inferred intent, unknowns and requested future changes. The change is
-Skill text only: musubix7 does not mechanically validate EARS syntax, and EARS-shaped does not
-mean complete or correct. Published, but not verified with real host runs; the real-host
+Skill text only: 0.1.6 does not mechanically validate EARS syntax (see the unreleased optional
+form check below), and EARS-shaped does not mean complete or correct. Published, but not verified with real host runs; the real-host
 behaviour, GiNZA and OS matrix were not rerun.
 Compared with the 0.1.5 archive, only these shipped files differ: the `sdd-tdd` `SKILL.md`,
 `references/interview.md` and `references/workflow.md`, the `existing-code-requirements`
 `SKILL.md`, both READMEs and `package.json`. The Orca Bot guide and `examples/` are Git-only
 and not in the archive.
+
+**Unreleased on `main` (not in any published archive, no version chosen): optional EARS form
+check ([#42](https://github.com/nahisaho/musubix7/issues/42)).** `node <skill>/scripts/ears.mjs check [--strict] <spec.md>...`
+is an opt-in helper, not a gate. It reads only the given files and checks only the sentence form of
+each `REQ ID | EARS requirement | acceptance condition and counterexample | test` row against the
+five EARS patterns and the combined form (one response, explicit subject; ambiguous words are warnings,
+failures with `--strict`). Rows that are not in that 4-column shape are reported as skipped, not passed.
+The Japanese check relies only on the non-standard mapping in `references/interview.md`
+and is heuristic. Passing does not mean a requirement is complete, correct or fit for purpose; it is
+not an EARS standard validator and does not replace spec review, acceptance criteria, REQ-to-test
+mapping or AI approval. See the [helper guide](.github/skills/sdd-tdd/references/helpers.md#ears-形の任意検査).
 
 musubix7 is a **process harness** connecting requirements, specifications, planning,
 tests, and completion checks. It is not a model or an agent runtime. Your host CLI

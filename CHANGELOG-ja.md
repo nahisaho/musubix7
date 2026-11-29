@@ -6,6 +6,14 @@
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
+## 未公開（次versionの候補、version番号は未決）
+
+- `sdd-tdd`に任意の補助`scripts/ears.mjs check [--strict] <spec.md>...`を追加しました。指定された
+  ファイルだけを読み、`REQ ID | EARS要件 | ...`の行の文の形を5つのEARS型と複合形に照らして検査します
+  （1応答・主語・曖昧語の警告）。旧形式の行は合格でなくskippedと報告します。gateではなく、EARS規格の
+  validatorでもなく、通っても完全・正しいとは限りません
+  （[#42](https://github.com/nahisaho/musubix7/issues/42)）。archiveに1ファイル増え、`musubix init`が複写します。
+
 ## 0.1.6 - 2026-11-29（tag・GitHub Release作成済み・npm公開済み）
 
 所有者依頼 [#37](https://github.com/nahisaho/musubix7/issues/37)、

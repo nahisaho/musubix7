@@ -25,6 +25,18 @@ Node.js 22以上。既存の手動手順、native計画/runner、evidence manife
 
 start/endは同じ時計の非負安全整数（例: epoch ms）、前event終了<=次開始。feature/bugfixはred→green。refactorは最初をphase:baseline/status:pass/exitCode:0/assertionFailures:0とし既存Greenを記録する。人工Red不要。各eventのtest/command/testInputsは同一で現在のtest内容と一致させる。テスト本体・関連fixture/config等を含めるかの判断は担当者。inputsには正本/実装/テスト/設定等のGreen時入力を選びbindingする。記録とログの真実性をhashや時刻だけで保証しない。過去記録を更新版helperで受理しても過去成功の信頼度は上がらない。
 
+## EARS 形の任意検査
+
+`node <skill>/scripts/ears.mjs check [--strict] <spec.md> [<spec.md> ...]`。既定のワークフローの gate ではなく任意。指定されたファイルだけを読み、Git・走査・履歴・ネットワーク・プロジェクトのコード実行はしない。
+
+- 対象は先頭セルが `REQ-...` の表の行で、`REQ ID | EARS要件 | 受入条件と反例 | テスト` の4列のものだけ。2列目を [interview](interview.md#要件文は-ears-で書く) の型（常時・イベント駆動・状態駆動・異常系・オプション・複合）と照合する。英語は When/While/Where/If…then/shall、日本語は同ファイルの非規格の対応表現（…とき、…間、…場合は、…なければならない）だけが根拠で、形態素解析はしない。
+- エラー（exit 1）: 型なし、1行に複数の応答（`shall` が複数、`かつ`/`そして`、`ならない` が複数）、主語なし、応答なし、検査したファイル間での REQ ID の重複、空セル、検査できた行が0件。
+- 警告（`--strict` のときだけ失敗）: 曖昧語（appropriate, fast, quick, user-friendly, as needed/necessary, etc., 適切, 高速, 素早, 迅速, 使いやすい, 必要に応じて, など）、応答内の `、`。
+- 4列でない行（旧形式の表）は `skipped: not an EARS-form table` として別に報告し、合格にしない。
+- 出力は JSON（`ok`、行ごとの `status`/`pattern`/`errors`/`warnings`、`skipped`、`note`）。ファイル不在・usage 誤りは stderr の `ERROR:` で exit 1。
+
+検査するのは文の形だけで、完全・正しさ・目的適合は検査しない。通っても要件が完全・正しいことを意味せず、日本語は誤検出・見逃しがありうる。EARS 規格の validator ではなく、仕様レビュー、受入条件と反例、REQ→テスト対応（`contract.mjs`）、AI承認の代わりにならない。
+
 ## 安全な導入・更新
 
 ```text

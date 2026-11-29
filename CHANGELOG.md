@@ -6,6 +6,16 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
+## Unreleased (candidate for the next version; no version number chosen)
+
+- Added the optional `sdd-tdd` helper `scripts/ears.mjs check [--strict] <spec.md>...`: it
+  reads only the given files and checks the sentence form of `REQ ID | EARS requirement | ...`
+  rows against the five EARS patterns and the combined form (one response, subject,
+  ambiguous-word warnings); old-format rows are reported as skipped, not passed. It is not a
+  gate and not an EARS standard validator; passing does not mean complete or correct
+  ([#42](https://github.com/nahisaho/musubix7/issues/42)). One more file ships in the archive and
+  is copied by `musubix init`.
+
 ## 0.1.6 - 2026-11-29 (tag, GitHub Release and npm published)
 
 Owner requests [#37](https://github.com/nahisaho/musubix7/issues/37),

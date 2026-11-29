@@ -43,12 +43,21 @@ registryの`latest`は2026-11-29 07:38（UTC）の確認時点で0.1.6です。�
 `REQ ID | EARS要件 | 受入条件と反例 | テスト`にします。日本語の対応表現は案内であり、
 規格化された文法ではありません。EARSは要件文の書き方にすぎず、受入条件・反例・REQ→テスト対応は
 引き続き必要です。`existing-code-requirements`は現状の観測挙動をEARSで書けますが、観測事実・
-推定意図・未知・要求された将来状態は混同しません。変更はSkill文面のみで、EARS構文の機械検査は
-ありません。EARSの形をしていても完全・正しいとは限りません。公開済みですが、実際のホスト実行による検証はしておらず、
+推定意図・未知・要求された将来状態は混同しません。変更はSkill文面のみで、0.1.6にEARS構文の機械検査は
+ありません（下記の未公開の任意の形検査を参照）。EARSの形をしていても完全・正しいとは限りません。公開済みですが、実際のホスト実行による検証はしておらず、
 real-host挙動・GiNZA・OS matrixは再実行していません。
 0.1.5のarchiveと比べて同梱ファイルで異なるのは、`sdd-tdd`の`SKILL.md`・
 `references/interview.md`・`references/workflow.md`、`existing-code-requirements`の`SKILL.md`、
 英日README、`package.json`だけです。Orca Botガイドと`examples/`はGit限定でarchiveに含みません。
+
+**`main`の未公開変更（公開済みarchiveに含まれず、versionは未決）: 任意のEARS形検査
+（[#42](https://github.com/nahisaho/musubix7/issues/42)）。** `node <skill>/scripts/ears.mjs check [--strict] <spec.md>...`
+は任意の補助でgateではありません。指定されたファイルだけを読み、
+`REQ ID | EARS要件 | 受入条件と反例 | テスト`の各行の文の形だけを、5つのEARS型と複合形に照らして検査します
+（1応答・主語あり。曖昧語は警告で`--strict`では失敗）。この4列でない行は合格でなく「skipped」と報告します。
+日本語の検査は`references/interview.md`の非規格の対応表現だけを根拠にした経験則です。
+通っても要件が完全・正しい・目的に適合するとは限らず、EARS規格のvalidatorではなく、仕様レビュー・受入条件・
+REQ→テスト対応・AI承認の代わりにもなりません。[helperガイド](.github/skills/sdd-tdd/references/helpers.md#ears-形の任意検査)を参照してください。
 
 musubix7は、要件の確認、仕様、計画、テスト、完了判断をつなぐ**プロセスハーネス**です。
 独自のモデルやエージェント実行基盤ではありません。コーディング、テスト実行、計画、承認操作は

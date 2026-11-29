@@ -94,6 +94,9 @@ test('npm init uses caller cwd, installs all Skills/hosts and repeat is a write-
       assert.equal(lstatSync(join(destination, 'LICENSE')).isFile(), true, 'standalone notice, not a source link');
       assert.deepEqual(readFileSync(join(destination, 'LICENSE')), readFileSync(join(root, 'LICENSE')));
       assert.deepEqual(snapshot(destination), snapshot(join(source, '.github/skills', name)));
+      if (name === 'sdd-tdd') {
+        assert.deepEqual(readFileSync(join(destination, 'scripts/ears.mjs')), readFileSync(join(root, '.github/skills/sdd-tdd/scripts/ears.mjs')));
+      }
     }
   }
   for (const [path, entry] of Object.entries(protectedFiles)) {
