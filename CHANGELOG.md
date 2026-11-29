@@ -6,12 +6,19 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
-## 0.1.6 candidate - Unreleased
+## 0.1.6 - 2026-11-29 (tag and GitHub Release; npm publication pending)
 
-Owner request [#37](https://github.com/nahisaho/musubix7/issues/37). 0.1.6 is an Unreleased
-candidate; npm `latest` is still 0.1.5 as checked on 2026-11-29 (UTC). `package.json` is
-prepared as 0.1.6, but no tag, npm publication or GitHub Release exists. Separate from
-published 0.1.5.
+Owner requests [#37](https://github.com/nahisaho/musubix7/issues/37),
+[#38](https://github.com/nahisaho/musubix7/issues/38),
+[#39](https://github.com/nahisaho/musubix7/issues/39) and
+[#40](https://github.com/nahisaho/musubix7/issues/40). The
+[`v0.1.6` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.6) and the
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6) exist. npm
+`latest` is 0.1.5 as checked on 2026-11-29 07:29 UTC; the owner publishes 0.1.6 to npm
+manually, so 0.1.6 is not yet on npm. The archive prepared for that publication
+(`musubix7-0.1.6.tgz`, 61,190 bytes, 27 entries, SHA256
+`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`) is attached to the
+Release.
 
 - `sdd-tdd` guides EARS-form requirement sentences (five patterns plus combinations,
   Japanese mapping as non-standard guidance), one requirement per REQ ID, explicit
@@ -20,11 +27,17 @@ published 0.1.5.
 - `existing-code-requirements` may use EARS for current observed behaviour while
   keeping facts, inferred intent, unknowns and requested future states separate.
 - Skill text only: no parser, validator, CLI or gate. EARS syntax is not mechanically
-  validated and EARS-shaped does not mean complete; completeness is a spec-review check.
-- Shipped files that differ from the 0.1.5 archive: `sdd-tdd` `SKILL.md`,
+  validated and EARS-shaped does not mean complete; completeness is a spec-review check
+  ([#37](https://github.com/nahisaho/musubix7/issues/37)).
+- Corrected the README/CHANGELOG state for published 0.1.5 and made the guide link
+  absolute ([#38](https://github.com/nahisaho/musubix7/issues/38)).
+- Set version 0.1.6 and prepared the release
+  ([#39](https://github.com/nahisaho/musubix7/issues/39)); tag and GitHub Release
+  ([#40](https://github.com/nahisaho/musubix7/issues/40)).
+- 7 shipped files differ from the 0.1.5 archive: `sdd-tdd` `SKILL.md`,
   `references/interview.md`, `references/workflow.md`; `existing-code-requirements`
-  `SKILL.md`; both READMEs; `package.json`. The Orca Bot guide and `examples/` are Git-only
-  and not in the archive; the allowlist stays 27 entries.
+  `SKILL.md`; `README.md`; `README-ja.md`; `package.json`. Git-only changes since 0.1.5
+  (`docs/` guides, `examples/`) are not in the archive; the allowlist stays 27 entries.
 
 ## [0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) - 2026-11-29
 
