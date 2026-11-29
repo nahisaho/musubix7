@@ -7,7 +7,7 @@ English | [日本語](README-ja.md)
 
 [Changelog (Git source)](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG.md)
 
-[Hands-on AI coding guide (Japanese)](docs/ai-coding-guide-ja.md) — Build a persistent TODO CLI from requirements through Red/Green, execution, and completion records.
+[Hands-on AI coding guide (Japanese)](docs/ai-coding-guide-ja.md) — Build a shopping site with compound pricing, inventory and orders, from requirements through Red/Green, HTTP/browser checks, and completion records.
 
 **0.1.4 is published on npm and is `latest` as checked on 2026-11-28.**
 This change updates the package version and bilingual release documentation;

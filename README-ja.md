@@ -7,7 +7,7 @@ GitHub Copilot CLI と Claude Code で利用できます。どちらか一方の
 
 [変更履歴（Gitソース）](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG-ja.md)
 
-[実践記事：musubix7によるAI Codingガイド](docs/ai-coding-guide-ja.md) — 永続TODO CLIを実際に作り、要件定義からRed→Green、実行・完了記録までを再現します。
+[実践記事：musubix7によるAI Codingガイド](docs/ai-coding-guide-ja.md) — ショッピングサイトの複合料金・在庫・注文を実際に作り、要件定義からRed→Green、HTTP・ブラウザ確認、完了記録までを再現します。
 
 **0.1.4はnpm公開済みで、2026-11-28の確認時点で`latest`です。**
 今回の変更はpackage版と英日リリース説明の更新です。3つのSkill、optionalのOrca handoff、

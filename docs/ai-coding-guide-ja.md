@@ -1,84 +1,96 @@
 # musubix7によるAI Codingガイド
 
-要件を決め、テストで失敗を確認し、最小実装で成功へ変えるところまでを、
-**実際に作った永続TODO CLI**で説明します。読者はNode.jsとシェルの基本操作を知り、
-AIへの依頼を「コードを書いて」で終わらせず、受入条件と実行結果で確認したい人を想定しています。
+**中規模のショッピングサイトで問題になる複合料金、在庫、注文の原子性、二重注文対策**を、
+実際に作ったローカルWebサイトで学びます。要件定義→設計→テストのRed→実装のGreen→
+回帰→HTTP・ブラウザ確認→完了記録までを、実行した結果と再現手順で説明します。
 
-本記事の題材は、記事作成のためにAIが選んだ小規模アプリです。
-利用者から確認済みの業務要件ではありません。機能は追加・一覧・完了とJSON保存だけです。
-Web UI、サーバー、認証、外部サービス、DB、削除、デプロイは扱いません。
-アプリ実行とテストはNode.js標準機能だけを使います。
+対象読者はNode.jsとシェルの基本を知り、AIへコード生成を頼むだけでなく、
+仕様と受入条件で開発を確かめたい人です。実装・テスト・画面・途中状態は
+[実行可能なcompanion](../examples/shopping-site/)に収めています。
+コードを省略した断片だけで完成を主張する記事ではありません。
 
-musubix7は独自モデルやアプリ生成サービスではなく、ホストの開発作業を
-要件・仕様・計画・テスト・完了判断へつなぐAgent Skillsです。
-この実演の開発実行者はGitHub Copilot CLIです。Claude Codeも配置対象ですが、
-本実演では起動・開発を行っていません。Orcaは製品の前提条件ではありません。
+所有者は題材を「中規模程度の複雑な処理をするショッピングサイト」と指定しました。
+商品数、価格、割引、送料などは**AIが選んだ教材仕様**であり、
+利用者から確認済みの業務ルールではありません。
+商品3点に絞り、複雑さを料金と状態遷移へ集中させました。
+認証、実決済、個人情報、外部サービス、配送連携、公開・デプロイは対象外です。
+商用ショッピングサイトが完成したという意味ではありません。
 
-## 1. 実測と説明例を区別する
+## 1. 実演の環境と根拠
 
-2026-11-29の実行で確認した環境は次のとおりです。
+2026-11-29に、次の環境で実際に開発・実行しました。
 
-| 項目 | 実測値・扱い |
+| 項目 | 実測・扱い |
 |---|---|
 | OS | Linux x86_64 |
 | Node.js | v24.22.1 |
 | npm | 11.19.1 |
-| 開発ホスト | GitHub Copilot CLI 1.0.117 |
-| 公開package | `npm install musubix7@latest`で実際に解決した**0.1.4** |
-| アプリroot | `/tmp/demo-musubix7`。作業開始時は存在せず、新規作成した |
-| 導入CLIの前提 | packageの`engines.node`は`>=22` |
-| アプリの追加依存 | なし。`.mjs`と`node:test`を使用 |
+| 開発実行者 | GitHub Copilot CLI 1.0.117 |
+| 公開package | `npm install musubix7@latest`で解決した**0.1.4** |
+| 実演root | `/tmp/demo-musubix7/shopping-site` |
+| アプリのframework | なし。Node.js標準HTTP、`node:test`、HTML/CSS/JavaScript |
+| Skill配置CLIの前提 | 公開packageの`engines.node`は`>=22`。本実演の検証はNode.js 24のみ |
+| ブラウザ | Orcaの組み込みブラウザを実使用。**Orcaは製品・アプリの必須条件ではない** |
 
-`latest`は動く指定です。別の日に0.1.4を選ぶとは限りません。
-導入時の`npm ls`と`package-lock.json`を記録し、同じ環境の再導入には
-保存したmanifest/lockに対して`npm ci`を使います。
-この実演はNode.js 24で検証し、他のNode版・OSの動作は検証していません。
-Copilot CLIの導入・認証・利用権限は
-[公式手順](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started)で別途準備してください。
+musubix7は独自モデルやアプリ生成サービスではなく、要件・仕様・計画・テスト・完了判断を
+つなぐAgent Skillsです。ファイル編集、計画、コマンド実行、対話はホストが行います。
+ホストの導入・認証・利用権限は
+[Copilot CLIの公式手順](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started)
+などで別途準備します。
 
-| 本文の情報 | 根拠 |
+| 本記事の情報 | 区分 |
 |---|---|
-| インストール、Red/Green、回帰、CLI出力 | このデモで実行した結果の抜粋 |
-| 要件・設計 | 記事用にAIが選択し、実装前に正本へ記した判断 |
-| 自然言語の依頼、質問と回答 | 読者向けの**説明例**。実際の会話ログではない |
-| `/sdd-tdd`、Claudeの操作、圧縮・再開 | 利用方法の案内。デモでの実行成功を主張しない |
+| install、Red/Green、回帰、HTTP、ブラウザの結果 | 今回の実行で観測した事実 |
+| 料金ルール、設計、対象外 | 実装前に仕様化したAI判断 |
+| 依頼文、質問・回答、継続依頼 | **読者向けの説明例**。実際の会話ログではない |
+| Claude操作、対話的`/sdd-tdd`、圧縮・再開 | 利用案内。今回の実行成功を主張しない |
 
-記事作成には`technical-writing`のwrite手順を使い、直接関係するSkill、導入CLI、
-デモの仕様・コード・テスト・実行ログを根拠にしました。
-日本語添削のreviewは依頼範囲外であり、Python/GiNZAは導入・実行していません。
+記事の執筆には`technical-writing`のwrite手順を使い、直接関係するSkill・導入CLIと
+実演の仕様、コード、テスト、実行結果を根拠にしました。
+日本語添削のreviewは未実施で、Python/GiNZAは導入・実行していません。
+製品の過去のテスト結果を、このアプリの成功根拠へ流用していません。
 
-## 2. 空のプロジェクトへ公開版を導入する
+## 2. 安全な実演先を用意して公開版を導入する
 
-### 保存先を確認する
+### 既存ディレクトリを保全する
 
-**既存ディレクトリを消したり、中身を上書きしたりしないでください。**
-今回の実演ディレクトリは結果確認用に残しています。
-この作業済み環境では以下の新規作成手順を再実行せず、中身を確認します。
-再現する場合は新しい環境、または自分の未使用パスを選び、以後のパスも揃えます。
-
-最初に存在・リンクの有無を調べます。存在するなら内容と所有者を確認して停止します。
-実演ではこの確認で「存在しない」と分かってから作成しました。
+実演には`/tmp/demo-musubix7`を使いました。
+先行して作ったTODOの実演とcommit・証拠を保全し、
+未作成と確認した`shopping-site`サブディレクトリへ分離しました。
+そのため、完成後のこの環境では同じ場所へ初期化・コピーを再実行しません。
 
 ```sh
 ls -ld /tmp/demo-musubix7
+ls -ld /tmp/demo-musubix7/shopping-site
 ```
 
-以下は**未作成と確認できた場合だけ**実行します。
-`mkdir`が既存パスを拒否し、`&&`が後続のinstallを止めます。
+既存・非空・リンクの場所が自分のものと確認できなければ停止します。
+**削除、reset、既存ファイルへの一括上書きで解決してはいけません。**
+新しい環境で再現するならrootを新規作成し、既存環境なら自分の未使用パスを選び、
+以後のパスも揃えます。
+
+新しい環境では、まず次を実行します。既存パスなら`mkdir`が停止します。
 
 ```sh
-mkdir /tmp/demo-musubix7 &&
-cd /tmp/demo-musubix7 &&
+mkdir /tmp/demo-musubix7
+```
+
+実演でのサブディレクトリ作成・install・initは次の順序です。
+`&&`で前段の失敗時に後続を止めます。
+
+```sh
+mkdir /tmp/demo-musubix7/shopping-site &&
+cd /tmp/demo-musubix7/shopping-site &&
 npm init -y &&
 npm install musubix7@latest &&
 test -f node_modules/.bin/musubix &&
 npx --no-install musubix init
 ```
 
-package名は`musubix7`、実行ファイル名は`musubix`です。
-ローカルbinを確認してから`--no-install`を付けることで、
-binがないときに無関係な同名packageを取得する操作を避けます。
-binがなければ先へ進まずinstall結果を確認します。
+package名は`musubix7`、bin名は`musubix`です。
+local binを確認して`--no-install`を付けることで、
+bin欠落時に無関係な同名packageを取得する操作を避けます。
+binがなければ、install結果を確認してから進めます。
 
 ```sh
 node --version
@@ -91,16 +103,17 @@ ls -l node_modules/.bin/musubix
 実測の抜粋です。
 
 ```text
-demo-musubix7@1.0.0 /tmp/demo-musubix7
+shopping-site@1.0.0 /tmp/demo-musubix7/shopping-site
 └── musubix7@0.1.4
 ```
 
-`musubix init`のJSON出力は`ok:true`、`changed:true`で、
-各Skillの`baseline:"new"`、`identity:"musubix7@0.1.4"`、`mode:"copy"`を確認できました。
-これは**配置の成功**であり、Skillによる開発完了ではありません。
-`init`は依存導入、Git操作、モデル選択、認証変更、Skill実行を行いません。
+`init`のJSONは`ok:true`、`changed:true`となり、各Skillの
+`identity:"musubix7@0.1.4"`と両ホストへのコピーを確認しました。
+`latest`は動く指定なので、将来も0.1.4になるとは限りません。
+実際の`package.json`と`package-lock.json`、解決した版を記録します。
+保存したmanifest/lockで同じ依存を導入し直す場合は`npm ci`を使います。
 
-### 両ホストへの配置を確認する
+### 配置とSkill適用を分けて確かめる
 
 | Skill | Copilot CLI | Claude Code |
 |---|---|---|
@@ -108,793 +121,634 @@ demo-musubix7@1.0.0 /tmp/demo-musubix7
 | `existing-code-requirements` | `.github/skills/existing-code-requirements/` | `.claude/skills/existing-code-requirements/` |
 | `technical-writing` | `.github/skills/technical-writing/` | `.claude/skills/technical-writing/` |
 
-配置baselineは`.sdd/skill-install.json`、
+baselineは`.sdd/skill-install.json`と、ECR・文書Skill用の
 `.sdd/skill-install-existing-code-requirements.json`、
 `.sdd/skill-install-technical-writing.json`です。
-既存配置やローカル編集と衝突したら、エラーと差分を読み、上書きで解消しないでください。
-途中I/O失敗の場合も成功と扱わず、書込済みの範囲を確認します。
-詳細は[READMEの安全な再実行](../README-ja.md#配置先と安全な再実行)を参照してください。
-
-### `sdd-tdd`を明示して使う
+`init`はGit操作、依存install、モデル選択、認証変更、Skill実行を行いません。
+衝突や途中I/O失敗を成功扱いにせず、
+[安全な再実行](../README-ja.md#配置先と安全な再実行)の説明に沿って差分を確認します。
 
 新規開発なので選ぶSkillは`sdd-tdd`です。
-`existing-code-requirements`は既存コードからの要件整理向けで、
-今回の自動前処理としては使いません。
-
-導入先rootで、シェルから発見状況を確認します。
+ECRは既存コードからの要件整理向けで、今回の自動前処理ではありません。
 
 ```sh
-cd /tmp/demo-musubix7
+cd /tmp/demo-musubix7/shopping-site
 copilot skill list
 ```
 
-実測では`Project skills:`に3つのSkillが表示されました。
-ただし、**発見・ロード・手順の適用は別の確認**です。
+実測では3つのproject Skillsが表示されました。
+ただし**配置・発見・ロード・手順の適用は別の確認**です。
 今回のホスト提供Skill loaderは製品worktree側の`sdd-tdd`をロードしました。
-デモ側では、導入された`SKILL.md`と`references/workflow.md`、
-`interview.md`、`verification.md`を明示的に読み、その指示を適用しました。
-デモ側の本文はロードされた本文とbytes一致し、両ホストの`sdd-tdd`配置も一致しました。
-デモrootの対話で`/sdd-tdd`が自動発見・展開されたという実証ではありません。
+導入先の本文を明示的に読み、同じ本文とのbytes一致を確認し、
+仕様→native計画→Red/Green→証拠という指示を適用しました。
+デモrootで対話的`/sdd-tdd`の自動展開を実証したわけではありません。
 
-読者が対話セッションを始めるときの**シェルコマンド**は次です。
-
-```sh
-copilot
-```
-
-起動後の**ホスト内slash command**は次です。シェルへ入力しません。
+読者の対話開始用の**シェルコマンド**は`copilot`です。
+起動後、**ホスト内slash command**として次を入力します。シェルには入力しません。
 
 ```text
 /sdd-tdd
 ```
 
-または次節のように自然言語でSkillを指定し、対象の`SKILL.md`が読み込まれたことを
-ホストの表示で確認します。利用不能なら、ファイルを明示して読ませたことと
-slash commandの未確認を分けて記録します。
-配置しただけでAIの手順遵守を保証するものではありません。
+またはSkill名を明示した自然言語を使い、対象の`SKILL.md`が読まれたことを確認します。
+利用不能なら、明示的なファイル読取とslash commandの未確認を区別して記録します。
+配置やプロンプトだけでAIの遵守・実装・テスト成功が保証されるわけではありません。
 
-Claude Codeを選ぶ場合は導入先rootで`claude`を起動し、
+Claude Codeなら導入先rootで`claude`を起動し、
 `.claude/skills/sdd-tdd/SKILL.md`と`/sdd-tdd`の利用状況を確認します。
-この代替手順は本記事では未実施です。詳細は
-[ホスト差分](../.github/skills/sdd-tdd/references/hosts.md)を参照してください。
+本実演ではClaudeの起動・開発は未実施です。
+具体的な操作例は[ホスト差分](../.github/skills/sdd-tdd/references/hosts.md)を参照してください。
 
-## 3. 依頼を観測可能な要件へ変える
+## 3. 要件定義：複雑さを観測可能なルールにする
 
 ### 最初の依頼例
 
-以下は**入力例であり、実際のプロンプト履歴ではありません**。
-自然言語を入力しても製品コードが自動で実行されるわけではなく、
-ホストが解釈・計画・編集・コマンド実行を行います。
+以下は**説明用の入力例**であり、実際のプロンプト履歴ではありません。
+自然言語が製品コードを自動実行するものでもありません。
 
 ```text
-sdd-tddを使い、このrootでNode.jsの永続TODO CLIをゼロから作ってください。
-add/list/done、JSONローカル保存、入力不正・未知IDの明示エラーだけが対象です。
-Web UI、サーバー、DB、削除、公開は不要です。
-目的・成功条件・対象外と判断に影響する不明だけを確認し、
-.sdd/specs/todo-cli.mdに安定REQ ID、例・反例、テスト対応、設計判断を先に記してください。
-ホストの計画へ依存と完了条件を記し、意味あるassertionのRed、
-同じテストのGreen、必要なrefactor・回帰、実CLI、Doneまで進めてください。
-テストはnode:test、保存先は隔離し、既存ファイルを消さないでください。
-実行済み・再利用・未実施を分け、人間の回答や承認を作らないでください。
+sdd-tddを使い、このrootでローカルのショッピングサイトをゼロから作ってください。
+商品一覧、カート、数量割引・クーポン・送料の複合計算、注文時の在庫チェック、
+注文失敗時の原子性、同じ注文の再送による二重減算防止、JSON永続化が対象です。
+実決済、外部サービス、認証、個人情報、公開は不要です。
+判断に影響する不明だけを一問ずつ確認し、AIの教材判断と人間の回答を区別してください。
+.sdd/specs/shopping-site.mdに目的・対象外・REQ ID・例/反例・テスト対応・設計を先に記し、
+native計画、意味あるassertion Red→同じGreen、回帰、実HTTP、実ブラウザ、Doneまで進めてください。
+テストの保存先は隔離し、既存データを消さず、未実施やskipを成功扱いにしないでください。
 ```
 
-### 不明点は一問ずつ確認する
+### 不明点は一問ずつ尋ねる
 
-既知の条件を聞き直す必要はありません。
-実際の業務で判断が変わる不明点だけを調査し、残れば一問ずつ尋ねます。
-次は**説明用の架空のやり取り**です。この実演では質問・回答は発生していません。
+実業務で価格が変わるなら、送料の判定順を想像で補わないでください。
+次は**架空の説明例**です。この実演でこの質問・回答は行っていません。
 
-| 順序 | 説明例 | 正本への反映例 |
+| 順序 | 説明例 | 反映 |
 |---|---|---|
-| 質問1 | AI「終了後もTODOを残しますか？」 | 未回答の間は保存方式を確定・実装しない |
-| 回答1 | 利用者「次回起動でも同じ一覧を見たいです」 | REQ-TODO-003へプロセス間永続化を追加 |
-| 質問2 | 回答1を反映してから、AI「存在しないIDの完了操作はどうしますか？」 | 正常扱いとエラー扱いを混同しない |
-| 回答2 | 利用者「エラーを出し、保存済みデータは変えないでください」 | REQ-TODO-005へexit 1・原因表示・変更なしを追加 |
+| 質問1 | AI「送料無料の判定はクーポン適用前ですか、後ですか？」 | 未回答の間は送料の該当部分を確定・実装しない |
+| 回答1 | 利用者「適用後の商品額で判定してください」 | REQ-SHOP-004へ適用順と境界例を記す |
+| 質問2 | 回答1を反映後、AI「同じ注文キーで異なるカートを送った場合は？」 | 二重注文と入力変更を区別する |
+| 回答2 | 利用者「エラーにし、元の注文は変えないでください」 | REQ-SHOP-006へ409とデータ保全を記す |
 
-回答がない場合は勝手に補わず、その部分をblockerとして残します。
-今回は教材の範囲が指定され、通常判断はAIに委ねられていたため、
-JSON保存・逐次利用などを**AI承認**と記して進めました。業務承認ではありません。
+既知の回答を聞き直さず、回答がなければ該当部分をblockerとして残します。
+今回の通常判断は教材としてAIが選択し、**AI承認**と記しました。
+所有者のサイト題材の指定を、具体的な割引率の人間承認へ読み替えていません。
 
-### 唯一の仕様を保存する
+### 唯一の正本と受入条件
 
-アプリrootで以下のディレクトリを用意し、
-以後のコードブロックを示したファイルへ保存します。
-ファイルがすでにあれば、上書き前に既存内容と編集者を確認してください。
+正本はアプリrootの`.sdd/specs/shopping-site.md`です。
+[companionの正本全文](../examples/shopping-site/.sdd/specs/shopping-site.md)には
+目的、読者、対象外、仮定、設計、REQ/TEST対応、完了条件を収めています。
+この記事は説明であり、別の競合する仕様を作るものではありません。
 
-```sh
-mkdir -p src tests .sdd/specs
+教材の料金ルールは次です。価格は税込・JPYの整数です。
+
+| SKU | 商品 | 単価 | 初期在庫 |
+|---|---|---:|---:|
+| BOOK | 設計の本 | 3200円 | 8 |
+| MUG | マグカップ | 1800円 | 6 |
+| CABLE | USBケーブル | 1200円 | 10 |
+
+```text
+subtotal = 単価 × 数量の合計
+bulkDiscount = subtotal >= 10000 ? floor(subtotal / 10) : 0
+SAVE500は数量割引後が5000円以上の場合だけ500円引き
+shipping = 両割引後の商品額 >= 8000 ? 0 : 600
+total = subtotal - bulkDiscount - couponDiscount + shipping
 ```
 
-`.sdd/specs/todo-cli.md`は要件・設計・テスト対応の**正本**です。
-下記は実演で保存した内容です。記事はその説明であり、別の開発正本を増やすものではありません。
+各行の数量は1〜20の整数、SKU重複は拒否します。
+空カート、未知SKU、非数・小数・範囲外の数量、未知couponは400、
+現在在庫を超える注文は409です。見積りは在庫を予約しません。
 
-```markdown
-# 永続TODO CLI
+特に次の2例を受入条件へ先に記しました。
 
-承認: GitHub CopilotによるAI承認。利用者の業務承認ではない。
-関連: nahisaho/musubix7 Issue #34 / item60。
+| 入力 | 計算 | 期待total |
+|---|---|---:|
+| BOOK×2＋MUG×2、SAVE500 | 10000−1000−500、送料0 | 8500円 |
+| BOOK×2＋MUG×1、couponなし | 8200、送料0 | 8200円 |
+| 同じカート、SAVE500 | 8200−500＝7700、送料600 | 8300円 |
 
-## 目的・対象・非対象
+**クーポンで送料無料の境界を下回り、総額が増える**という非直感的な結果も、
+この教材では意図したルールです。AIが「便利そうだから」と適用順を変えないよう、
+仕様・テスト・画面の注意書きで揃えました。
 
-読者はNode.jsの基本とシェル操作を知り、AI開発の仕様→テスト→実装の進め方を学びたい人。
-題材は記事のためにAIが選択した小規模CLIであり、利用者から確認済みの業務要件ではない。
-対象はadd/list/done、JSONファイル永続化、明示的エラー。Web UI、サーバー、外部サービス、
-認証、DB、削除、並列writer、デプロイ、電源断対策は対象外。
+主な対応は次のとおりです。詳細は正本を参照します。
 
-## 受入条件（正本）
-
-成功はexit 0、stderr空。入力不正・未知ID・破損データの拒否はexit 1、stdout空、
-stderrにError:と原因を出し、データを変更しない。I/O失敗も明示するが、書込途中の保全は保証しない。
-CLIはnode src/todo.mjs。保存先はTODO_FILE、未指定ならcwdのtodos.json。
-
-| ID | 観測可能な条件・例と反例 | 対応テスト |
+| REQ | 確認するもの | TEST・観測 |
 |---|---|---|
-| REQ-TODO-001 | add "  牛乳を買う  "はtrimしたtitle、正の連番id、done:falseを保存しAdded 1: 牛乳を買うと出力。次のaddは2。 | TEST-TODO-ADD |
-| REQ-TODO-002 | listは保存順に1 [ ] 牛乳を買う、完了は[x]。保存がなければNo todos.を表示しファイルを作らない。 | TEST-TODO-LIST、TEST-TODO-DONE |
-| REQ-TODO-003 | 別のNodeプロセスでadd/list/doneしても同じJSON配列を読む。 | TEST-TODO-ADD、TEST-TODO-LIST、TEST-TODO-DONE |
-| REQ-TODO-004 | done 2は2だけを完了にしCompleted 2: 本を読むと出力。再度doneしても成功し状態不変。 | TEST-TODO-DONE |
-| REQ-TODO-005 | 空/空白title、0/-1/小数/非数/安全整数外のidを拒否。存在しない99はTodo 99 not found。未知command、引数不足・過剰はusageエラー。 | TEST-TODO-INVALID、TEST-TODO-UNKNOWN、TEST-TODO-USAGE |
-| REQ-TODO-006 | 不正JSON、配列以外、不正item、重複idをInvalid data:で拒否し元bytesを保全。ENOENTだけを初回の空状態とする。読書きのI/O失敗は明示する。 | TEST-TODO-CORRUPT（JSON・schema）、自己差分レビュー（I/O） |
+| REQ-SHOP-001/002 | 商品・在庫、入力検査 | PRICE-INVALID、SHOP-ORDER、HTTP-FLOW |
+| REQ-SHOP-003/004 | 複合割引、送料境界 | PRICE-COMPOSITE/BOUNDARY/SHIPPING、ブラウザ |
+| REQ-SHOP-005 | 全行在庫検査、注文の原子性、競合 | SHOP-ATOMIC、HTTP-CONCURRENT |
+| REQ-SHOP-006 | 冪等性、同key異cart、再起動後再送 | SHOP-IDEMPOTENCY/ORDER、HTTP-FLOW |
+| REQ-SHOP-007 | 永続化、I/O失敗、破損拒否 | SHOP-IO/CORRUPT/ORDER |
+| REQ-SHOP-008/009 | HTTP境界、画面の正常・失敗フロー | HTTP-ERRORS、実ブラウザ |
 
-## 設計判断・仮定
+表のTEST名は実際のテスト名の`TEST-`接頭辞を省略しています。
 
-AI承認: JavaScript ES modulesとnode:testを使う。TypeScriptは型検査に利点があるが、
-この題材では追加ビルドを避ける。状態境界のschema検証は実行時に行う。
-一つのCLIファイルと一つの子process結合テストを使い、公開APIを増やさない。
-メモリだけではプロセス間永続化を満たさず、DBは準備が増えるためJSON配列を採用。
-IDは保存済み最大値+1。削除はないので再利用しない。安全整数上限はエラー。
-同期I/Oと直接書込は小規模・逐次利用向け。並列更新・書込途中の中断には耐えない。
-破損時に自動初期化せず利用者が原本を保全して修復する。移行・上書き復旧は実施しない。
-未解決の業務意図はない（記事用のAI選択範囲）。I/O障害注入と他OS検証は未実施として残す。
-最終照合で、変更なしの受入対象を入力不正・未知ID・破損拒否に限定して明確化した。機能・テスト期待は不変。
-
-## 増分・完了条件
-
-増分A: add/list/persistenceの2テストRed→同じ2テストGreen。
-増分B: done/invalid/unknown/corrupt/usageの5テストを追加、全7テストでRed→Green。
-Green後にJSON書込の重複を一つのhelperへ抽出し、同じ全7テストの回帰を実行する。
-完了は全7テストpass・skip 0、実CLIの正常/異常例、仕様照合、制限を記録した時点。
-```
-
-「保存する」だけでなく「別プロセスでも読める」を受入条件にした点が重要です。
-JSONの形は`[{ "id": 1, "title": "牛乳を買う", "done": false }]`とし、
-空ファイル・不正JSONを都合よく空配列へ初期化しません。
-
-## 4. 計画を作り、最小の設計を選ぶ
+## 4. native計画と設計を作る
 
 仕様は「何を満たすか」、計画は「どの順で、何を確認して終えるか」です。
-この実演ではホストが提供するnativeの`todos`と`todo_deps`へ記録しました。
+実演ではホスト提供のnative `todos`と`todo_deps`へ依存・完了条件・実際の進捗を記録しました。
 製品に専用の`musubix task list`コマンドがあるわけではありません。
 読者は自分のホストの計画・task機能を使います。
-Copilotの計画操作例には`--plan`や`/session plan`がありますが、
-この実演でその対話操作は行っていません。
-機能が提供されなければ短い引継ぎに依存・完了条件を残し、独自schedulerを作らないでください。
+利用不能なら短い引継ぎへ残し、独自schedulerを作りません。
 
-次は**デモ完了・記事執筆開始前の実際のnative計画のスナップショット**です。
-未実施の文書作業を完了扱いにしていません。
+次は**アプリ実演完了・記事執筆開始時**の実際の計画です。
 
-- [x] `demo-spec`：正本、REQ/TEST対応、AI承認の設計を保存する。
-- [x] `demo-add-list`：`demo-spec`後、2件のassertion Red→同じ2件Green。
-- [x] `demo-done-errors`：add/list後、5件追加のRed→全7件Green、refactor回帰、実CLI。
-- [ ] `guide-writing`：デモ結果からコードと手順を含む記事を書く。
-- [ ] `guide-delivery`：記事後、掲載コード再現、文書・リンク確認、文書commit。
+- [x] `shop-spec`：導入、正本、REQ/TEST対応、AI承認の設計。
+- [x] `shop-pricing`：仕様後、料金4件のRed→同じGreen。
+- [x] `shop-orders`：料金後、注文・保存5件追加のRed→Green。
+- [x] `shop-http`：注文後、HTTP3件追加のRed→Green、UIと実ブラウザ。
+- [ ] `shop-guide`：実測に基づく記事とcompanionの作成（作業中）。
+- [ ] `shop-delivery`：掲載source再現、文書・リンク確認、commit・receipt。
 
-今回は次の選択で準備負担を減らしました。
+旧TODOのDoneを、新しいサイトの成功に使い回していません。
+新しい`SHOP-001`と新しいtaskを作り、旧履歴は保全しました。
 
-| 選択 | 理由・代替案との違い |
+### 最小の設計を選ぶ
+
+| 責務 | ファイル・判断 |
 |---|---|
-| JavaScript `.mjs` | TypeScriptの静的検査は有用だが、この題材ではビルド・追加依存を避ける |
-| JSON配列 | メモリだけでは永続化できず、DBは今回不要な準備を増やす |
-| 同期I/O | 単発・逐次CLIなので読みやすい。並列writerや大量データ向けではない |
-| 子プロセスの結合テスト | 関数単体でなく、実際の引数・exit・出力・ファイルを確認する |
-| `TODO_FILE`で保存先指定 | テストごとに自分専用の一時ファイルを使い、利用者のTODOに触れない |
+| 商品 | [`src/catalog.mjs`](../examples/shopping-site/src/catalog.mjs)：固定商品・価格・初期在庫 |
+| 業務・保存 | [`src/shop.mjs`](../examples/shopping-site/src/shop.mjs)：正規化、料金、在庫、注文、冪等性、JSON transaction |
+| HTTP | [`src/server.mjs`](../examples/shopping-site/src/server.mjs)：JSON境界、status、静的UI |
+| 起動 | [`src/start.mjs`](../examples/shopping-site/src/start.mjs)：loopbackだけにlisten |
+| 画面 | [`public/app.js`](../examples/shopping-site/public/app.js)：操作、見積り、注文結果、失敗表示 |
+| 検証 | [`tests/`](../examples/shopping-site/tests/)：業務9件＋HTTP3件、隔離storage |
 
-`package.json`の既存項目を保ち、`scripts.test`だけを次に変更します。
-これは実演で使った設定の抜粋です。`dependencies`はinstallが作成した値です。
+TypeScriptやframeworkは有用ですが、この実演では追加ビルド・framework依存を避けました。
+メモリだけでは再起動後の注文再送を扱えないためJSON保存を選びました。
+DBは複数writer向けですが、今回の単一Node processには同期transactionが最小です。
+
+注文は次の順序で実行します。
+
+```text
+key検査 → cart正規化 → 保存済みkey照合
+  同key・同cartなら保存済み結果（在庫を再減算しない）
+  同key・異cartなら409
+新注文なら料金計算 → 現在の全行在庫検査 → candidate作成
+  → 同ディレクトリの一意tempへ書込 → rename
+  → 保存成功後だけメモリ状態を置換 → 成功応答
+```
+
+**在庫を1行ずつ変更しながら検査しない**ことが重要です。
+BOOKを減らした後にCABLE不足が分かるような部分更新を避けます。
+同期区間に`await`を置かず、単一process内の競合HTTP注文を直列に確定します。
+別processや電源断に対する保証とは別です。
+
+## 5. 読者がコードと途中状態を再現する準備
+
+companionには完成sourceに加え、実演時のrunnable stub・途中状態を収めています。
+`steps/`は**`src/`や`public/`へコピーして使う教材用スナップショット**で、
+直接起動するentrypointではありません。
+完成codeを読めば済む場合は、以下のTDD再演を行う必要はありません。
+
+この記事とexamplesを含む**手元checkoutのroot**で、source位置を控えます。
+examplesはnpm packageへ同梱されていません。`node_modules/musubix7/examples`を探さないでください。
+
+```sh
+export MUSUBIX_SOURCE="$PWD"
+```
+
+前節のinstall/initを済ませた、**新規・自分専用のアプリroot**からコピーします。
+`src`などが既存なら上書きせず停止し、以下は未作成の場合だけ実行します。
+製品のmanifest/lockや導入済みSkillをコピーで上書きしません。
+
+```sh
+cd /tmp/demo-musubix7/shopping-site &&
+test ! -e src &&
+test ! -L src &&
+test ! -e public &&
+test ! -L public &&
+test ! -e tests &&
+test ! -L tests &&
+test ! -e scripts &&
+test ! -L scripts &&
+test ! -e steps &&
+test ! -L steps &&
+test ! -e .sdd/specs &&
+test ! -L .sdd/specs &&
+cp -R "$MUSUBIX_SOURCE/examples/shopping-site/src" \
+  "$MUSUBIX_SOURCE/examples/shopping-site/public" \
+  "$MUSUBIX_SOURCE/examples/shopping-site/tests" \
+  "$MUSUBIX_SOURCE/examples/shopping-site/scripts" \
+  "$MUSUBIX_SOURCE/examples/shopping-site/steps" . &&
+cp -R "$MUSUBIX_SOURCE/examples/shopping-site/.sdd/specs" .sdd/ &&
+npm pkg set 'scripts.test=node --test --test-reporter=tap tests/*.test.mjs' \
+  'scripts.start=node src/start.mjs'
+```
+
+`.mjs`なのでnpm初期設定の`type:"commonjs"`でも実行できます。
+UIの`app.js`はHTMLの`type="module"`からブラウザで実行します。
+依存manifest/lockはこのrootのinstall結果を保ちます。
+
+再演用に、自分の完成sourceを未使用の名前へ控えます。
+既存・リンクのbackupがあれば停止してください。
+
+```sh
+test ! -e src/shop.final.mjs &&
+test ! -L src/shop.final.mjs &&
+test ! -e src/server.final.mjs &&
+test ! -L src/server.final.mjs &&
+cp src/shop.mjs src/shop.final.mjs &&
+cp src/server.mjs src/server.final.mjs
+```
+
+## 6. 増分A：料金の4件をRedから作る
+
+実演では、仕様を書いた後、まず料金の4件を
+[`domain.test.mjs`](../examples/shopping-site/tests/domain.test.mjs)へ書きました。
+最初のstubは起動・import可能で、`quote()`が0円の結果を返します。
+8500円を期待するassertionが実際に失敗しました。
+ファイル欠落・import・構文・compiler失敗をRedの代用にしていません。
+
+複合ルールを確認する実際のテストの抜粋です。
+
+```js
+const quote = shop.quote(cart([['BOOK', 2], ['MUG', 2]], 'SAVE500'));
+assert.deepEqual(costs(quote), {
+  subtotal: 10000, bulkDiscount: 1000, couponDiscount: 500, shipping: 0, total: 8500,
+});
+```
+
+4件は複合計算・明細、送料の逆転、適用境界、無効・曖昧なcartを検査します。
+保存先は各テストが`mkdtempSync`で作る専用ディレクトリです。
+テスト後にそのディレクトリだけを片付け、利用者のdataに触れません。
+
+途中状態を使った読者の再演コマンドです。
+完成済みテストから対象4件を選ぶので、実演時に4件を順に書いた履歴とは区別します。
+
+```sh
+cp steps/shop-stub.mjs src/shop.mjs
+node --test --test-reporter=tap --test-name-pattern='TEST-PRICE' tests/domain.test.mjs
+```
+
+実演の`npm test`の**Red実測抜粋**です。
+
+```text
+# tests 4
+# pass 0
+# fail 4
+# skipped 0
+```
+
+exitは1、各失敗は実行済みassertionの`ERR_ASSERTION`でした。
+ここから最小の正規化・料金計算・在庫検査を実装して、同じ4件をGreenにしました。
+再演では実際の途中実装を使います。
+
+```sh
+cp steps/shop-pricing.mjs src/shop.mjs
+node --test --test-reporter=tap --test-name-pattern='TEST-PRICE' tests/domain.test.mjs
+```
+
+実測は**4件pass、fail 0、skip 0、exit 0**でした。
+料金計算の核は、正本の順序をそのままコードへ写しています。
+
+```js
+const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+const bulkDiscount = subtotal >= 10000 ? Math.floor(subtotal / 10) : 0;
+if (cart.coupon && subtotal - bulkDiscount < 5000) {
+  throw new ShopError(400, 'SAVE500 requires at least 5000 yen after bulk discount');
+}
+const couponDiscount = cart.coupon ? 500 : 0;
+const discounted = subtotal - bulkDiscount - couponDiscount;
+const shipping = discounted >= 8000 ? 0 : 600;
+```
+
+この時点では注文保存はまだstubです。料金がGreenでも全体Doneではありません。
+
+## 7. 増分B：注文・保存の5件を先に追加する
+
+実装前に、次の5件を同じdomainテストへ追加しました。
+
+| TEST | 新しい期待・負のケース |
+|---|---|
+| SHOP-ORDER | 注文と在庫を保存し、再起動後も同keyで同じ注文を返す |
+| SHOP-ATOMIC | BOOKは足りても後続CABLEが不足したら、在庫もfileも変更しない |
+| SHOP-IDEMPOTENCY | 行順だけ異なるcartは同一と扱い、同key異cartは409・元bytes保全 |
+| SHOP-IO | 自分専用fixtureでrename失敗を起こし、メモリ在庫不変・自分のtempをcleanup |
+| SHOP-CORRUPT | 不正JSON、schema不正、注文と在庫の不整合は起動時拒否・resetなし |
+
+原子性テストの実際のassertionです。
+
+```js
+const before = shop.products();
+assert.throws(
+  () => shop.checkout(cart([['BOOK', 1], ['CABLE', 11]]), 'atomic-one'),
+  rejects(409),
+);
+assert.deepEqual(shop.products(), before);
+assert.equal(existsSync(options.file), false);
+```
+
+再演では料金実装のまま、全domain 9件を実行します。
+
+```sh
+node --test --test-reporter=tap tests/domain.test.mjs
+```
+
+実演のRedは**9件中4件pass・5件fail、skip 0、exit 1**でした。
+注文stubが在庫を変えず、保存・再送・拒否も実装していないという挙動の不足です。
+assertionより前の環境エラーで失敗件数を作っていません。
+
+最小実装では、正規化したcartとkeyを注文履歴へ保存し、
+再送は保存済み結果を返します。全行在庫検査後にcandidateを作り、
+temp/rename成功後だけメモリを置換します。
+不正JSONを空状態へresetしません。初回のENOENTだけを未保存状態と扱います。
+
+```sh
+cp steps/shop-before-refactor.mjs src/shop.mjs
+node --test --test-reporter=tap tests/domain.test.mjs
+```
+
+実測は**同じ9件pass、fail 0、skip 0、exit 0**でした。
+I/O失敗はメモリ上の在庫まで含めて確認しています。
+HTTP境界では内部エラーの原因をserverへ記録し、利用者には500を返します。
+黙って新しいstoreへfallbackする実装ではありません。
+
+## 8. 増分C：HTTPの3件と画面を作る
+
+HTTPの実装前に[`http.test.mjs`](../examples/shopping-site/tests/http.test.mjs)の3件を追加しました。
+最初のserver stubは実際にlistenし、JSONで501を返します。
+200/201/400などを期待するassertionが失敗しました。
+接続・import失敗をRedと呼んでいません。
+
+```sh
+cp steps/server-stub.mjs src/server.mjs
+npm test
+```
+
+実測Redは**12件中9件pass・3件fail、skip 0、exit 1**でした。
+
+| TEST | HTTPで検証する業務結果 |
+|---|---|
+| HTTP-FLOW | 見積り8500、新注文201、同key再送200、異cart409、在庫は1回だけ減る |
+| HTTP-CONCURRENT | 最後の在庫2に2件の注文を並行送信し、201と409が1件ずつ、在庫0 |
+| HTTP-ERRORS | JSON不正400、Content-Type不正415、16KiB超413、key欠落400、未知route404、I/O失敗500・原因記録 |
+
+実装後、同じ全12件を実行しました。
+
+```sh
+cp src/server.final.mjs src/server.mjs
+npm test
+```
+
+実測は**12件pass、fail 0、skip 0、exit 0**でした。
+HTTPでは自分専用storageとloopbackの空きportを使い、テスト後に自分のserverをcloseします。
+
+### ブラウザの入口も不足を観測してから実装する
+
+APIがGreenになった後、200で表示できるplaceholderの画面を開きました。
+実ブラウザで「cart操作を始める追加ボタンが3つある」というassertionを実行し、
+**実際は0で失敗**しました。
+
+```text
+BROWSER-ADD: cannot start cart flow; expected 3 add buttons, observed 0
+```
+
+これはUIの入口不足を確認したブラウザassertionであり、
+node:testの12件に混ぜた件数ではありません。
+その後、HTML/CSS/JSを実装し、同じ入口assertionの成功を確認しました。
+画面を表示しただけで業務処理が成功したとはせず、次節の実フローまで進めます。
+
+読者が再演する場合は、自分の未使用backupを確認して次のようにplaceholderへ切り替えます。
+
+```sh
+test ! -e public/index.final.html &&
+test ! -L public/index.final.html &&
+cp public/index.html public/index.final.html &&
+cp steps/index-placeholder.html public/index.html
+npm start
+```
+
+表示されたloopback URLをブラウザで開き、cart操作を開始できないことを確認します。
+別のシェルで次を実行し、ページを再読み込みします。
+
+```sh
+cp public/index.final.html public/index.html
+```
+
+画面とserverのコード全文はcompanionにあります。
+ボタン無効化だけに二重注文防止を任せず、
+同cartの通信再試行では同じkeyを使い、server側の永続化したkeyで保護します。
+このclient keyの保持は同ページ内だけです。リロード後の復元は未実装です。
+
+### Green後の限定refactor
+
+実演では新規注文と再送の応答組立ての重複だけを`checkoutResult`へまとめました。
+仕様、保存schema、テスト期待は変更しません。
+
+```js
+function checkoutResult(order, replayed) {
+  return { order: structuredClone({ id: order.id, quote: order.quote }), replayed };
+}
+```
+
+`src/shop.mjs`の再送・新規注文のreturnを、それぞれ
+`checkoutResult(previous, true)`と`checkoutResult(order, false)`へ置き換えます。
+完成sourceを復元する再演でも同じ結果になります。
+
+```sh
+cp src/shop.final.mjs src/shop.mjs
+npm test
+```
+
+**refactor後に再実行した12件はpass、fail 0、skip 0、exit 0**でした。
+人工的なRedや、実装に合わせた期待値の弱体化は行っていません。
+後述の実HTTPと最終ブラウザ確認も、この最終sourceで実行しています。
+
+## 9. 実HTTPで注文・競合・再起動を確認する
+
+自動テストとは別に、実HTTPを使う
+[`scripts/http-demo.mjs`](../examples/shopping-site/scripts/http-demo.mjs)を実行しました。
+自分のloopback serverを起動し、実際に`fetch`し、結果をassertしてcloseします。
+保存fileは確認用に残します。
+
+```sh
+node scripts/http-demo.mjs data/http-demo.json
+```
+
+**既存のfile・ディレクトリ・リンクは拒否**します。
+この実演の`http-demo.json`は残してあるので、再実行するなら自分の新しいfile名を指定します。
+同じ出力にするために既存dataを消す必要はありません。
+
+18リクエストの実測を要約します。
 
 ```json
 {
-  "scripts": {
-    "test": "node --test --test-reporter=tap tests/todo.test.mjs"
-  },
-  "dependencies": {
-    "musubix7": "^0.1.4"
-  }
+  "total": 18,
+  "successful": 12,
+  "expectedErrors": 6,
+  "statuses": { "200": 9, "201": 3, "400": 3, "409": 3 },
+  "finalOrders": 3,
+  "finalBookStock": 0
 }
 ```
 
-このブロックだけでpackage全体を置換しないでください。
-`.mjs`なので`type:"commonjs"`のままでも、このアプリのES modulesを実行できます。
-テストrunnerやframeworkを追加でinstallする必要はありません。
+主な確認順です。
 
-## 5. 増分A：追加・一覧・永続化をRedから作る
-
-### 実行可能なstubを用意する
-
-最初の`src/todo.mjs`は次の**全2行**です。
-
-```js
-console.error('Error: usage: add <title> | list | done <id>');
-process.exitCode = 1;
-```
-
-ファイルは存在し、Node.jsから起動できます。
-まだ`add`も`list`も成功しないため、成功を期待するassertionが失敗します。
-ファイル欠落、import失敗、構文・compiler失敗をRedの代用にはしません。
-
-### 先に2件のテストを書く
-
-`tests/todo.test.mjs`へ次の全文を保存します。
-各テストの一時ディレクトリは自分で作り、そのテスト終了時にそのディレクトリだけを片付けます。
-各CLI呼出しは別プロセスです。親環境の`TODO_FILE`もテスト専用値で上書きします。
-
-```js
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
-
-const cli = fileURLToPath(new URL('../src/todo.mjs', import.meta.url));
-
-function fixture(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'musubix7-todo-test-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const file = join(dir, 'todos.json');
-  return {
-    file,
-    run(...args) {
-      const result = spawnSync(process.execPath, [cli, ...args], {
-        cwd: dir, env: { ...process.env, TODO_FILE: file }, encoding: 'utf8',
-      });
-      if (result.error) throw result.error;
-      return result;
-    },
-  };
-}
-
-function succeeds(result, output) {
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stderr, '');
-  assert.equal(result.stdout, `${output}\n`);
-}
-
-function fails(result, message) {
-  assert.equal(result.status, 1);
-  assert.equal(result.stdout, '');
-  assert.equal(result.stderr, `Error: ${message}\n`);
-}
-
-test('TEST-TODO-ADD: add trims titles and persists sequential IDs', (t) => {
-  const { file, run } = fixture(t);
-  succeeds(run('add', '  牛乳を買う  '), 'Added 1: 牛乳を買う');
-  succeeds(run('add', '本を読む'), 'Added 2: 本を読む');
-  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), [
-    { id: 1, title: '牛乳を買う', done: false },
-    { id: 2, title: '本を読む', done: false },
-  ]);
-});
-
-test('TEST-TODO-LIST: empty state and persistence across invocations', (t) => {
-  const { file, run } = fixture(t);
-  succeeds(run('list'), 'No todos.');
-  assert.equal(existsSync(file), false);
-  succeeds(run('add', '牛乳を買う'), 'Added 1: 牛乳を買う');
-  succeeds(run('list'), '1 [ ] 牛乳を買う');
-  succeeds(run('list'), '1 [ ] 牛乳を買う');
-});
-```
-
-`fails`と`writeFileSync`は増分Bで使う共通準備です。
-この段階でテストを実行します。
-
-```sh
-npm test
-```
-
-**実測Redの抜粋**です。両テストとも`AssertionError`で
-期待exit 0・実際exit 1が違いました。
-
-```text
-not ok 1 - TEST-TODO-ADD: add trims titles and persists sequential IDs
-not ok 2 - TEST-TODO-LIST: empty state and persistence across invocations
-# tests 2
-# pass 0
-# fail 2
-# skipped 0
-```
-
-runnerの終了コードは1でした。プロセス起動失敗ではなく、
-stubに追加・一覧の挙動がないことを観測しています。
-
-### 同じテストを最小実装でGreenにする
-
-`src/todo.mjs`を次の全文へ変更します。まだ完成版ではありません。
-`done`と入力・schema検査は次の増分で作ります。
-
-```js
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-
-const file = process.env.TODO_FILE ?? resolve('todos.json');
-const [command, value] = process.argv.slice(2);
-
-function load() {
-  try {
-    return JSON.parse(readFileSync(file, 'utf8'));
-  } catch (error) {
-    if (error.code === 'ENOENT') return [];
-    throw error;
-  }
-}
-
-if (command === 'add') {
-  const todos = load();
-  const todo = {
-    id: Math.max(0, ...todos.map((item) => item.id)) + 1,
-    title: value.trim(), done: false,
-  };
-  todos.push(todo);
-  writeFileSync(file, `${JSON.stringify(todos, null, 2)}\n`);
-  console.log(`Added ${todo.id}: ${todo.title}`);
-} else if (command === 'list') {
-  const todos = load();
-  console.log(todos.length === 0 ? 'No todos.' :
-    todos.map((todo) => `${todo.id} [${todo.done ? 'x' : ' '}] ${todo.title}`).join('\n'));
-} else {
-  console.error('Error: usage: add <title> | list | done <id>');
-  process.exitCode = 1;
-}
-```
-
-期待値を変更せず、同じコマンドを実行します。
-
-```sh
-npm test
-```
-
-実測は**2件pass、fail 0、skip 0、exit 0**でした。
-テストファイルはRed時とbytes一致を確認しました。
-「一覧が表示できた」だけでなく、ファイルのJSONと別プロセスでの再読込も確認できました。
-ただし、まだ正本全体のDoneではありません。
-
-## 6. 増分B：完了・入力エラー・破損データのテストを追加する
-
-実装を変更する前に、`tests/todo.test.mjs`の末尾へ以下を**追記**します。
-既存2件と共通helperは残します。これでテスト全文が揃います。
-
-```js
-
-test('TEST-TODO-DONE: marks only selected item and persists completion', (t) => {
-  const { run } = fixture(t);
-  succeeds(run('add', '牛乳を買う'), 'Added 1: 牛乳を買う');
-  succeeds(run('add', '本を読む'), 'Added 2: 本を読む');
-  succeeds(run('done', '2'), 'Completed 2: 本を読む');
-  succeeds(run('list'), '1 [ ] 牛乳を買う\n2 [x] 本を読む');
-  succeeds(run('done', '2'), 'Completed 2: 本を読む');
-  succeeds(run('list'), '1 [ ] 牛乳を買う\n2 [x] 本を読む');
-});
-
-test('TEST-TODO-INVALID: rejects empty titles and invalid IDs without writes', (t) => {
-  const { file, run } = fixture(t);
-  succeeds(run('add', '牛乳を買う'), 'Added 1: 牛乳を買う');
-  const before = readFileSync(file, 'utf8');
-  for (const title of ['', '   ']) {
-    fails(run('add', title), 'Title must not be empty');
-    assert.equal(readFileSync(file, 'utf8'), before);
-  }
-  for (const id of ['0', '-1', '1.5', 'abc', '9007199254740992']) {
-    fails(run('done', id), 'ID must be a positive safe integer');
-    assert.equal(readFileSync(file, 'utf8'), before);
-  }
-});
-
-test('TEST-TODO-UNKNOWN: unknown ID is explicit and preserves data', (t) => {
-  const { file, run } = fixture(t);
-  succeeds(run('add', '牛乳を買う'), 'Added 1: 牛乳を買う');
-  const before = readFileSync(file, 'utf8');
-  fails(run('done', '99'), 'Todo 99 not found');
-  assert.equal(readFileSync(file, 'utf8'), before);
-});
-
-test('TEST-TODO-CORRUPT: rejects invalid JSON/schema without resetting bytes', (t) => {
-  const { file, run } = fixture(t);
-  const item = { id: 1, title: '牛乳を買う', done: false };
-  for (const [data, reason] of [
-    ['{broken', 'JSON parse failed'],
-    ['{}', 'expected unique positive IDs, nonempty titles and boolean done values'],
-    [JSON.stringify([{ ...item, title: '' }]),
-      'expected unique positive IDs, nonempty titles and boolean done values'],
-    [JSON.stringify([{ ...item, done: 'false' }]),
-      'expected unique positive IDs, nonempty titles and boolean done values'],
-    [JSON.stringify([item, item]),
-      'expected unique positive IDs, nonempty titles and boolean done values'],
-  ]) {
-    writeFileSync(file, data);
-    fails(run('list'), `Invalid data: ${reason}`);
-    assert.equal(readFileSync(file, 'utf8'), data);
-    fails(run('add', '上書きしない'), `Invalid data: ${reason}`);
-    assert.equal(readFileSync(file, 'utf8'), data);
-  }
-});
-
-test('TEST-TODO-USAGE: rejects extra/missing arguments and unknown commands', (t) => {
-  const { file, run } = fixture(t);
-  for (const args of [['list', 'extra'], ['add'], ['add', 'one', 'two'],
-    ['done'], ['done', '1', 'extra'], ['remove', '1'], []]) {
-    fails(run(...args), 'usage: add <title> | list | done <id>');
-    assert.equal(existsSync(file), false);
-  }
-});
-```
-
-ここで再び実行します。
-
-```sh
-npm test
-```
-
-実測Redは**7件中2件pass・5件fail、skip 0、exit 1**でした。
-既存add/listは成功したまま、新しい受入条件だけが失敗しています。
-
-| 失敗テスト | 実際の不足 |
+| 操作 | 実測・受入 |
 |---|---|
-| `TEST-TODO-DONE` | `done`がusageを返し、期待exit 0に対して1 |
-| `TEST-TODO-INVALID` | 空titleを成功扱いにし、期待exit 1に対して0 |
-| `TEST-TODO-UNKNOWN` | `Todo 99 not found`でなくusageを出した |
-| `TEST-TODO-CORRUPT` | 不正JSONで生の`SyntaxError`を出し、要求したエラー形式にならない |
-| `TEST-TODO-USAGE` | `list extra`を成功扱いにした |
+| 初期商品、複合見積り、送料境界2例 | 200、8500/8200/8300 |
+| 新規注文・同key再送 | 201→200、同じORD-0001、在庫は1回だけ減る |
+| key衝突、後続SKU不足、不正JSON、SKU重複、key欠落 | 409/400、前後のstore bytes不変 |
+| BOOK在庫を2まで減らして2件を並行送信 | 201と409が各1件。在庫0、部分注文なし |
+| serverをcloseし、同fileで再起動して再送 | 200で元のORD-0001。在庫0のまま |
 
-破損テストの`SyntaxError`は、意図的に作った不正JSONをCLIが読み込んだ結果です。
-JavaScriptの構文・import・環境設定の失敗をRedと呼んでいるのではありません。
-各失敗は実行済みのassertionで確認しました。
+競合のどちらが勝つかは未規定です。勝者・配列順を固定するテストにはしていません。
+期待エラー6件は受入条件を満たした拒否であり、テストの失敗ではありません。
 
-## 7. 増分Bを実装し、同じ7件をGreenにする
-
-次が**refactor前の実装全文**です。`src/todo.mjs`を変更します。
-まず引数を検査し、保存データを読み、変更し、保存が成功した後に成功出力を出します。
-最上位のcatchはCLIのエラー境界として、原因をstderrへ表示しexit 1にします。
-読込ではENOENTだけを初回状態と扱い、破損・権限など他の失敗を黙殺しません。
-
-```js
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-
-const file = process.env.TODO_FILE ?? resolve('todos.json');
-const args = process.argv.slice(2);
-const [command, value] = args;
-
-function load() {
-  try {
-    const todos = JSON.parse(readFileSync(file, 'utf8'));
-    const seen = new Set();
-    if (!Array.isArray(todos) || !todos.every((todo) => {
-      if (!todo || !Number.isSafeInteger(todo.id) || todo.id <= 0 ||
-        seen.has(todo.id) || typeof todo.title !== 'string' ||
-        todo.title.trim().length === 0 || typeof todo.done !== 'boolean') return false;
-      seen.add(todo.id);
-      return true;
-    })) {
-      throw new Error('Invalid data: expected unique positive IDs, nonempty titles and boolean done values');
-    }
-    return todos;
-  } catch (error) {
-    if (error.code === 'ENOENT') return [];
-    if (error instanceof SyntaxError) throw new Error('Invalid data: JSON parse failed');
-    throw error;
-  }
-}
-
-try {
-  if (!['add', 'list', 'done'].includes(command) ||
-    args.length !== (command === 'list' ? 1 : 2)) {
-    throw new Error('usage: add <title> | list | done <id>');
-  }
-  if (command === 'add' && value.trim().length === 0) {
-    throw new Error('Title must not be empty');
-  }
-  if (command === 'done' &&
-    (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value)))) {
-    throw new Error('ID must be a positive safe integer');
-  }
-
-  const todos = load();
-  if (command === 'add') {
-    const id = todos.reduce((max, todo) => Math.max(max, todo.id), 0) + 1;
-    if (!Number.isSafeInteger(id)) throw new Error('ID limit reached');
-    const todo = { id, title: value.trim(), done: false };
-    todos.push(todo);
-    writeFileSync(file, `${JSON.stringify(todos, null, 2)}\n`);
-    console.log(`Added ${todo.id}: ${todo.title}`);
-  } else if (command === 'done') {
-    const todo = todos.find((item) => item.id === Number(value));
-    if (!todo) throw new Error(`Todo ${value} not found`);
-    todo.done = true;
-    writeFileSync(file, `${JSON.stringify(todos, null, 2)}\n`);
-    console.log(`Completed ${todo.id}: ${todo.title}`);
-  } else {
-    console.log(todos.length === 0 ? 'No todos.' :
-      todos.map((todo) => `${todo.id} [${todo.done ? 'x' : ' '}] ${todo.title}`).join('\n'));
-  }
-} catch (error) {
-  console.error(`Error: ${error.message}`);
-  process.exitCode = 1;
-}
-```
-
-同じテストを実行します。
+自分でAPIを試す場合は`npm start`が表示したURLに合わせて、例えば次を実行します。
+以下の4173は起動のdefaultで、実演のブラウザ確認では空きportを使いました。
+同じkeyを使うので、2回目は同じcartなら再送になります。
 
 ```sh
-npm test
+curl -i http://127.0.0.1:4173/api/orders \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: reader-order-one' \
+  --data '{"lines":[{"sku":"BOOK","quantity":2},{"sku":"MUG","quantity":2}],"coupon":"SAVE500"}'
 ```
 
-実測は**7件pass、fail 0、skip 0、exit 0**でした。
-Red時のテストファイルとbytes一致を確認しました。
-期待値を実装に合わせて弱めず、未知ID・空入力・壊れた保存データを拒否しています。
-破損テストは拒否だけでなく、読み込んだ元bytesが書き換わらないことも検査します。
+このリクエストは実際に注文を作ります。自分専用のデモserverでだけ実行してください。
+在庫や既存keyにより初回のstatusは変わるため、
+再現性を確認する場合は上の専用HTTP scriptと新しいstorageを使います。
 
-## 8. Greenの後に限定refactorと回帰を行う
+## 10. 実ブラウザで主要ユーザーフローを確認する
 
-今回のrefactorは、2か所に重複していたJSON書込を一つへまとめるだけです。
-仕様・出力・保存schema・テストを変更しません。人工的なRedも作りません。
+実演ではOrcaのversion-matched browser guideを読み、
+自分のpageを固定してfill/click/selectを実行しました。
+最終sourceで**3ユーザーフロー、6つのブラウザassertionが成功**しました。
+同時点のconsole取得結果は0件でした。
+ブラウザはHTTPデモと別の自分専用storageを使っています。
 
-`load`関数の後、最上位の`try`の前へ次を追加します。
+読者は`npm start`のURLを通常のブラウザで開き、同じ操作を確認できます。
+Orcaや特定のブラウザ自動化toolをアプリの前提にする必要はありません。
 
-```js
-function save(todos) {
-  writeFileSync(file, `${JSON.stringify(todos, null, 2)}\n`);
-}
-```
+| フロー | 具体的な操作 | 実測 |
+|---|---|---|
+| 正常注文 | BOOKを2、MUGを2追加→SAVE500→見積り→注文 | 小計10000、数量割引1000、coupon500、送料0、total8500。ORD-0001、BOOK6/MUG4、cart空 |
+| 在庫不足 | 注文後、BOOKを7追加→見積り | `Insufficient stock: BOOK`をalert表示。cart数量7、BOOK在庫6を保全、注文ボタン無効 |
+| 送料境界 | cartをBOOK2＋MUG1へ変更→couponなし/ありを順に見積り | なし8200・送料0、あり8300・送料600 |
 
-`add`と`done`の分岐にある次の2行を、それぞれ`save(todos);`へ置き換えます。
-新しい`save`関数の中の行は置き換えません。
-これで前節の全文から最終版を再現できます。
+正常フローの実際の画面です。画面だけでなく、注文明細・API在庫と保存stateも照合しました。
 
-```js
-    writeFileSync(file, `${JSON.stringify(todos, null, 2)}\n`);
-```
+![最終sourceで注文を確定した実ブラウザ画面。ORD-0001、合計8500円、BOOK在庫6・MUG在庫4。](assets/ai-coding-shopping-order.png)
 
-置換後の各分岐の行です。
+UIの入口assertionと、金額・注文・在庫・失敗保全・送料境界のassertionは別です。
+ボタンが見つかったことを、複雑な業務処理の検証の代用にはしていません。
+browser用serverと自分のpageは検証後に停止・closeしました。
+起動したreaderのserverも、確認が済んだらCtrl+Cで終了してください。
 
-```js
-    save(todos);
-```
+## 11. Done、現在地、継続開発
 
-同じ全7件を回帰として実行します。
-
-```sh
-npm test
-```
-
-**実測回帰の抜粋**です。
+実演の主要ファイルです。完成source、正本、tests、途中状態はcompanionから再現できます。
+node_modules、lock、実データ、私有ログは製品repoへコピーしていません。
 
 ```text
-1..7
-# tests 7
-# suites 0
-# pass 7
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-```
-
-終了コードは0でした。以前のGreenを引用したのではなく、
-refactor後の入力で再実行しています。
-
-## 9. 実CLIで正常例と異常例を確認する
-
-テストとは別に、実演rootのJSONを使ってコマンドを実行しました。
-以下は**新規の自分専用rootで、`todos.json`がまだない場合**の手順です。
-残してある実演データに対して再度`add`するとID・出力は変わります。
-同じ初期出力にするために既存データを削除・初期化しないでください。
-
-まず保存先をこのrootへ固定します。親環境の`TODO_FILE`を使わないためです。
-
-```sh
-cd /tmp/demo-musubix7
-export TODO_FILE="$PWD/todos.json"
-node src/todo.mjs list
-node src/todo.mjs add "  牛乳を買う  "
-node src/todo.mjs add "本を読む"
-node src/todo.mjs list
-node src/todo.mjs done 2
-node src/todo.mjs list
-```
-
-実測の出力を呼出し順に並べます。6コマンドともexit 0、stderrは空でした。
-
-```text
-No todos.
-Added 1: 牛乳を買う
-Added 2: 本を読む
-1 [ ] 牛乳を買う
-2 [ ] 本を読む
-Completed 2: 本を読む
-1 [ ] 牛乳を買う
-2 [x] 本を読む
-```
-
-`todos.json`の実際の最終内容です。
-
-```json
-[
-  {
-    "id": 1,
-    "title": "牛乳を買う",
-    "done": false
-  },
-  {
-    "id": 2,
-    "title": "本を読む",
-    "done": true
-  }
-]
-```
-
-次は異常例です。空の文字列を渡す`add ""`と、引数自体がない`add`は別の入力です。
-各コマンドの直後に`echo $?`を実行すると終了コードを確認できます。
-
-```sh
-node src/todo.mjs done 99
-node src/todo.mjs add ""
-node src/todo.mjs done 0
-node src/todo.mjs remove 1
-node src/todo.mjs list extra
-```
-
-実測stderrを呼出し順に並べます。各exitは1、stdoutは空でした。
-
-```text
-Error: Todo 99 not found
-Error: Title must not be empty
-Error: ID must be a positive safe integer
-Error: usage: add <title> | list | done <id>
-Error: usage: add <title> | list | done <id>
-```
-
-不正JSONは正常データを壊さず、**新しい自分専用の別ファイル**で試します。
-次は未使用と確認したファイルだけにfixtureを作る読者向けコマンドです。
-実演でも別ファイル`bad-todos.json`を作って呼び出しました。
-
-```sh
-test ! -e bad-todos.json &&
-test ! -L bad-todos.json &&
-printf '{broken\n' > bad-todos.json &&
-TODO_FILE="$PWD/bad-todos.json" node src/todo.mjs list
-```
-
-実測stderrです。
-
-```text
-Error: Invalid data: JSON parse failed
-```
-
-この呼出しもexit 1、stdoutは空でした。
-正常データは異常例5件の前後でbytes一致し、破損fixtureも拒否後にbytes一致を確認しました。
-手動CLI実演は合計**12呼出し＝正常6件＋期待エラー6件**です。
-これは7件の自動テストとは別の集計です。
-
-## 10. Done、現在地、継続開発を記録する
-
-実演後の主要ファイルは次の構成です。
-記事の掲載コードを順に保存・追記・限定置換すると、実装とテストを再現できます。
-`node_modules`やlockを製品リポジトリへコピーする必要はありません。
-
-```text
-/tmp/demo-musubix7/
-├── package.json
-├── package-lock.json
-├── node_modules/
-│   ├── .bin/musubix
-│   └── musubix7/
-├── .github/skills/{sdd-tdd,existing-code-requirements,technical-writing}/
-├── .claude/skills/{sdd-tdd,existing-code-requirements,technical-writing}/
+/tmp/demo-musubix7/shopping-site/
+├── package.json / package-lock.json / node_modules/
+├── .github/skills/ / .claude/skills/
 ├── .sdd/
-│   ├── skill-install.json
-│   ├── skill-install-existing-code-requirements.json
-│   ├── skill-install-technical-writing.json
-│   ├── specs/todo-cli.md
+│   ├── skill-install*.json
+│   ├── specs/shopping-site.md
 │   └── context.md
-├── src/todo.mjs
-├── tests/todo.test.mjs
-├── todos.json
-└── bad-todos.json
+├── src/             # catalog、shop、server、start
+├── public/          # HTML、CSS、ブラウザJS
+├── tests/           # domain 9件、HTTP 3件、専用fixture
+├── scripts/http-demo.mjs
+└── data/            # HTTP用とブラウザ用を分離して保全
 ```
 
-### 完了根拠をまとめる
+### 実行済みの根拠をまとめる
 
-| 検証 | コマンド・段階 | tests | pass | fail | skip | exit |
+| 段階 | コマンド・範囲 | tests | pass | fail | skip | exit |
 |---|---|---:|---:|---:|---:|---:|
-| 実行済み | `npm test`：増分A Red | 2 | 0 | 2 | 0 | 1 |
-| 実行済み | `npm test`：増分A Green | 2 | 2 | 0 | 0 | 0 |
-| 実行済み | `npm test`：増分B Red | 7 | 2 | 5 | 0 | 1 |
-| 実行済み | `npm test`：増分B Green | 7 | 7 | 0 | 0 | 0 |
-| 実行済み | `npm test`：refactor回帰 | 7 | 7 | 0 | 0 | 0 |
-| 実行済み | 実CLI | 12呼出し | 正常6 | 期待エラー6 | — | 0/1 |
+| A Red | `npm test`：料金 | 4 | 0 | 4 | 0 | 1 |
+| A Green | 同じテスト | 4 | 4 | 0 | 0 | 0 |
+| B Red | `npm test`：注文5件追加 | 9 | 4 | 5 | 0 | 1 |
+| B Green | 同じテスト | 9 | 9 | 0 | 0 | 0 |
+| C Red | `npm test`：HTTP3件追加 | 12 | 9 | 3 | 0 | 1 |
+| C Green | 同じテスト | 12 | 12 | 0 | 0 | 0 |
+| refactor回帰 | `npm test`：最終source | 12 | 12 | 0 | 0 | 0 |
 
-最後の行の期待エラーは受入条件を満たした拒否であり、テストの失敗ではありません。
-完全ログは外部の作業artifactに`red-a.log`、`green-a.log`、
-`red-b.log`、`green-b.log`、`refactor-regression.log`、`cli.log`として保存しました。
-`cli-receipt.json`には呼出し・stdout/stderr・終了コードと
-仕様・実装・テスト・manifest/lockのSHA-256を記録しています。
-本記事には読者が確認できる実測抜粋を載せ、非公開sessionのパスや全文transcriptはコピーしていません。
-製品の過去のテスト結果を、このデモの成功根拠に流用していません。
+これとは別に、実HTTPは18リクエスト（正常12・期待エラー6）、
+最終ブラウザは3フロー・6assertions成功です。
+各Red/Green間でテストのbytes一致を確認しました。
+完全ログと各段階のsource/test snapshotは外部作業artifactの
+`red-a.log`/`green-a.log`、`red-b.log`/`green-b.log`、`red-c.log`/`green-c.log`、
+`refactor-regression.log`、`http-receipt.json`、`browser-final/receipt.json`へ保存しました。
+記事には実測の抜粋を載せ、非公開sessionのパスや全文transcriptをコピーしていません。
 
-次の完了条件を実際に照合し、対象範囲のアプリをAI判断でDoneとしました。
-人間の業務承認・記事のowner受入・公開完了とは別です。
+対象範囲のアプリは次を照合して**AI判断でDone**としました。
+ownerの記事受入、Issue/itemのclosure、人間の業務承認、公開完了は別です。
 
-- [x] 唯一の正本とREQ/TEST対応がある。
-- [x] 各増分で意味あるassertion Red→同じテストGreenを観測した。
-- [x] refactor後、関連する全7件の回帰がpass・skip 0。
-- [x] 別プロセスの永続化、異常入力、未知ID、破損時の保全を確認した。
-- [x] 実CLIと仕様・コードの自己差分レビューを行い、制限を記録した。
+- [x] 唯一の正本、安定REQ ID、例・反例、TEST対応がある。
+- [x] 各増分の意味あるassertion Red→同じGreenを観測した。
+- [x] 最終sourceの12件がpass、skip 0。
+- [x] 部分更新拒否、競合在庫、冪等性、再起動、I/O失敗と破損拒否を確認した。
+- [x] 実HTTPと実ブラウザを照合し、制限と現在地を残した。
+- [x] 検証用serverを停止し、デモdataと証拠を保全した。
 
-### 中断・再開に備える
+### 中断・再開と変更単位
 
-実演では`.sdd/context.md`へ正本の参照、判断、上表の実結果、
-未実施・制限、現在の入力を変更したら再検証する方針を保存しました。
-このファイルは本記事で選んだ短い引継ぎ先であり、
-musubix7が自動生成するセッションファイルではありません。
-読者も同じ名前、または自分のプロジェクト標準の記録へ現在地を残します。
-
-記録例です。自分の実行結果へ置き換え、未実施を成功へ書き換えないでください。
+実演では`.sdd/context.md`へ、正本・sourceの参照、判断、実結果、未実施、制限、次の操作を記しました。
+この名前は今回選んだ短い引継ぎ先で、musubix7が自動生成するセッションファイルではありません。
+読者も自分の実結果を記録します。配布された完成履歴を自分の実行成功に読み替えないでください。
 
 ```markdown
-正本: .sdd/specs/todo-cli.md
-実装: src/todo.mjs / テスト: tests/todo.test.mjs
-判断: AI承認、JSON配列、逐次CLI。人間の業務承認ではない。
-実行済み: npm test、refactor後7/7 pass、skip 0、exit 0。
-実CLI: 正常6、期待エラー6、拒否後の保存bytes不変。
-未実施: Claude、対話的/sdd-tdd、圧縮・再開、他OS、I/O障害注入。
-制限: 並列writer・書込中断耐性なし。
-次: 現在の仕様・実装・テスト・設定を照合し、新しい変更IDで計画する。
+正本: .sdd/specs/shopping-site.md / 変更: SHOP-001
+実行済み: npm test 12/12 pass、skip 0、exit 0。
+実HTTP: 正常12、期待エラー6。再起動後再送200、競合で在庫負数なし。
+実ブラウザ: 正常注文・在庫不足・送料境界、3フロー/6assertions。
+未実施: Claude、対話的Skill展開、圧縮・再開、他OS、商用運用。
+次: 現在の入力・環境・commandを照合し、新しい変更IDとnative taskを作る。
 ```
 
 Copilotの`/compact`、`/resume`などはホストのセッション操作です。
-このデモでは実行していません。利用できる場合はホストのヘルプを確認し、
-操作前に未完了と実結果を残します。利用できなければ、正本と短い引継ぎを明示して続けます。
-圧縮や再開そのものを検証・Doneの代わりにしてはいけません。
+本実演では実行していません。利用時はホストのヘルプを確認し、操作前に現在地を残し、
+操作後に現行の仕様・code・tests・設定・環境と照合します。
+利用不能なら正本と短い引継ぎを明示して続けます。
+圧縮・再開自体をテストやDoneの代わりにしてはいけません。
 
-次は**継続依頼の入力例であり未実施**です。新しい機能を本記事で追加するものではありません。
+次は**継続依頼の説明例・未実施**です。今回の範囲に返品機能を追加するものではありません。
 
 ```text
-sdd-tddで変更TODO-002を進めてください。
-.sdd/specs/todo-cli.md、.sdd/context.md、現行のsrc/todo.mjs、
-tests/todo.test.mjs、package.jsonとlockを限定して読んでください。
-旧Doneと現在の入力・結果を照合し、完成baselineが不足すれば先に報告してください。
-変更は「listに--pendingを追加し未完了だけ表示」に限定します。
-旧REQ IDと旧Doneを保全し、新要件・反例・テスト対応を正本へ先に反映してAI承認し、
-新しいnative task、assertion Red→同じGreen、必要な回帰、変更のDoneを記録してください。
+sdd-tddで変更SHOP-002を進めてください。
+.sdd/specs/shopping-site.md、.sdd/context.md、現行src/tests/public、
+package.jsonとlockを必要な範囲だけ読み、旧Doneと現在の入力・結果を照合してください。
+変更は「注文取消を1回だけ許可して在庫を戻す」に限定します。
+完成baselineが不足すれば先に報告してください。
+旧REQ IDと旧Doneを保全し、新要件・二重取消の反例・TEST対応を正本へ先に反映してAI承認し、
+保存schemaと旧注文履歴の互換性・移行の必要性も評価し、破壊的な復旧を勝手に行わず、
+新しいnative task、assertion Red→同じGreen、影響回帰、変更のDoneまで記録してください。
 ```
 
-仕様・コード・テスト・設定・実行環境が変われば、その影響範囲の古い成功はstaleです。
-現在の入力で再実行し、有効な旧結果を再利用する場合だけ出典と照合理由を記します。
-今回のデモは仕様・テスト・Doneを揃えましたが、
-仕様のない既存アプリへ同じ完成baselineを仮定してはいけません。
+関連入力・環境・commandが変わった旧結果はstaleです。
+必要な検証を再実行し、有効な旧結果を再利用する場合だけ出典と照合理由を記します。
+仕様・tests・Doneのない既存サイトに、完成baselineがあると仮定してはいけません。
 
-## 11. 今回確認していないこと
+## 12. 制限と再現性
 
-直接書込のJSONは小さく逐次利用する教材向けです。
-同時更新での取りこぼしや書込途中の中断を防ぎません。
-破損時は自動resetしないので、原本を保全して修復方針を決めます。
-ENOENT以外のI/Oエラーを伝える実装は自己差分レビューしましたが、
-権限・ディスク満杯・中断の障害注入は実施していません。
-最終照合で「拒否後もデータ不変」の対象を検証した入力不正・未知ID・破損拒否へ明確化し、
-I/O書込途中の保全保証とは切り分けました。コードとテスト期待は変えず、再度7件の回帰を実行しました。
+JSON transactionは**単一Node process・同一ローカルFS**向けです。
+別processの同時writer、ネットワークFS、fsyncによる電源断耐性は保証しません。
+自分専用fixtureでrename失敗を確認しましたが、全てのディスク・権限・中断障害を検証したわけではありません。
+破損時は原本を保全して修復方針を決め、自動resetや破壊的復旧を行いません。
+商品・料金ルールは固定で、起動時に注文履歴を現ルールと照合します。
+商品価格やルールを変更する場合は履歴・schemaの互換性を検討します。移行機能は未実装です。
 
-Claude実機、質問フォーム、対話的Skill展開、`/compact`・`/resume`、
-他OS、独立レビュー、外部サービス、性能、公開・配布は未実施です。
-このアプリには型検査・lint・formatの追加ツールを設定しておらず、
-それらを実行済みとはしません。
-実際のプロジェクトに必須checkがある場合は省略せず、失敗・skip・未確認を完了扱いにしないでください。
+client keyのリロード後復元、認証、決済、個人情報、商用運用、性能、他OS、
+独立レビューは未実施です。
+追加の型検査・lint・format toolは設定しておらず、実行済みとはしません。
+実際のプロジェクトに必須checkがあるなら省略せず、失敗・skip・未確認をDoneにしないでください。
 
-参照した入口は[README-ja](../README-ja.md)、
-[`sdd-tdd`本体](../.github/skills/sdd-tdd/SKILL.md)、
+記事とcompanionに含めた途中状態を使う再演は、
+現在の完成sourceへ人工的に「新規開発の履歴」を付けることではありません。
+今回の実際の順序は外部ログ・snapshotで残し、読者の再演結果とは区別しています。
+companionからも同じrunnerとHTTP scriptで結果を確認できる構成にしました。
+
+入口は[README-ja](../README-ja.md)、[`sdd-tdd`](../.github/skills/sdd-tdd/SKILL.md)、
 [ワークフロー](../.github/skills/sdd-tdd/references/workflow.md)、
 [インタビュー](../.github/skills/sdd-tdd/references/interview.md)、
 [検証](../.github/skills/sdd-tdd/references/verification.md)です。
-公開版の説明は導入した`node_modules/musubix7`と配置先でも確認できます。
-Gitの`main`文書と公開packageの内容が常に同じとは限らないため、版と根拠を分けて読んでください。
+Git文書とnpm公開物は同じ配布ではありません。
+導入先の`node_modules/musubix7`と配置したSkillも読み、実際の版・根拠・未確認を分けて開発してください。
