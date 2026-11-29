@@ -28,8 +28,7 @@
 
 ## 開発の考え方と全体像
 
-**SDDはSpec Driven Development（仕様駆動開発）、
-TDDはTest Driven Development（テスト駆動開発）**です。
+**SDDはSpec Driven Development（仕様駆動開発）、TDDはTest Driven Development（テスト駆動開発）** です。
 このガイドでは、SDDで意図と成功条件を揃え、TDDで対応する挙動を確かめます。
 
 ### Vibe Codingとの違い
