@@ -6,6 +6,23 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
+## 0.1.5 - Unreleased
+
+Preparation for [#36](https://github.com/nahisaho/musubix7/issues/36).
+As checked on **2026-11-29**, npm `latest` remains **0.1.4**; exact 0.1.5
+metadata and the remote `v0.1.5` tag are absent. No publication is authorized here.
+
+- Added shared Japanese Markdown bold-spacing guidance to `technical-writing`
+  write/review: one outside ASCII space beside Japanese prose, boundary examples,
+  protected text and minimal suggestions, without claiming a GiNZA grammar verdict
+  ([#35](https://github.com/nahisaho/musubix7/issues/35)).
+- Prepared version 0.1.5 and bilingual release documentation, preserving the
+  existing CLI, three Skills, optional dependencies and 27-file MIT distribution.
+  GiNZA, Orca handoff and Windows corrections are inherited, not new features.
+- Since the immutable `v0.1.4` source, Git-only changes also added the Japanese
+  AI coding guide and shopping-site example. They are not bundled in npm;
+  the READMEs link to the guide on GitHub.
+
 ## [0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4) - 2026-11-28
 
 Manually published by the owner to npm at **04:56:12.148Z** (**13:56:12.148 JST**).

@@ -1,5 +1,17 @@
 # 引継ぎ
 
+## item70: v0.1.5公開準備（#36）
+
+- 所有者がmain統合/pushと0.1.5の準備を承認。正本はnpm-publishのPUB-PREPARE-015、
+  太字規約はtechnical-writingのREQ-TW-08（#35、`65a97e5`）。旧履歴とowner編集は保全する。
+- 0.1.5はUnreleased候補。2026-11-29のpublic registry確認ではlatest 0.1.4、
+  exact 0.1.5のmetadataとremote tagは存在しない。npm公開/tag/GitHub Releaseは別承認待ち。
+- 最終commitの実tgz、全entry/commit bytes/MIT検証、同一archiveのoffline隔離導入、
+  両host全Skill配置と再実行無書込、main/source SHAと実行・再利用・未実施の結果は
+  Git外のitem70納品receiptへ記録する。今回の文書更新に人工Redや新testは追加しない。
+- 不変runtime/GiNZA/nativeの根拠は出典付き再利用であり今回の実行ではない。
+  公開や自動follow-upは行わず、item70/#36の最終受入・Closeはcoordinatorに委ねる。
+
 ## item17 revision3: 明示指示時だけの限定refactor（#18）
 
 - 所有者item17 e282の「指示により、リファクタリングも実行できるようにします。」で範囲確定。下記revision2の保留は当時の状態として維持する。共通部分 `17defc0` の上へ、唯一の正本へREQ-ECR-04を追加・実装前AI承認し、Skill/READMEへ明示opt-inの限定refactor契約だけを追加した。

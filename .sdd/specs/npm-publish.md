@@ -144,3 +144,28 @@ runtime/実GiNZA根拠は不変入力を照合して再利用し、candidateで�
 Windows受入83003daの55pass/7能力別skipは履歴であり、この候補のnative実行ではない。
 main統合/push、新tag、npm/GitHub Release公開、Actions dispatchは今回許可に含まない。
 衝突するowner編集やimmutable 0.1.4版を検知した場合は停止してcoordinatorへ報告する。
+
+## 変更 PUB-PREPARE-015（Issue #36 / item70、2026-11-29、AI承認）
+
+所有者の「mainにプッシュして、v0.1.5としてリリースする準備」を根拠に、
+公開main `4f0f1a4a7ea5ca70332e574bc7098dc0d98ad193` を祖先に持つ
+承認済み候補 `65a97e568bf79348f31a78cf0860ef639f65d196` の太字共通規約を統合する。
+Issue #35の完成済み変更と今回の公開準備を分け、過去の仕様・Done・tag・npm版を保全する。
+
+| REQ | 今回の観測可能な受入 | 検証 |
+|---|---|---|
+| REQ-PREP-015-01 | exact 0.1.5のregistry metadataとremote tagが存在しないことを先に確認する。候補0.1.5/Unreleasedと実latest 0.1.4を英日で区別し、installは@latestのまま | public registry/tag確認、既存skills文書/command検査、意味レビュー |
+| REQ-PREP-015-02 | 0.1.4以後の変更だけを記す。write/review共通の日本語太字規約とGit限定ガイドを区別し、既存CLI/3Skill/GiNZA/Windows修正を新機能扱いしない | v0.1.4 source比較、既存太字契約test |
+| REQ-PREP-015-03 | 最終commitから単一tgzを作り、既存27-entry allowlist・全bytes・CLI/3Skill/root+Skill MIT/英日READMEをcommit blobまで照合する | TEST-PUB-ARCHIVE、check-package、commit blob照合 |
+| REQ-PREP-015-04 | 同一tgzをscripts無効・offline・専用cacheで隔離導入し、local binで両host全Skill bytesと再実行無書込を確認する | 既存npm-init/skills検査、実archive install/init、mtime/inode/bytes照合 |
+| REQ-PREP-015-05 | 清潔な実mainへ同じ小branchを安全FFし通常pushする。mainの非競合前進を保ち、競合するowner編集では停止する | main/remote/source SHA一致、clean確認 |
+| REQ-PREP-015-06 | tgz/SHA256SUMS/日本語手動公開手順/receipt/entry検証を永続Git外へ保存する。checksum成功&&exact archiveの公開commandは別承認後に限る | 納品照合、coordinator受入 |
+
+最小設計（AI承認）: 標準npm versionをtag/script/lock生成なしで使い、
+versionと直接関係する英日文書だけを更新する。配布外ガイドへのREADME参照はGit URLとする。
+runtime/API/DB/依存/allowlist変更なし。文書・metadata変更に人工Redや新testは追加しない。
+既存焦点package/technical-writing/init/英日検査を使い、全suite/GiNZA/OS matrixは実行しない。
+不変runtime/GiNZA/native根拠は出典付きで再利用し、この候補の実行とは称さない。
+main統合/pushだけが今回許可され、npm publish/tag作成/GitHub Release公開/
+Actions dispatch/認証変更は別承認が必要。元所有者checkoutは変更しない。
+新規版collisionなら次版を推測せず停止し、Issue #36/item70の完了受入はcoordinatorへ委ねる。

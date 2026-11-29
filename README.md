@@ -7,18 +7,19 @@ English | [日本語](README-ja.md)
 
 [Changelog (Git source)](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG.md)
 
-[Hands-on AI coding guide (Japanese)](docs/ai-coding-guide-ja.md) — Build a shopping site with compound pricing, inventory and orders, from requirements through Red/Green, HTTP/browser checks, and completion records.
+[Hands-on AI coding guide (Japanese, Git source)](https://github.com/nahisaho/musubix7/blob/main/docs/ai-coding-guide-ja.md) — Build a shopping site with compound pricing, inventory and orders, from requirements through Red/Green, HTTP/browser checks, and completion records.
 
-**0.1.4 is published on npm and is `latest` as checked on 2026-11-28.**
-This change updates the package version and bilingual release documentation;
-the three Skills, optional Orca handoff, GiNZA helper and Windows corrections
-already exist in the source baseline, not as new 0.1.4 features.
-The released 27-file package includes the CLI, complete Skills, optional
+**0.1.5 is an Unreleased candidate; npm `latest` is still 0.1.4 as checked on 2026-11-29.**
+The candidate adds shared Japanese Markdown bold-spacing guidance for
+`technical-writing` write/review and updates bilingual release documentation.
+The CLI, three Skills, optional Orca handoff, GiNZA helper and Windows
+corrections already existed in 0.1.4; they are not new 0.1.5 features.
+The unchanged 27-file distribution includes the CLI, complete Skills, optional
 Python requirements/notices, bilingual READMEs and MIT licenses. Changelogs,
 development evidence, Python environments and models are not bundled.
-The registry archive matches the verified archive and immutable `v0.1.4` source
-byte for byte. Its READMEs retain preparation-time wording; this Git documentation
-follow-up records the confirmed publication without moving the source tag.
+The published 0.1.4 registry archive matches its verified archive and immutable
+`v0.1.4` source byte for byte, not this candidate. Its READMEs retain preparation-time
+wording. No 0.1.5 npm publication, source tag or GitHub Release has been created.
 
 musubix7 is a **process harness** connecting requirements, specifications, planning,
 tests, and completion checks. It is not a model or an agent runtime. Your host CLI
@@ -67,14 +68,14 @@ If you change the checkout location, update all three paths. Keep the printed
 source commit for reference, and run the final command from the target root too.
 **Git `main` contains the writing Skill and the source documentation below.
 Git source and npm publication are separate: the published 0.1.4 archive matches
-the `v0.1.4` source tag, not later documentation changes on `main`. Use the checked source's local
+the `v0.1.4` source tag, not the 0.1.5 candidate or later Git-only changes on `main`. Use the checked source's local
 `bin/musubix.mjs` when installing from that source.**
 
 ### Install with npm (recommended)
 
 [npm 0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4) was manually published by the owner on
 **2026-11-28 at 04:56:12.148 UTC** (**13:56:12.148 JST**).
-As checked on **2026-11-28**, npm `latest` is **0.1.4**, and the
+As checked on **2026-11-29**, npm `latest` is **0.1.4**, and the
 [`v0.1.4` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.4) exists.
 A separate GitHub Release has not been published for this tag.
 The registry archive and all 27 files match the verified archive and tagged
@@ -352,8 +353,8 @@ native host sessions are different evidence levels.
 | Observed installation | Earlier local-tarball installation was checked on Linux / Node.js 24, not every OS or the Node.js 22 minimum. |
 | Historical SDD/TDD sessions | Linux Copilot and Claude Code records cover discovery/loading and actual assertion Red to the same test Green for new and continued development. This is not a fresh verification of every latest native trigger. |
 | Observed ECR | Explicit reading and manual application through Copilot ACP covered documentation, explicitly requested refactoring, and stopping on a failed baseline. Latest native automatic triggers, Claude execution, and all-OS execution remain unverified. |
-| Writing Skill evidence | Earlier Linux focused tests, isolated real GiNZA/model execution and both-directory placement are recorded in the [0.1.3 preparation receipt](https://github.com/nahisaho/musubix7/blob/179c582cca3ce1d9cf2a3a365af4f9aad23e73dd/artifacts/technical-writing-v013/report.md). Real-model evidence is reused for unchanged helper/requirements inputs, not rerun for 0.1.4. This is not native automatic-trigger or full host/model/OS verification. |
-| Windows corrections | Owner-confirmed native Windows acceptance of `83003da`: 55 passed, 0 failed, 7 capability-scoped symlink skips; [#26](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370) and [#27](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402) are closed. This is historical evidence, not native execution of the 0.1.4 candidate or full host-workflow/Windows GiNZA/model verification. |
+| Writing Skill evidence | Earlier Linux focused tests, isolated real GiNZA/model execution and both-directory placement are recorded in the [0.1.3 preparation receipt](https://github.com/nahisaho/musubix7/blob/179c582cca3ce1d9cf2a3a365af4f9aad23e73dd/artifacts/technical-writing-v013/report.md). Real-model evidence is reused for unchanged helper/requirements inputs, not rerun for 0.1.5. This is not native automatic-trigger or full host/model/OS verification. |
+| Windows corrections | Owner-confirmed native Windows acceptance of `83003da`: 55 passed, 0 failed, 7 capability-scoped symlink skips; [#26](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370) and [#27](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402) are closed. This is historical evidence, not native execution of the 0.1.5 candidate or full host-workflow/Windows GiNZA/model verification. |
 | Future verification | Broader macOS/native Windows host-workflow acceptance remains pending in [existing tracker #15](https://github.com/nahisaho/musubix7/issues/15). Dedicated WSL execution is also unverified; these are not added as mandatory gates for this change. |
 
 Historical evidence and detailed limits:

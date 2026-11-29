@@ -6,6 +6,22 @@
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
+## 0.1.5 - Unreleased（未公開候補）
+
+[#36](https://github.com/nahisaho/musubix7/issues/36) の公開準備です。
+**2026-11-29** の確認時点でnpm `latest`は **0.1.4** のままで、
+exact 0.1.5のmetadataとremote `v0.1.5` tagは存在しません。今回の準備は公開承認ではありません。
+
+- `technical-writing`のwrite/review共通の日本語Markdown太字spacing規約を追加。
+  日本語本文に隣接する区切りの外側の半角空白1個、境界例、保護領域、最小提案を定め、
+  GiNZAの文法判定結果とは扱いません
+  （[#35](https://github.com/nahisaho/musubix7/issues/35)）。
+- version 0.1.5と英日リリース説明を準備し、既存CLI、3つのSkill、
+  optional依存、27ファイルのMIT配布を維持。GiNZA、Orca handoff、Windows修正は
+  継承したものであり、新機能ではありません。
+- 不変の`v0.1.4` source以後、Git限定で日本語AI Codingガイドとショッピングサイト例も
+  追加されています。npmには同梱せず、READMEからGitHubのガイドへ参照します。
+
 ## [0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4) - 2026-11-28
 
 所有者が手動でnpmへ公開した時刻は**04:56:12.148Z**（**日本時間13:56:12.148**）です。
