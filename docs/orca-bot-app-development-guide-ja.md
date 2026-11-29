@@ -291,7 +291,7 @@ Botへの依頼時は「この依頼の作業workspaceと、Gitを使うなら�
 この手順書を改訂したworkspaceの実パスは、次のとおりです。 **実演環境の歴史的なパス例** で、読者の操作対象ではありません。
 
 ```text
-/home/nahisaho/orca/workspaces/musubix7/orca-bot-app-guide
+/home/<user>/orca/workspaces/musubix7/orca-bot-app-guide
 ```
 
 ここではmusubix7 projectの下に、手順書用のorca-bot-app-guideという作業場所を用意し、
