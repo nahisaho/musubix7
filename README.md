@@ -26,8 +26,10 @@ requirements/notices, bilingual READMEs and MIT licenses. Changelogs, developmen
 evidence, Python environments and models are not bundled. Later Git-only changes on
 `main` are not in the 0.1.5 archive.
 
-**0.1.6 candidate (Unreleased): EARS-format requirements.** This is separate from the
-published 0.1.5. `sdd-tdd` now guides writing each requirement in `.sdd/specs/<feature>.md`
+**0.1.6 candidate (Unreleased): EARS-format requirements.** 0.1.6 is an Unreleased candidate;
+npm `latest` is still 0.1.5 as checked on 2026-11-29 (UTC). This section is separate from the
+published 0.1.5 facts above, and no 0.1.6 tag, npm publication or GitHub Release exists.
+The 0.1.6 content is: `sdd-tdd` now guides writing each requirement in `.sdd/specs/<feature>.md`
 in EARS form (ubiquitous, event-driven, state-driven, unwanted-behaviour, optional-feature and
 combined patterns; Japanese phrasing is guidance, not a standardized grammar), one requirement
 per REQ ID, with the table `REQ ID | EARS requirement | acceptance condition and counterexample | test`.
@@ -36,6 +38,10 @@ remain required. `existing-code-requirements` may describe current observed beha
 without merging facts, inferred intent, unknowns and requested future changes. The change is
 Skill text only: musubix7 does not mechanically validate EARS syntax, and EARS-shaped does not
 mean complete or correct. Not yet released or verified with real host runs.
+Compared with the 0.1.5 archive, only these shipped files differ: the `sdd-tdd` `SKILL.md`,
+`references/interview.md` and `references/workflow.md`, the `existing-code-requirements`
+`SKILL.md`, both READMEs and `package.json`. The Orca Bot guide and `examples/` are Git-only
+and not in the archive.
 
 musubix7 is a **process harness** connecting requirements, specifications, planning,
 tests, and completion checks. It is not a model or an agent runtime. Your host CLI

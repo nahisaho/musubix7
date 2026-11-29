@@ -8,8 +8,9 @@
 
 ## 0.1.6候補 - Unreleased（未公開候補）
 
-所有者依頼 [#37](https://github.com/nahisaho/musubix7/issues/37)。公開済み0.1.5とは別です。
-`package.json`は0.1.5のまま、tag・npm公開・Releaseはありません。
+所有者依頼 [#37](https://github.com/nahisaho/musubix7/issues/37)。0.1.6はUnreleased候補で、
+npm `latest`は2026-11-29（UTC）の確認時点でまだ0.1.5です。`package.json`は0.1.6へ準備済みですが、
+tag・npm公開・GitHub Releaseは存在しません。公開済み0.1.5とは別です。
 
 - `sdd-tdd`が、EARS形の要件文（5構文と複合形、日本語対応は規格外の案内）、1要件1REQ ID、
   主語の明示、具体値、表`REQ ID | EARS要件 | 受入条件と反例 | テスト`を案内します。
@@ -18,6 +19,9 @@
   未知・要求された将来状態は分けたままです。
 - Skill文面のみで、parser・validator・CLI・gateはありません。EARS構文は機械検査せず、
   EARS形でも完全とは限りません。網羅は仕様レビューで確認します。
+- 0.1.5のarchiveと異なる同梱ファイル: `sdd-tdd`の`SKILL.md`・`references/interview.md`・
+  `references/workflow.md`、`existing-code-requirements`の`SKILL.md`、英日README、`package.json`。
+  Orca Botガイドと`examples/`はGit限定でarchiveに含まず、許可リストは27 entriesのままです。
 
 ## [0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) - 2026-11-29
 

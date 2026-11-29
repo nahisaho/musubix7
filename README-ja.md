@@ -24,7 +24,9 @@ GiNZA helper、Windows修正は0.1.4に存在し、0.1.5で新規追加した機
 MITライセンスを含みます。変更履歴・開発証跡・Python環境・モデルは同梱しません。
 その後の`main`のGit限定変更は0.1.5 archiveに含みません。
 
-**0.1.6候補（Unreleased）: EARS書式の要件定義。** 公開済みの0.1.5とは別です。
+**0.1.6候補（Unreleased）: EARS書式の要件定義。** 0.1.6はUnreleased候補で、
+npm `latest`は2026-11-29（UTC）の確認時点でまだ0.1.5です。公開済み0.1.5の事実とは別であり、
+0.1.6のtag・npm公開・GitHub Releaseは存在しません。0.1.6の内容は次のとおりです。
 `sdd-tdd`は`.sdd/specs/<feature>.md`の要件を、1要件1REQ IDのEARS形（常時・イベント駆動・
 状態駆動・異常系・オプション、複合形）で書くよう案内し、表は
 `REQ ID | EARS要件 | 受入条件と反例 | テスト`にします。日本語の対応表現は案内であり、
@@ -32,6 +34,9 @@ MITライセンスを含みます。変更履歴・開発証跡・Python環境�
 引き続き必要です。`existing-code-requirements`は現状の観測挙動をEARSで書けますが、観測事実・
 推定意図・未知・要求された将来状態は混同しません。変更はSkill文面のみで、EARS構文の機械検査は
 ありません。EARSの形をしていても完全・正しいとは限りません。未公開で、実際のホスト実行による検証もしていません。
+0.1.5のarchiveと比べて同梱ファイルで異なるのは、`sdd-tdd`の`SKILL.md`・
+`references/interview.md`・`references/workflow.md`、`existing-code-requirements`の`SKILL.md`、
+英日README、`package.json`だけです。Orca Botガイドと`examples/`はGit限定でarchiveに含みません。
 
 musubix7は、要件の確認、仕様、計画、テスト、完了判断をつなぐ**プロセスハーネス**です。
 独自のモデルやエージェント実行基盤ではありません。コーディング、テスト実行、計画、承認操作は

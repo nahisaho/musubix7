@@ -8,8 +8,10 @@ GitHub Release, not commit dates.
 
 ## 0.1.6 candidate - Unreleased
 
-Owner request [#37](https://github.com/nahisaho/musubix7/issues/37); separate from
-published 0.1.5. `package.json` stays 0.1.5; no tag, npm publication or Release.
+Owner request [#37](https://github.com/nahisaho/musubix7/issues/37). 0.1.6 is an Unreleased
+candidate; npm `latest` is still 0.1.5 as checked on 2026-11-29 (UTC). `package.json` is
+prepared as 0.1.6, but no tag, npm publication or GitHub Release exists. Separate from
+published 0.1.5.
 
 - `sdd-tdd` guides EARS-form requirement sentences (five patterns plus combinations,
   Japanese mapping as non-standard guidance), one requirement per REQ ID, explicit
@@ -19,6 +21,10 @@ published 0.1.5. `package.json` stays 0.1.5; no tag, npm publication or Release.
   keeping facts, inferred intent, unknowns and requested future states separate.
 - Skill text only: no parser, validator, CLI or gate. EARS syntax is not mechanically
   validated and EARS-shaped does not mean complete; completeness is a spec-review check.
+- Shipped files that differ from the 0.1.5 archive: `sdd-tdd` `SKILL.md`,
+  `references/interview.md`, `references/workflow.md`; `existing-code-requirements`
+  `SKILL.md`; both READMEs; `package.json`. The Orca Bot guide and `examples/` are Git-only
+  and not in the archive; the allowlist stays 27 entries.
 
 ## [0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) - 2026-11-29
 
