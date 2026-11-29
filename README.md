@@ -7,6 +7,8 @@ English | [日本語](README-ja.md)
 
 [Changelog (Git source)](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG.md)
 
+[Hands-on AI coding guide (Japanese)](docs/ai-coding-guide-ja.md) — Build a persistent TODO CLI from requirements through Red/Green, execution, and completion records.
+
 **0.1.4 is published on npm and is `latest` as checked on 2026-11-28.**
 This change updates the package version and bilingual release documentation;
 the three Skills, optional Orca handoff, GiNZA helper and Windows corrections
