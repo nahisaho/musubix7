@@ -28,6 +28,19 @@ function verifySkill(dir, name = 'sdd-tdd', hasReferences = true) {
 
 test('REQ-INIT-006: メタデータと相対参照が有効', () => verifySkill(skill));
 
+test('Issue #37: Skills require EARS requirement sentences and disclaim mechanical validation', () => {
+  const sdd = readFileSync(join(skill, 'SKILL.md'), 'utf8');
+  const interview = readFileSync(join(skill, 'references/interview.md'), 'utf8');
+  assert.match(sdd, /1要件1ID.*EARS/);
+  assert.match(interview, /REQ ID \| EARS要件 \| 受入条件と反例 \| テスト/);
+  for (const pattern of ['常時', 'イベント駆動', '状態駆動', '異常系', 'オプション']) assert.ok(interview.includes(pattern), pattern);
+  assert.match(interview, /規格化された文法ではない/);
+  assert.match(interview, /機械的に検査しない/);
+  const extraction = readFileSync(join(root, '.github/skills/existing-code-requirements/SKILL.md'), 'utf8');
+  assert.match(extraction, /EARS.*未知.*残す/);
+  assert.match(extraction, /推測で補わない/);
+});
+
 const extractionSkill = join(root, '.github', 'skills', 'existing-code-requirements');
 const writingSkill = join(root, '.github', 'skills', 'technical-writing');
 

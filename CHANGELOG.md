@@ -6,6 +6,20 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
+## 0.1.6 candidate - Unreleased
+
+Owner request [#37](https://github.com/nahisaho/musubix7/issues/37); separate from
+published 0.1.5. `package.json` stays 0.1.5; no tag, npm publication or Release.
+
+- `sdd-tdd` guides EARS-form requirement sentences (five patterns plus combinations,
+  Japanese mapping as non-standard guidance), one requirement per REQ ID, explicit
+  subject, concrete values, and the table `REQ ID | EARS requirement | acceptance
+  condition and counterexample | test`. Acceptance, counterexample and REQ-to-test rules are unchanged.
+- `existing-code-requirements` may use EARS for current observed behaviour while
+  keeping facts, inferred intent, unknowns and requested future states separate.
+- Skill text only: no parser, validator, CLI or gate. EARS syntax is not mechanically
+  validated and EARS-shaped does not mean complete; completeness is a spec-review check.
+
 ## 0.1.5 - Unreleased
 
 Preparation for [#36](https://github.com/nahisaho/musubix7/issues/36).

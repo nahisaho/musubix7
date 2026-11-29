@@ -6,6 +6,19 @@
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
+## 0.1.6候補 - Unreleased（未公開候補）
+
+所有者依頼 [#37](https://github.com/nahisaho/musubix7/issues/37)。公開済み0.1.5とは別です。
+`package.json`は0.1.5のまま、tag・npm公開・Releaseはありません。
+
+- `sdd-tdd`が、EARS形の要件文（5構文と複合形、日本語対応は規格外の案内）、1要件1REQ ID、
+  主語の明示、具体値、表`REQ ID | EARS要件 | 受入条件と反例 | テスト`を案内します。
+  受入条件・反例・REQ→テスト対応の規則は変更ありません。
+- `existing-code-requirements`は現状の観測挙動をEARSで書けますが、観測事実・推定意図・
+  未知・要求された将来状態は分けたままです。
+- Skill文面のみで、parser・validator・CLI・gateはありません。EARS構文は機械検査せず、
+  EARS形でも完全とは限りません。網羅は仕様レビューで確認します。
+
 ## 0.1.5 - Unreleased（未公開候補）
 
 [#36](https://github.com/nahisaho/musubix7/issues/36) の公開準備です。

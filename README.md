@@ -26,6 +26,17 @@ wording. The separately authorized
 identifies the prepared source, not an npm publication or GitHub Release.
 0.1.5 remains unpublished on npm; the owner will publish manually.
 
+**0.1.6 candidate (Unreleased): EARS-format requirements.** This is separate from the
+published 0.1.5. `sdd-tdd` now guides writing each requirement in `.sdd/specs/<feature>.md`
+in EARS form (ubiquitous, event-driven, state-driven, unwanted-behaviour, optional-feature and
+combined patterns; Japanese phrasing is guidance, not a standardized grammar), one requirement
+per REQ ID, with the table `REQ ID | EARS requirement | acceptance condition and counterexample | test`.
+EARS only shapes the sentence; acceptance conditions, counterexamples and REQ-to-test mapping
+remain required. `existing-code-requirements` may describe current observed behaviour in EARS
+without merging facts, inferred intent, unknowns and requested future changes. The change is
+Skill text only: musubix7 does not mechanically validate EARS syntax, and EARS-shaped does not
+mean complete or correct. Not yet released or verified with real host runs.
+
 musubix7 is a **process harness** connecting requirements, specifications, planning,
 tests, and completion checks. It is not a model or an agent runtime. Your host CLI
 performs the coding, test execution, planning, and approval operations.
@@ -147,7 +158,7 @@ successful execution of the process.
 Explicitly request `sdd-tdd` and start with one small feature.
 
 1. Clarify the goal, success conditions, and exclusions; resolve only unknowns that affect decisions.
-2. Write the single specification in `.sdd/specs/<feature>.md`, with acceptance criteria, examples/counterexamples, stable REQ IDs, and test mappings.
+2. Write the single specification in `.sdd/specs/<feature>.md`, with EARS-form requirements (0.1.6 candidate), acceptance criteria, examples/counterexamples, stable REQ IDs, and test mappings.
 3. Use the host's planning facilities for dependencies and completion criteria, then run a meaningful failing assertion: **Red**, using the project's native runner.
 4. Make **the same test Green** with minimal implementation; refactor and run affected regressions as needed.
 5. Reconcile specification, implementation, and tests; collect required checks, evidence, and review before recording Done. Failures, skips, and unperformed checks are not success.
