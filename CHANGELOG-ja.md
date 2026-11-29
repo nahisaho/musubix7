@@ -6,13 +6,31 @@
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
-## 未公開（次versionの候補、version番号は未決）
+## 0.1.7 - 2026-11-29（準備済み。npm公開・tag・GitHub Releaseは未実施）
+
+所有者依頼 [#42](https://github.com/nahisaho/musubix7/issues/42)、
+[#43](https://github.com/nahisaho/musubix7/issues/43)。この項は準備済みの状態の記録です。
+sourceは`main`へ統合済みですが、npm公開・`v0.1.7` tag・GitHub Releaseは未実施で、所有者の別承認が必要です。
+実施後にこの見出しと本文を更新します。
 
 - `sdd-tdd`に任意の補助`scripts/ears.mjs check [--strict] <spec.md>...`を追加しました。指定された
   ファイルだけを読み、`REQ ID | EARS要件 | ...`の行の文の形を5つのEARS型と複合形に照らして検査します
   （1応答・主語・曖昧語の警告）。旧形式の行は合格でなくskippedと報告します。gateではなく、EARS規格の
-  validatorでもなく、通っても完全・正しいとは限りません
-  （[#42](https://github.com/nahisaho/musubix7/issues/42)）。archiveに1ファイル増え、`musubix init`が複写します。
+  validatorでもなく、通っても完全・正しいとは限りません。日本語の検査は`references/interview.md`の
+  非規格の対応表現だけを根拠にした経験則です
+  （[#42](https://github.com/nahisaho/musubix7/issues/42)）。
+- リリース準備（[#43](https://github.com/nahisaho/musubix7/issues/43)）: `package.json`を0.1.7にし、
+  archiveに入る`README.md` / `README-ja.md`を、0.1.7の公開前後で真偽が変わる記述がないように書き直しました
+  （registryの状態は`npm view musubix7 dist-tags`に委ね、0.1.6・0.1.5は日付付きの履歴として残します）。
+  そのため公開後にREADMEを訂正する必要はありません。
+- 実際の0.1.6 archiveとの同梱ファイルの差（entryごとに比較）: 追加は
+  `.github/skills/sdd-tdd/scripts/ears.mjs`、変更は`.github/skills/sdd-tdd/SKILL.md`・
+  `references/helpers.md`・`references/interview.md`・`references/workflow.md`・`README.md`・
+  `README-ja.md`・`package.json`です。他のentry（CLI、他のSkill、`contract.mjs`、`tdd.mjs`、GiNZA helper、
+  ライセンス）は0.1.6とバイト一致です。
+- 準備済みarchive`musubix7-0.1.7.tgz`: 66,577 bytes、28 entries（0.1.6は27）、SHA256
+  `634cfa542e7ad6da626c82161ba75c7dfaa81d0825de2b9c6f54da6681930f10`。Git限定の変更（`docs/`、`examples/`、test、変更履歴）はarchiveに含まれません。
+- 未実施: EARS形検査の実host（Copilot/Claude）での実行、Node 22での実行、OS matrix、GiNZAの再実行。
 
 ## 0.1.6 - 2026-11-29（tag・GitHub Release作成済み・npm公開済み）
 

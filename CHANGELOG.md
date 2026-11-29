@@ -6,15 +6,32 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
-## Unreleased (candidate for the next version; no version number chosen)
+## 0.1.7 - 2026-11-29 (prepared; npm publication, tag and GitHub Release pending)
+
+Owner requests [#42](https://github.com/nahisaho/musubix7/issues/42) and
+[#43](https://github.com/nahisaho/musubix7/issues/43). This entry records a prepared state: the
+source is integrated into `main`, but npm publication, the `v0.1.7` tag and the GitHub Release have
+not been done and need separate owner approval. Update this heading and text after they happen.
 
 - Added the optional `sdd-tdd` helper `scripts/ears.mjs check [--strict] <spec.md>...`: it
   reads only the given files and checks the sentence form of `REQ ID | EARS requirement | ...`
   rows against the five EARS patterns and the combined form (one response, subject,
   ambiguous-word warnings); old-format rows are reported as skipped, not passed. It is not a
-  gate and not an EARS standard validator; passing does not mean complete or correct
-  ([#42](https://github.com/nahisaho/musubix7/issues/42)). One more file ships in the archive and
-  is copied by `musubix init`.
+  gate and not an EARS standard validator; passing does not mean complete or correct. The
+  Japanese check is a heuristic based only on the non-standard mapping in `references/interview.md`
+  ([#42](https://github.com/nahisaho/musubix7/issues/42)).
+- Release preparation ([#43](https://github.com/nahisaho/musubix7/issues/43)): `package.json` is
+  0.1.7, and the archive-bound `README.md` / `README-ja.md` were rewritten so that no statement
+  changes truth when 0.1.7 is published (registry state is left to `npm view musubix7 dist-tags`;
+  0.1.6 and 0.1.5 remain as dated history). Therefore no README correction is needed after publication.
+- Shipped-file differences from the real 0.1.6 archive (compared entry by entry): added
+  `.github/skills/sdd-tdd/scripts/ears.mjs`; changed `.github/skills/sdd-tdd/SKILL.md`,
+  `references/helpers.md`, `references/interview.md`, `references/workflow.md`, `README.md`,
+  `README-ja.md` and `package.json`. All other entries (CLI, other Skills, `contract.mjs`,
+  `tdd.mjs`, GiNZA helper, licenses) are byte-identical to 0.1.6.
+- Prepared archive `musubix7-0.1.7.tgz`: 66,577 bytes, 28 entries (27 in 0.1.6), SHA256
+  `634cfa542e7ad6da626c82161ba75c7dfaa81d0825de2b9c6f54da6681930f10`. Git-only changes (`docs/`, `examples/`, tests, changelogs) are not in the archive.
+- Not done: real-host (Copilot/Claude) runs of the EARS check, Node 22 run, OS matrix, GiNZA rerun.
 
 ## 0.1.6 - 2026-11-29 (tag, GitHub Release and npm published)
 
