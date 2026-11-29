@@ -19,14 +19,15 @@
 - Skill文面のみで、parser・validator・CLI・gateはありません。EARS構文は機械検査せず、
   EARS形でも完全とは限りません。網羅は仕様レビューで確認します。
 
-## 0.1.5 - Unreleased（未公開候補）
+## [0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) - 2026-11-29
 
-[#36](https://github.com/nahisaho/musubix7/issues/36) の公開準備です。
-**2026-11-29** の確認時点でnpm `latest`は **0.1.4** のままで、
-exact 0.1.5のmetadataは存在しません。準備開始時にはremote `v0.1.5` tagも存在しませんでした。
-所有者が別途承認した [`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) は
-検証済みの最終sourceを示します。npm公開は所有者の手動操作に委ね、
-GitHub Release公開は今回承認されていません。
+[#36](https://github.com/nahisaho/musubix7/issues/36) として**05:07:25.703Z UTC**
+（**日本時間14:07**）にnpmへ公開。`npm view`で`latest`とdist-tagsが**0.1.5**であることを確認。
+registry archive（58,445 bytes、27 entries、SHA256
+`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`）は
+準備済みarchiveとバイト単位で一致します。
+[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) は
+`04cc365e521f8b0af3eb625c99c45c26725c3583`を指します。GitHub Releaseは作成していません。
 
 - `technical-writing`のwrite/review共通の日本語Markdown太字spacing規約を追加。
   日本語本文に隣接する区切りの外側の半角空白1個、境界例、保護領域、最小提案を定め、

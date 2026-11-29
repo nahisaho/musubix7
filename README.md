@@ -9,22 +9,22 @@ English | [日本語](README-ja.md)
 
 [Hands-on AI coding guide (Japanese, Git source)](https://github.com/nahisaho/musubix7/blob/main/docs/ai-coding-guide-ja.md) — Build a shopping site with compound pricing, inventory and orders, from requirements through Red/Green, HTTP/browser checks, and completion records.
 
-[Orca Bot application development guide (Japanese)](docs/orca-bot-app-development-guide-ja.md) — Start with Bot advantages, disadvantages, and selection criteria, then develop a local task board through requests, specifications, TDD, acceptance, and a follow-up change. The comparison uses a separate direct Copilot CLI run launched by the Bot worker.
+[Orca Bot application development guide (Japanese, Git source)](https://github.com/nahisaho/musubix7/blob/main/docs/orca-bot-app-development-guide-ja.md) — Start with Bot advantages, disadvantages, and selection criteria, then develop a local task board through requests, specifications, TDD, acceptance, and a follow-up change. The comparison uses a separate direct Copilot CLI run launched by the Bot worker.
 
-**0.1.5 is an Unreleased candidate; npm `latest` is still 0.1.4 as checked on 2026-11-29.**
-The candidate adds shared Japanese Markdown bold-spacing guidance for
-`technical-writing` write/review and updates bilingual release documentation.
-The CLI, three Skills, optional Orca handoff, GiNZA helper and Windows
-corrections already existed in 0.1.4; they are not new 0.1.5 features.
-The unchanged 27-file distribution includes the CLI, complete Skills, optional
-Python requirements/notices, bilingual READMEs and MIT licenses. Changelogs,
-development evidence, Python environments and models are not bundled.
-The published 0.1.4 registry archive matches its verified archive and immutable
-`v0.1.4` source byte for byte, not this candidate. Its READMEs retain preparation-time
-wording. The separately authorized
-[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5)
-identifies the prepared source, not an npm publication or GitHub Release.
-0.1.5 remains unpublished on npm; the owner will publish manually.
+**0.1.5 is published on npm (2026-11-29T05:07:25.703Z UTC, 14:07 JST); registry `latest` and dist-tags are 0.1.5.**
+It adds shared Japanese Markdown bold-spacing guidance for `technical-writing`
+write/review and updates bilingual release documentation. The CLI, three Skills,
+optional Orca handoff, GiNZA helper and Windows corrections already existed in 0.1.4;
+they are not new 0.1.5 features.
+The published 0.1.5 archive (58,445 bytes, 27 entries, SHA256
+`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`) matches the
+prepared archive byte for byte. The
+[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) points to
+`04cc365e521f8b0af3eb625c99c45c26725c3583`. No GitHub Release has been created.
+The 27-file distribution includes the CLI, complete Skills, optional Python
+requirements/notices, bilingual READMEs and MIT licenses. Changelogs, development
+evidence, Python environments and models are not bundled. Later Git-only changes on
+`main` are not in the 0.1.5 archive.
 
 **0.1.6 candidate (Unreleased): EARS-format requirements.** This is separate from the
 published 0.1.5. `sdd-tdd` now guides writing each requirement in `.sdd/specs/<feature>.md`
@@ -83,19 +83,20 @@ node ../musubix7-skills/bin/musubix.mjs init
 If you change the checkout location, update all three paths. Keep the printed
 source commit for reference, and run the final command from the target root too.
 **Git `main` contains the writing Skill and the source documentation below.
-Git source and npm publication are separate: the published 0.1.4 archive matches
-the `v0.1.4` source tag, not the 0.1.5 candidate or later Git-only changes on `main`. Use the checked source's local
+Git source and npm publication are separate: the published 0.1.5 archive matches
+the `v0.1.5` source tag, not later Git-only changes on `main`. Use the checked source's local
 `bin/musubix.mjs` when installing from that source.**
 
 ### Install with npm (recommended)
 
-[npm 0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4) was manually published by the owner on
-**2026-11-28 at 04:56:12.148 UTC** (**13:56:12.148 JST**).
-As checked on **2026-11-29**, npm `latest` is **0.1.4**, and the
-[`v0.1.4` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.4) exists.
-A separate GitHub Release has not been published for this tag.
-The registry archive and all 27 files match the verified archive and tagged
-source `d143ee1b35db199f3036534ff69905f2f2e1de02`; later Git documentation is separate.
+[npm 0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) was published on
+**2026-11-29 at 05:07:25.703 UTC** (**14:07 JST**).
+As verified with `npm view`, npm `latest` is **0.1.5**, and the
+[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) exists.
+A separate GitHub Release has not been created for this tag.
+The registry archive matches the prepared archive (27 entries, SHA256
+`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`);
+later Git documentation is separate.
 Earlier 0.1.0/0.1.1 are incomplete distributions;
 do not use them for this installation.
 

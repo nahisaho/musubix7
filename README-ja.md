@@ -9,19 +9,20 @@ GitHub Copilot CLI と Claude Code で利用できます。どちらか一方の
 
 [実践記事：musubix7によるAI Codingガイド（Gitソース）](https://github.com/nahisaho/musubix7/blob/main/docs/ai-coding-guide-ja.md) — ショッピングサイトの複合料金・在庫・注文を実際に作り、要件定義からRed→Green、HTTP・ブラウザ確認、完了記録までを再現します。
 
-[Orca Bot経由のアプリ開発手順（日本語）](docs/orca-bot-app-development-guide-ja.md) — 最初にBotのメリット・デメリットと選び方を説明し、ローカルタスクボードの依頼・SDD/TDD・受入・継続変更へ進みます。比較対象はBot workerが起動した別の直接Copilot CLI実行です。
+[Orca Bot経由のアプリ開発手順（日本語、Gitソース）](https://github.com/nahisaho/musubix7/blob/main/docs/orca-bot-app-development-guide-ja.md) — 最初にBotのメリット・デメリットと選び方を説明し、ローカルタスクボードの依頼・SDD/TDD・受入・継続変更へ進みます。比較対象はBot workerが起動した別の直接Copilot CLI実行です。
 
-**0.1.5は未公開候補（Unreleased）です。2026-11-29の確認時点でnpm `latest`は0.1.4です。**
-候補には`technical-writing`のwrite/review共通の日本語Markdown太字spacing規約と、
+**0.1.5はnpmに公開済みです（2026-11-29T05:07:25.703Z UTC、日本時間14:07）。registryの`latest`とdist-tagsは0.1.5です。**
+`technical-writing`のwrite/review共通の日本語Markdown太字spacing規約と、
 英日リリース説明の更新を含みます。CLI、3つのSkill、optionalのOrca handoff、
 GiNZA helper、Windows修正は0.1.4に存在し、0.1.5で新規追加した機能ではありません。
-既存の27ファイル配布はCLI、Skill全体、optional Python依存宣言・notice、英日README、
+公開済み0.1.5のarchive（58,445 bytes、27 entries、SHA256
+`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`）は
+準備済みarchiveとバイト単位で一致します。
+[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) は
+`04cc365e521f8b0af3eb625c99c45c26725c3583`を指します。GitHub Releaseは作成していません。
+27ファイル配布はCLI、Skill全体、optional Python依存宣言・notice、英日README、
 MITライセンスを含みます。変更履歴・開発証跡・Python環境・モデルは同梱しません。
-公開済み0.1.4のregistry archiveはその検証済みarchiveと不変の`v0.1.4` sourceに
-全bytesが一致しますが、今回の候補とは異なります。同梱READMEは準備時の説明を保持します。
-別途承認された [`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) は
-準備済みsourceを示し、npm公開やGitHub Release公開とは別です。
-0.1.5はnpm未公開のままで、所有者が手動公開します。
+その後の`main`のGit限定変更は0.1.5 archiveに含みません。
 
 **0.1.6候補（Unreleased）: EARS書式の要件定義。** 公開済みの0.1.5とは別です。
 `sdd-tdd`は`.sdd/specs/<feature>.md`の要件を、1要件1REQ IDのEARS形（常時・イベント駆動・
@@ -78,19 +79,20 @@ node ../musubix7-skills/bin/musubix.mjs init
 
 取得先を変更する場合は3行すべてのパスを揃えてください。表示される導入元commitを控え、
 最後のコマンドも導入先rootで実行します。**Gitのmainには文書Skillと以下のsource向け説明があります。
-Git sourceとnpm公開は別であり、公開済み0.1.4のarchiveは`v0.1.4` source tagと一致しますが、
-0.1.5候補やその後の`main`のGit限定変更は含みません。
+Git sourceとnpm公開は別であり、公開済み0.1.5のarchiveは`v0.1.5` source tagと一致しますが、
+その後の`main`のGit限定変更は含みません。
 そのsourceから導入する場合は、確認したsourceのローカルbin/musubix.mjsを使います。**
 
 ### npm でインストールする方法(推奨)
 
-[npmの0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4)は所有者が手動で
-**2026-11-28の04:56:12.148 UTC**（**日本時間13:56:12.148**）に公開しました。
-**2026-11-29** の確認時点でnpm `latest`は **0.1.4** で、
-[`v0.1.4`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.4)は存在します。
-このtagに対応するGitHub Releaseは別の公開物であり、まだ公開されていません。
-registry archiveと全27ファイルは検証済みarchiveおよびtagのsource
-`d143ee1b35db199f3036534ff69905f2f2e1de02`と一致し、その後のGit文書変更とは区別します。
+[npmの0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5)は
+**2026-11-29の05:07:25.703 UTC**（**日本時間14:07**）に公開されました。
+`npm view`で確認した時点でnpm `latest`は **0.1.5** で、
+[`v0.1.5`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.5)は存在します。
+このtagに対応するGitHub Releaseは作成していません。
+registry archiveは準備済みarchive（27 entries、SHA256
+`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`）と一致し、
+その後のGit文書変更とは区別します。
 旧0.1.0/0.1.1は不完全な配布版のため、この導入には使わないでください。
 
 公開済みのSkillを使う場合は、導入先プロジェクトrootで実行します。

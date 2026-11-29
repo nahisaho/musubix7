@@ -20,15 +20,15 @@ published 0.1.5. `package.json` stays 0.1.5; no tag, npm publication or Release.
 - Skill text only: no parser, validator, CLI or gate. EARS syntax is not mechanically
   validated and EARS-shaped does not mean complete; completeness is a spec-review check.
 
-## 0.1.5 - Unreleased
+## [0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) - 2026-11-29
 
-Preparation for [#36](https://github.com/nahisaho/musubix7/issues/36).
-As checked on **2026-11-29**, npm `latest` remains **0.1.4**; exact 0.1.5
-metadata is absent. Before preparation, the remote `v0.1.5` tag was also absent.
-The owner separately authorized the
-[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5)
-for the verified final source. npm publication is reserved for the owner's manual
-operation; no GitHub Release publication is authorized here.
+Published to npm at **05:07:25.703Z UTC** (**14:07 JST**) for
+[#36](https://github.com/nahisaho/musubix7/issues/36). Verified with `npm view`:
+`latest` and dist-tags are **0.1.5**. The registry archive (58,445 bytes, 27 entries,
+SHA256 `2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`) matches the
+prepared archive byte for byte. The
+[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) points to
+`04cc365e521f8b0af3eb625c99c45c26725c3583`. No GitHub Release has been created.
 
 - Added shared Japanese Markdown bold-spacing guidance to `technical-writing`
   write/review: one outside ASCII space beside Japanese prose, boundary examples,
