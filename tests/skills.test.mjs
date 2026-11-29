@@ -29,6 +29,44 @@ function verifySkill(dir, name = 'sdd-tdd', hasReferences = true) {
 test('REQ-INIT-006: メタデータと相対参照が有効', () => verifySkill(skill));
 
 const extractionSkill = join(root, '.github', 'skills', 'existing-code-requirements');
+const writingSkill = join(root, '.github', 'skills', 'technical-writing');
+
+// SDD-TEST: TEST-TW-BOLD-WRITE
+test('REQ-TW-08: Japanese bold authoring defines outside ASCII spacing and boundary examples', () => {
+  verifySkill(writingSkill, 'technical-writing');
+  const entry = readFileSync(join(writingSkill, 'SKILL.md'), 'utf8');
+  const write = entry.split('## write:')[1].split('## review:')[0];
+  assert.match(write, /日本語Markdownの太字.*共通規約/);
+  for (const rule of [
+    /区切りの外側.*U\+0020.*1個/,
+    /区切りと強調する文字自体は隣接/,
+    /行頭・行末.*既存の空白・改行.*見出し・リスト/,
+    /内側.*空白.*escape.*全角空白/,
+    /renderer.*句読点/,
+    /すべてのMarkdown実装.*断定しない/,
+  ]) assert.match(entry, rule);
+  const usage = readFileSync(join(writingSkill, 'references/usage.md'), 'utf8');
+  for (const example of [
+    'これは **重要な条件** です。', 'これは**重要な条件**です。',
+    '**重要な条件** です。', 'これは **重要な条件**',
+    '# **重要な条件**', '- **重要な条件**',
+    '** 重要な条件 **', '\\*\\*重要な条件\\*\\*',
+  ]) assert.ok(usage.includes(example), `missing spacing example: ${example}`);
+});
+
+// SDD-TEST: TEST-TW-BOLD-REVIEW
+test('REQ-TW-08: review proposes minimal rendering corrections without changing protected text', () => {
+  const entry = readFileSync(join(writingSkill, 'SKILL.md'), 'utf8');
+  const review = entry.split('## review:')[1].split('## 完了')[0];
+  assert.match(review, /日本語Markdownの太字.*共通規約.*spacing.*rendering/);
+  assert.match(review, /最小修正案.*既存の指摘形式/);
+  assert.match(review, /GiNZA.*判定結果.*しない/);
+  assert.match(review, /既定は提案のみ.*明示的な編集指示/);
+  for (const protectedScope of [
+    'inline/fenced code', '原文どおりの引用', '識別子/URL',
+    'ユーザー指定の保護領域', '一括置換しない', '引用元の文字列を黙って変更しない',
+  ]) assert.ok(entry.includes(protectedScope), `missing protection: ${protectedScope}`);
+});
 
 // SDD-TEST: TEST-WIN-TEXT
 test('Skill frontmatter accepts LF/CRLF and still rejects malformed headers', () => {

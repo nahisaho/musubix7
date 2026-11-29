@@ -19,11 +19,24 @@
 | REQ-TW-05 | 依存欠落/モデル不在/入力不正/解析失敗は非zero・stderr診断、成功JSONなし。別モデルfallbackや外部送信なし。writeはPython不要 | TEST-TW-MISSING / TEST-TW-ERROR、コードレビュー |
 | REQ-TW-06 | v0.1.3候補。両既存Skillを保ち新Skillを両hostへ安全に追加。全target先行検査、既知baseline/編集保護、同一再実行no-opを維持 | TEST-NPM-CWD / TEST-TW-INSTALL / TEST-NPM-BASELINE、tarball init |
 | REQ-TW-07 | npm allowlist/実archive全bytesに新Skill、Python helper、optional requirements、MIT/noticeが入り、モデル/venv/pycacheは入らない。standalone Skill全体で利用可能 | TEST-PUB-ARCHIVE、最終pack guard |
+| REQ-TW-08 | item69 / Issue #35: write/reviewは日本語本文に隣接する太字の開始・終了 `**` の外側をU+0020 1個で区切り、強調する文字と区切りは隣接させる。境界・既存空白・保護領域を保全し、reviewは既存形式で最小修正を提案する | TEST-TW-BOLD-WRITE / TEST-TW-BOLD-REVIEW、Skill/usage意味レビュー |
 
 例: 自作「設定を保存することができます。」に対し、hostは「設定を保存できます。」
 を任意の簡潔化案とし、GiNZAが文法誤りと認定したとは書かない。
 反例: `timeout=30`を20へ変える、未検証APIを実在と断定する、依存なしで解析済みとする、
 inline codeを含む段落を黙って解析したことにする、原文を全件自動上書きする。
+
+### item69 / Issue #35の追補
+
+良い例は `これは **重要な条件** です。`、避ける例は `これは**重要な条件**です。`。
+rendererや句読点に依存するauthoring/rendering互換性の規約であり、すべてのMarkdown実装が
+空白なしの日本語太字を拒否するとは主張しない。内側の空白、literalへのescape、全角空白は不可。
+行頭・行末、既存空白・改行、見出し・リストの構造には余分なpadding/重複空白を加えない。
+inline/fenced code、原文どおりの引用、識別子/URL、ユーザー指定領域と既存の保護範囲は保全し、
+引用元の文字列を黙って変えない。reviewはspacingリスクを互換性/styleとして既存形式で示し、
+既定は提案のみ、明示許可時だけ限定編集・再解析する。意味や強調する文字は変更しない。
+共有Skillのガイダンスだけを変更し、parser/reformatter/linter、GiNZA/model、
+host別の複製、既存記事の一括修正、version変更や公開操作は追加しない。
 
 ## 参照調査・設計判断（AI承認）
 

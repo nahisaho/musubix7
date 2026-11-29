@@ -51,6 +51,32 @@ omits some prose; `protected_ranges` is a coverage limit, not a clean bill.
 Unclosed/extension-specific markup may not be recognized: inspect it manually.
 The helper never writes the original and produces evidence, not corrections.
 
+## Japanese Markdown bold / 日本語Markdownの太字
+
+writeは日本語本文と太字の `**` の外側を半角空白（ASCII、U+0020）1個で区切る。
+reviewは同じ規約に照らし、位置/引用・種別・理由・最小修正案・採用/保留理由を
+既存の形式で提案する。これはrendererや句読点による強調の解釈差に備える
+authoring/rendering互換性の規約であり、空白なしの例がすべてのMarkdown実装で
+必ず太字にならないという主張ではない。GiNZAによる文法誤り判定とも区別する。
+
+良い例: `これは **重要な条件** です。`。
+避ける例: `これは**重要な条件**です。`。
+`** 重要な条件 **` のような内側の空白、`\*\*重要な条件\*\*` のような
+literalへのescape、全角空白への置換はしない。強調する文字と意味は変えない。
+以下は行頭・行末と見出し・リストの境界例であり、余分なpaddingは不要:
+
+```text
+**重要な条件** です。
+これは **重要な条件**
+# **重要な条件**
+- **重要な条件**
+```
+
+既存の空白・改行は保ち、追加空白を重ねない。inline/fenced code、原文どおりの引用、
+識別子/URL、ユーザー指定の保護領域やhelperのprotected_rangesへ一括置換しない。
+引用元の文字列は黙って変更せず、リスクがあれば原文を引用したまま理由と保留を示す。
+既定は提案のみで、明示許可された本文だけ限定編集し、編集後の再解析契約も維持する。
+
 ## Requests to either host
 
 Use `/technical-writing` or explicitly name it and confirm its SKILL.md was read.
