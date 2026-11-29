@@ -5,12 +5,15 @@
 - 所有者がmain統合/pushと0.1.5の準備を承認。正本はnpm-publishのPUB-PREPARE-015、
   太字規約はtechnical-writingのREQ-TW-08（#35、`65a97e5`）。旧履歴とowner編集は保全する。
 - 0.1.5はUnreleased候補。2026-11-29のpublic registry確認ではlatest 0.1.4、
-  exact 0.1.5のmetadataとremote tagは存在しない。npm公開/tag/GitHub Releaseは別承認待ち。
+  exact 0.1.5のmetadataは存在しない。開始時のremote tag不存在を確認後、
+  所有者の追加指示「npm公開は手動で行います。タグを作成して」で最終sourceの
+  annotated v0.1.5 tag作成・通常pushだけを別途承認。npmは所有者手動、GitHub Releaseは未承認。
 - 最終commitの実tgz、全entry/commit bytes/MIT検証、同一archiveのoffline隔離導入、
   両host全Skill配置と再実行無書込、main/source SHAと実行・再利用・未実施の結果は
   Git外のitem70納品receiptへ記録する。今回の文書更新に人工Redや新testは追加しない。
 - 不変runtime/GiNZA/nativeの根拠は出典付き再利用であり今回の実行ではない。
-  公開や自動follow-upは行わず、item70/#36の最終受入・Closeはcoordinatorに委ねる。
+  最終archiveとsource一致を確認してからtag作成する。npm/GitHub Release公開や
+  自動follow-upは行わず、item70/#36の最終受入・Closeはcoordinatorに委ねる。
 
 ## item17 revision3: 明示指示時だけの限定refactor（#18）
 

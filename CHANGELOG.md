@@ -10,7 +10,11 @@ GitHub Release, not commit dates.
 
 Preparation for [#36](https://github.com/nahisaho/musubix7/issues/36).
 As checked on **2026-11-29**, npm `latest` remains **0.1.4**; exact 0.1.5
-metadata and the remote `v0.1.5` tag are absent. No publication is authorized here.
+metadata is absent. Before preparation, the remote `v0.1.5` tag was also absent.
+The owner separately authorized the
+[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5)
+for the verified final source. npm publication is reserved for the owner's manual
+operation; no GitHub Release publication is authorized here.
 
 - Added shared Japanese Markdown bold-spacing guidance to `technical-writing`
   write/review: one outside ASCII space beside Japanese prose, boundary examples,

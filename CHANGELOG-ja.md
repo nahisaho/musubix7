@@ -10,7 +10,10 @@
 
 [#36](https://github.com/nahisaho/musubix7/issues/36) の公開準備です。
 **2026-11-29** の確認時点でnpm `latest`は **0.1.4** のままで、
-exact 0.1.5のmetadataとremote `v0.1.5` tagは存在しません。今回の準備は公開承認ではありません。
+exact 0.1.5のmetadataは存在しません。準備開始時にはremote `v0.1.5` tagも存在しませんでした。
+所有者が別途承認した [`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) は
+検証済みの最終sourceを示します。npm公開は所有者の手動操作に委ね、
+GitHub Release公開は今回承認されていません。
 
 - `technical-writing`のwrite/review共通の日本語Markdown太字spacing規約を追加。
   日本語本文に隣接する区切りの外側の半角空白1個、境界例、保護領域、最小提案を定め、

@@ -19,7 +19,10 @@ Python requirements/notices, bilingual READMEs and MIT licenses. Changelogs,
 development evidence, Python environments and models are not bundled.
 The published 0.1.4 registry archive matches its verified archive and immutable
 `v0.1.4` source byte for byte, not this candidate. Its READMEs retain preparation-time
-wording. No 0.1.5 npm publication, source tag or GitHub Release has been created.
+wording. The separately authorized
+[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5)
+identifies the prepared source, not an npm publication or GitHub Release.
+0.1.5 remains unpublished on npm; the owner will publish manually.
 
 musubix7 is a **process harness** connecting requirements, specifications, planning,
 tests, and completion checks. It is not a model or an agent runtime. Your host CLI

@@ -169,3 +169,14 @@ runtime/API/DB/依存/allowlist変更なし。文書・metadata変更に人工Re
 main統合/pushだけが今回許可され、npm publish/tag作成/GitHub Release公開/
 Actions dispatch/認証変更は別承認が必要。元所有者checkoutは変更しない。
 新規版collisionなら次版を推測せず停止し、Issue #36/item70の完了受入はcoordinatorへ委ねる。
+
+### PUB-PREPARE-015追加承認（2026-11-29）
+
+coordinatorからの所有者最新指示「npm公開は手動で行います。タグを作成して」
+（mail `msg_9e8959a7736b`）により、上記のtag禁止だけを置換する。
+確定commitの実archiveと全bytes/両host配置/無書込再実行を確認後、
+そのsourceへannotated `v0.1.5` を作成・通常pushする（REQ-PREP-015-07）。
+既存tag collisionなら停止し、remote object/peeled SHAとGitHub APIでsource一致を確認する。
+文書は準備source/tagあり・npm未公開、latest 0.1.4を区別する。
+npm publishは所有者手動のままで実行せず、GitHub Release作成/公開・Actions dispatchも未承認。
+final receiptにはtag URL/object/source/main/archive SHAを記録する。旧仕様・旧tagは保全する。

@@ -17,7 +17,9 @@ GiNZA helper、Windows修正は0.1.4に存在し、0.1.5で新規追加した機
 MITライセンスを含みます。変更履歴・開発証跡・Python環境・モデルは同梱しません。
 公開済み0.1.4のregistry archiveはその検証済みarchiveと不変の`v0.1.4` sourceに
 全bytesが一致しますが、今回の候補とは異なります。同梱READMEは準備時の説明を保持します。
-0.1.5のnpm公開、source tag作成、GitHub Release公開は行っていません。
+別途承認された [`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) は
+準備済みsourceを示し、npm公開やGitHub Release公開とは別です。
+0.1.5はnpm未公開のままで、所有者が手動公開します。
 
 musubix7は、要件の確認、仕様、計画、テスト、完了判断をつなぐ**プロセスハーネス**です。
 独自のモデルやエージェント実行基盤ではありません。コーディング、テスト実行、計画、承認操作は
