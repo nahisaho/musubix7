@@ -11,7 +11,10 @@ English | [日本語](README-ja.md)
 
 [Orca Bot application development guide (Japanese, Git source)](https://github.com/nahisaho/musubix7/blob/main/docs/orca-bot-app-development-guide-ja.md) — Start with Bot advantages, disadvantages, and selection criteria, then develop a local task board through requests, specifications, TDD, acceptance, and a follow-up change. The comparison uses a separate direct Copilot CLI run launched by the Bot worker.
 
-**0.1.5 is published on npm (2026-11-29T05:07:25.703Z UTC, 14:07 JST); registry `latest` and dist-tags are 0.1.5.**
+**0.1.6 is published on npm (registry time 2026-11-29T07:36:17.843Z UTC, 16:36 JST); registry `latest` is 0.1.6 as checked on 2026-11-29 07:38 UTC.**
+See the 0.1.6 section below. The previous release, 0.1.5, is recorded here as history.
+
+**Previous release 0.1.5: published on npm (2026-11-29T05:07:25.703Z UTC, 14:07 JST); it was registry `latest` until 0.1.6 was published.**
 It adds shared Japanese Markdown bold-spacing guidance for `technical-writing`
 write/review and updates bilingual release documentation. The CLI, three Skills,
 optional Orca handoff, GiNZA helper and Windows corrections already existed in 0.1.4;
@@ -26,10 +29,18 @@ requirements/notices, bilingual READMEs and MIT licenses. Changelogs, developmen
 evidence, Python environments and models are not bundled. Later Git-only changes on
 `main` are not in the 0.1.5 archive.
 
-**0.1.6 candidate (Unreleased): EARS-format requirements.** 0.1.6 is an Unreleased candidate;
-npm `latest` is still 0.1.5 as checked on 2026-11-29 (UTC). This section is separate from the
-published 0.1.5 facts above, and no 0.1.6 tag, npm publication or GitHub Release exists.
-The 0.1.6 content is: `sdd-tdd` now guides writing each requirement in `.sdd/specs/<feature>.md`
+**0.1.6 (published): EARS-format requirements.** 0.1.6 was published on npm at
+2026-11-29T07:36:17.843Z UTC (16:36 JST), and registry `latest` is 0.1.6 as checked on
+2026-11-29 07:38 UTC. The published archive (61,190 bytes, 27 entries, SHA256
+`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`) is identical to the
+archive attached to the [GitHub Release v0.1.6](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6)
+and to the shipped files at the [`v0.1.6` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.6)
+(annotated tag; peeled commit `1a4aa4fbc8fe3464e01a0deacaf515277fe9b4fb`).
+The README bundled inside the published 0.1.6 archive (shown on the npm package page) still
+carries the pre-publication wording ("Unreleased candidate, `latest` is 0.1.5"), because the
+README ships in the archive and was not changed afterwards. The `main` README corrected here is
+Git-only and not in the 0.1.6 archive; fixing the npm page would need a new version, which is
+not planned. The 0.1.6 content is: `sdd-tdd` now guides writing each requirement in `.sdd/specs/<feature>.md`
 in EARS form (ubiquitous, event-driven, state-driven, unwanted-behaviour, optional-feature and
 combined patterns; Japanese phrasing is guidance, not a standardized grammar), one requirement
 per REQ ID, with the table `REQ ID | EARS requirement | acceptance condition and counterexample | test`.
@@ -37,7 +48,8 @@ EARS only shapes the sentence; acceptance conditions, counterexamples and REQ-to
 remain required. `existing-code-requirements` may describe current observed behaviour in EARS
 without merging facts, inferred intent, unknowns and requested future changes. The change is
 Skill text only: musubix7 does not mechanically validate EARS syntax, and EARS-shaped does not
-mean complete or correct. Not yet released or verified with real host runs.
+mean complete or correct. Published, but not verified with real host runs; the real-host
+behaviour, GiNZA and OS matrix were not rerun.
 Compared with the 0.1.5 archive, only these shipped files differ: the `sdd-tdd` `SKILL.md`,
 `references/interview.md` and `references/workflow.md`, the `existing-code-requirements`
 `SKILL.md`, both READMEs and `package.json`. The Orca Bot guide and `examples/` are Git-only
@@ -89,20 +101,24 @@ node ../musubix7-skills/bin/musubix.mjs init
 If you change the checkout location, update all three paths. Keep the printed
 source commit for reference, and run the final command from the target root too.
 **Git `main` contains the writing Skill and the source documentation below.
-Git source and npm publication are separate: the published 0.1.5 archive matches
-the `v0.1.5` source tag, not later Git-only changes on `main`. Use the checked source's local
+Git source and npm publication are separate: the published 0.1.6 archive matches
+the `v0.1.6` source tag, not later Git-only changes on `main` (0.1.5 matches `v0.1.5`). Use the checked source's local
 `bin/musubix.mjs` when installing from that source.**
 
 ### Install with npm (recommended)
 
-[npm 0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) was published on
-**2026-11-29 at 05:07:25.703 UTC** (**14:07 JST**).
-As verified with `npm view`, npm `latest` is **0.1.5**, and the
-[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) exists.
-A separate GitHub Release has not been created for this tag.
-The registry archive matches the prepared archive (27 entries, SHA256
-`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`);
-later Git documentation is separate.
+npm 0.1.6 was published on **2026-11-29 at 07:36:17.843 UTC** (**16:36 JST**).
+As verified with `npm view`, npm `latest` is **0.1.6** (checked 2026-11-29 07:38 UTC), and the
+[`v0.1.6` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.6) and
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6) exist.
+The registry archive matches the archive attached to the Release (61,190 bytes, 27 entries, SHA256
+`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`);
+Git documentation after the tag is separate and not in the archive.
+The previous release, [npm 0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5)
+(published 2026-11-29 at 05:07:25.703 UTC, tag
+[`v0.1.5`](https://github.com/nahisaho/musubix7/tree/v0.1.5) at `04cc365`, 27 entries, SHA256
+`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`, no GitHub Release),
+remains available.
 Earlier 0.1.0/0.1.1 are incomplete distributions;
 do not use them for this installation.
 
@@ -165,7 +181,7 @@ successful execution of the process.
 Explicitly request `sdd-tdd` and start with one small feature.
 
 1. Clarify the goal, success conditions, and exclusions; resolve only unknowns that affect decisions.
-2. Write the single specification in `.sdd/specs/<feature>.md`, with EARS-form requirements (0.1.6 candidate), acceptance criteria, examples/counterexamples, stable REQ IDs, and test mappings.
+2. Write the single specification in `.sdd/specs/<feature>.md`, with EARS-form requirements (since 0.1.6), acceptance criteria, examples/counterexamples, stable REQ IDs, and test mappings.
 3. Use the host's planning facilities for dependencies and completion criteria, then run a meaningful failing assertion: **Red**, using the project's native runner.
 4. Make **the same test Green** with minimal implementation; refactor and run affected regressions as needed.
 5. Reconcile specification, implementation, and tests; collect required checks, evidence, and review before recording Done. Failures, skips, and unperformed checks are not success.
@@ -296,7 +312,7 @@ root. The profile is part of `sdd-tdd`, at
 `.claude/skills/sdd-tdd/references/orca-handoff.md` for Claude; there is no separate
 musubix7 Bots installer. Confirm the source commit/version and installed contents,
 then explicitly ask the host to read `sdd-tdd` and this reference. Placement or
-discovery does not prove execution. npm `latest` is **0.1.3**, as described above;
+discovery does not prove execution. npm `latest` is **0.1.6**, as described above;
 this source profile's inclusion in the published archive has not been verified.
 
 If you also use Orca, resolve its executable using your installed `orca-cli`

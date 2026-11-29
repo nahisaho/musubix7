@@ -6,19 +6,22 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
-## 0.1.6 - 2026-11-29 (tag and GitHub Release; npm publication pending)
+## 0.1.6 - 2026-11-29 (tag, GitHub Release and npm published)
 
 Owner requests [#37](https://github.com/nahisaho/musubix7/issues/37),
 [#38](https://github.com/nahisaho/musubix7/issues/38),
-[#39](https://github.com/nahisaho/musubix7/issues/39) and
-[#40](https://github.com/nahisaho/musubix7/issues/40). The
+[#39](https://github.com/nahisaho/musubix7/issues/39),
+[#40](https://github.com/nahisaho/musubix7/issues/40) and
+[#41](https://github.com/nahisaho/musubix7/issues/41). The
 [`v0.1.6` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.6) and the
-[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6) exist. npm
-`latest` is 0.1.5 as checked on 2026-11-29 07:29 UTC; the owner publishes 0.1.6 to npm
-manually, so 0.1.6 is not yet on npm. The archive prepared for that publication
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6) exist. The owner
+published 0.1.6 to npm manually; the registry time is **07:36:17.843Z UTC** (**16:36 JST**)
+and `latest` is 0.1.6 as checked on 2026-11-29 07:38 UTC. The registry archive
 (`musubix7-0.1.6.tgz`, 61,190 bytes, 27 entries, SHA256
-`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`) is attached to the
-Release.
+`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`) matches the archive
+attached to the Release and the shipped files at the tag (all 27 entries compared). The
+README inside the published archive (the npm package page) is the pre-publication text
+("Unreleased candidate, `latest` is 0.1.5"); the corrected `main` README is Git-only.
 
 - `sdd-tdd` guides EARS-form requirement sentences (five patterns plus combinations,
   Japanese mapping as non-standard guidance), one requirement per REQ ID, explicit
@@ -34,7 +37,8 @@ Release.
 - Set version 0.1.6 and prepared the release
   ([#39](https://github.com/nahisaho/musubix7/issues/39)); tag and GitHub Release
   ([#40](https://github.com/nahisaho/musubix7/issues/40)).
-- 7 shipped files differ from the 0.1.5 archive: `sdd-tdd` `SKILL.md`,
+- Recorded the npm publication of 0.1.6 in README/CHANGELOG
+  ([#41](https://github.com/nahisaho/musubix7/issues/41)). files differ from the 0.1.5 archive: `sdd-tdd` `SKILL.md`,
   `references/interview.md`, `references/workflow.md`; `existing-code-requirements`
   `SKILL.md`; `README.md`; `README-ja.md`; `package.json`. Git-only changes since 0.1.5
   (`docs/` guides, `examples/`) are not in the archive; the allowlist stays 27 entries.

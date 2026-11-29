@@ -6,18 +6,21 @@
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
-## 0.1.6 - 2026-11-29（tagとGitHub Release作成済み・npm公開は未実施）
+## 0.1.6 - 2026-11-29（tag・GitHub Release作成済み・npm公開済み）
 
 所有者依頼 [#37](https://github.com/nahisaho/musubix7/issues/37)、
 [#38](https://github.com/nahisaho/musubix7/issues/38)、
 [#39](https://github.com/nahisaho/musubix7/issues/39)、
-[#40](https://github.com/nahisaho/musubix7/issues/40)。
+[#40](https://github.com/nahisaho/musubix7/issues/40)、
+[#41](https://github.com/nahisaho/musubix7/issues/41)。
 [`v0.1.6` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.6)と
 [GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6)を作成しました。
-npm `latest`は2026-11-29 07:29（UTC）の確認時点で0.1.5です。0.1.6のnpm公開は所有者が手動で行うため、
-0.1.6はまだnpmにありません。公開用に準備したarchive
+所有者が0.1.6をnpmへ手動公開しました。registry時刻は07:36:17.843Z UTC（日本時間16:36）で、
+`latest`は2026-11-29 07:38（UTC）の確認時点で0.1.6です。registry archive
 （`musubix7-0.1.6.tgz`、61,190 bytes、27 entries、SHA256
-`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`）はReleaseに添付しています。
+`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`）は、Release添付のarchiveおよび
+tagの同梱ファイルと一致します（27 entriesすべてを比較）。公開済みarchive内のREADME（npmのpackageページ）は
+公開前の文面（「Unreleased候補、`latest`は0.1.5」）で、訂正した`main`のREADMEはGit限定です。
 
 - `sdd-tdd`が、EARS形の要件文（5構文と複合形、日本語対応は規格外の案内）、1要件1REQ ID、
   主語の明示、具体値、表`REQ ID | EARS要件 | 受入条件と反例 | テスト`を案内します。
@@ -31,6 +34,7 @@ npm `latest`は2026-11-29 07:29（UTC）の確認時点で0.1.5です。0.1.6の
   （[#38](https://github.com/nahisaho/musubix7/issues/38)）。
 - version 0.1.6とリリース準備（[#39](https://github.com/nahisaho/musubix7/issues/39)）、
   tagとGitHub Release（[#40](https://github.com/nahisaho/musubix7/issues/40)）。
+- 0.1.6のnpm公開をREADME/CHANGELOGへ記録（[#41](https://github.com/nahisaho/musubix7/issues/41)）。
 - 0.1.5のarchiveと異なる同梱ファイルは7つ: `sdd-tdd`の`SKILL.md`・`references/interview.md`・
   `references/workflow.md`、`existing-code-requirements`の`SKILL.md`、`README.md`、`README-ja.md`、
   `package.json`。0.1.5以降のGit限定の変更（`docs/`のガイド、`examples/`）はarchiveに含まれず、

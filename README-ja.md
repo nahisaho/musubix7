@@ -11,7 +11,10 @@ GitHub Copilot CLI と Claude Code で利用できます。どちらか一方の
 
 [Orca Bot経由のアプリ開発手順（日本語、Gitソース）](https://github.com/nahisaho/musubix7/blob/main/docs/orca-bot-app-development-guide-ja.md) — 最初にBotのメリット・デメリットと選び方を説明し、ローカルタスクボードの依頼・SDD/TDD・受入・継続変更へ進みます。比較対象はBot workerが起動した別の直接Copilot CLI実行です。
 
-**0.1.5はnpmに公開済みです（2026-11-29T05:07:25.703Z UTC、日本時間14:07）。registryの`latest`とdist-tagsは0.1.5です。**
+**0.1.6はnpmに公開済みです（registry時刻2026-11-29T07:36:17.843Z UTC、日本時間16:36）。registryの`latest`は2026-11-29 07:38（UTC）の確認時点で0.1.6です。**
+詳細は下の0.1.6の節を参照してください。前版の0.1.5は履歴として記録します。
+
+**前版0.1.5: npmに公開済み（2026-11-29T05:07:25.703Z UTC、日本時間14:07）。0.1.6の公開までregistryの`latest`でした。**
 `technical-writing`のwrite/review共通の日本語Markdown太字spacing規約と、
 英日リリース説明の更新を含みます。CLI、3つのSkill、optionalのOrca handoff、
 GiNZA helper、Windows修正は0.1.4に存在し、0.1.5で新規追加した機能ではありません。
@@ -24,16 +27,25 @@ GiNZA helper、Windows修正は0.1.4に存在し、0.1.5で新規追加した機
 MITライセンスを含みます。変更履歴・開発証跡・Python環境・モデルは同梱しません。
 その後の`main`のGit限定変更は0.1.5 archiveに含みません。
 
-**0.1.6候補（Unreleased）: EARS書式の要件定義。** 0.1.6はUnreleased候補で、
-npm `latest`は2026-11-29（UTC）の確認時点でまだ0.1.5です。公開済み0.1.5の事実とは別であり、
-0.1.6のtag・npm公開・GitHub Releaseは存在しません。0.1.6の内容は次のとおりです。
+**0.1.6（公開済み）: EARS書式の要件定義。** 0.1.6は2026-11-29T07:36:17.843Z UTC（日本時間16:36）にnpmへ公開され、
+registryの`latest`は2026-11-29 07:38（UTC）の確認時点で0.1.6です。公開済みarchive
+（61,190 bytes、27 entries、SHA256
+`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`）は、
+[GitHub Release v0.1.6](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6)添付のarchive、および
+[`v0.1.6` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.6)
+（annotated tag、peeled commitは`1a4aa4fbc8fe3464e01a0deacaf515277fe9b4fb`）の同梱ファイルと一致します。
+公開済み0.1.6 archiveに同梱のREADME（npmのpackageページの表示）は、公開前の文面
+（「Unreleased候補、`latest`は0.1.5」）のままです。READMEはarchiveに含まれ、その後変更していないためです。
+ここで訂正した`main`のREADMEはGit限定で0.1.6 archiveには含まれません。npmページの修正には新versionが必要で、
+その予定はありません。0.1.6の内容は次のとおりです。
 `sdd-tdd`は`.sdd/specs/<feature>.md`の要件を、1要件1REQ IDのEARS形（常時・イベント駆動・
 状態駆動・異常系・オプション、複合形）で書くよう案内し、表は
 `REQ ID | EARS要件 | 受入条件と反例 | テスト`にします。日本語の対応表現は案内であり、
 規格化された文法ではありません。EARSは要件文の書き方にすぎず、受入条件・反例・REQ→テスト対応は
 引き続き必要です。`existing-code-requirements`は現状の観測挙動をEARSで書けますが、観測事実・
 推定意図・未知・要求された将来状態は混同しません。変更はSkill文面のみで、EARS構文の機械検査は
-ありません。EARSの形をしていても完全・正しいとは限りません。未公開で、実際のホスト実行による検証もしていません。
+ありません。EARSの形をしていても完全・正しいとは限りません。公開済みですが、実際のホスト実行による検証はしておらず、
+real-host挙動・GiNZA・OS matrixは再実行していません。
 0.1.5のarchiveと比べて同梱ファイルで異なるのは、`sdd-tdd`の`SKILL.md`・
 `references/interview.md`・`references/workflow.md`、`existing-code-requirements`の`SKILL.md`、
 英日README、`package.json`だけです。Orca Botガイドと`examples/`はGit限定でarchiveに含みません。
@@ -84,20 +96,24 @@ node ../musubix7-skills/bin/musubix.mjs init
 
 取得先を変更する場合は3行すべてのパスを揃えてください。表示される導入元commitを控え、
 最後のコマンドも導入先rootで実行します。**Gitのmainには文書Skillと以下のsource向け説明があります。
-Git sourceとnpm公開は別であり、公開済み0.1.5のarchiveは`v0.1.5` source tagと一致しますが、
+Git sourceとnpm公開は別であり、公開済み0.1.6のarchiveは`v0.1.6` source tagと一致しますが（0.1.5は`v0.1.5`と一致）、
 その後の`main`のGit限定変更は含みません。
 そのsourceから導入する場合は、確認したsourceのローカルbin/musubix.mjsを使います。**
 
 ### npm でインストールする方法(推奨)
 
-[npmの0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5)は
-2026-11-29の05:07:25.703 UTC（日本時間14:07）に公開されました。
-`npm view`で確認した時点でnpm `latest`は **0.1.5** で、
-[`v0.1.5`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.5)は存在します。
-このtagに対応するGitHub Releaseは作成していません。
-registry archiveは準備済みarchive（27 entries、SHA256
-`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`）と一致し、
-その後のGit文書変更とは区別します。
+npmの0.1.6は2026-11-29の07:36:17.843 UTC（日本時間16:36）に公開されました。
+`npm view`で確認した時点（2026-11-29 07:38 UTC）でnpm `latest`は **0.1.6** で、
+[`v0.1.6`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.6)と
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6)が存在します。
+registry archiveはReleaseに添付したarchive（61,190 bytes、27 entries、SHA256
+`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`）と一致し、
+tag以降のGit文書変更はarchiveに含まれません。
+前版の[npm 0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5)
+（2026-11-29の05:07:25.703 UTC公開、tag
+[`v0.1.5`](https://github.com/nahisaho/musubix7/tree/v0.1.5)は`04cc365`、27 entries、SHA256
+`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`、GitHub Releaseなし）も
+引き続き取得できます。
 旧0.1.0/0.1.1は不完全な配布版のため、この導入には使わないでください。
 
 公開済みのSkillを使う場合は、導入先プロジェクトrootで実行します。
@@ -150,7 +166,7 @@ Claudeの相対リンク方式や更新preview→確認→applyは
 `sdd-tdd`を明示し、最初の小さな機能から始めます。
 
 1. 目的・成功条件・対象外を確認し、判断に影響する不明点だけを解決します。
-2. `.sdd/specs/<feature>.md`に唯一の仕様として、EARS形の要件（0.1.6候補）、受入条件、例・反例、安定REQ IDとテスト対応を記します。
+2. `.sdd/specs/<feature>.md`に唯一の仕様として、EARS形の要件（0.1.6以降）、受入条件、例・反例、安定REQ IDとテスト対応を記します。
 3. ホストの計画機能で依存・完了条件を整理し、プロジェクト標準runnerで意味あるassertionの**Red**を実行します。
 4. **同じテスト**を最小実装で**Green**にし、必要ならrefactorと影響する回帰を行います。
 5. 仕様・実装・テストを照合し、必要な検証・証拠・レビューを揃えてDoneを記録します。失敗・skip・未実施は成功にしません。
@@ -266,7 +282,7 @@ Botsのplugin・installer・runtimeではありません。確認済みの識別
 `.claude/skills/sdd-tdd/references/orca-handoff.md`に配置されます。
 musubix7専用のBots installerはありません。導入元commit/versionと配置内容を確認し、
 hostに`sdd-tdd`とこのreferenceの読取を明示依頼してください。
-配置・発見は実行の証明ではありません。上記のとおりnpm `latest`は**0.1.3**ですが、
+配置・発見は実行の証明ではありません。上記のとおりnpm `latest`は **0.1.6** ですが、
 このsourceのプロファイルが公開archiveに含まれるかは未検証です。
 
 Orcaも使う場合は、導入済みの`orca-cli` Skillに従って実行ファイルを解決し、
