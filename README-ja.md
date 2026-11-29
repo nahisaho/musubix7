@@ -11,8 +11,15 @@ GitHub Copilot CLI と Claude Code で利用できます。どちらか一方の
 
 [Orca Bot経由のアプリ開発手順（日本語、Gitソース）](https://github.com/nahisaho/musubix7/blob/main/docs/orca-bot-app-development-guide-ja.md) — 最初にBotのメリット・デメリットと選び方を説明し、ローカルタスクボードの依頼・SDD/TDD・受入・継続変更へ進みます。比較対象はBot workerが起動した別の直接Copilot CLI実行です。
 
-**0.1.7は任意のEARS形検査`ears.mjs`を加えます。** registryの現在の状態は`npm view musubix7 dist-tags`で確認してください。このREADMEでは断定しません。
-詳細は下の0.1.7の節を参照してください。過去の版（0.1.6、0.1.5）は日付付きの履歴として記録します。
+**0.1.8は`sdd-tdd`に任意の自走プロファイルとサブエージェント委譲手順を加えます（[#45](https://github.com/nahisaho/musubix7/issues/45)）。** registryの現在の状態は`npm view musubix7 dist-tags`で確認してください。このREADMEでは断定しません。
+詳細は下の0.1.8の節を参照してください。過去の版（0.1.7、0.1.6、0.1.5）も下に記録します。
+
+**0.1.8: 自走プロファイルとサブエージェント委譲（[#45](https://github.com/nahisaho/musubix7/issues/45)）。**
+0.1.7のarchiveと比べて、0.1.8は同梱ファイルとして`sdd-tdd/references/autonomy.md`を1つ加え
+（28 entriesから29 entriesへ。`musubix init`が両hostへコピーします）、`sdd-tdd`の`SKILL.md`・`references/hosts.md`、
+英日README、`package.json`を変更します。archiveのそれ以外は0.1.7と同じです。
+`docs/`と`examples/`はGit限定でarchiveに含みません。
+下の「自走プロファイルとサブエージェント委譲」の節を参照してください。
 
 **0.1.5の履歴記録: 2026-11-29T05:07:25.703Z UTC（日本時間14:07）にnpmへ公開されました。**
 `technical-writing`のwrite/review共通の日本語Markdown太字spacing規約と、

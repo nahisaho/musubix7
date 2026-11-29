@@ -11,9 +11,17 @@ English | [日本語](README-ja.md)
 
 [Orca Bot application development guide (Japanese, Git source)](https://github.com/nahisaho/musubix7/blob/main/docs/orca-bot-app-development-guide-ja.md) — Start with Bot advantages, disadvantages, and selection criteria, then develop a local task board through requests, specifications, TDD, acceptance, and a follow-up change. The comparison uses a separate direct Copilot CLI run launched by the Bot worker.
 
-**0.1.7 adds an optional EARS form check, `ears.mjs`.** For the current registry state, run
-`npm view musubix7 dist-tags`; this README does not assert it. See the 0.1.7 section below.
-Earlier releases (0.1.6, 0.1.5) are recorded below as dated history.
+**0.1.8 adds an optional autonomy profile and sub-agent delegation procedure for `sdd-tdd`
+([#45](https://github.com/nahisaho/musubix7/issues/45)).** For the current registry state, run
+`npm view musubix7 dist-tags`; this README does not assert it. See the 0.1.8 section below.
+Earlier releases (0.1.7, 0.1.6, 0.1.5) are recorded below.
+
+**0.1.8: autonomy profile and sub-agent delegation ([#45](https://github.com/nahisaho/musubix7/issues/45)).**
+Compared with the 0.1.7 archive, 0.1.8 adds one shipped file, `sdd-tdd/references/autonomy.md`
+(29 entries instead of 28; `musubix init` copies it to both hosts), and changes the `sdd-tdd`
+`SKILL.md` and `references/hosts.md`, both READMEs and `package.json`. Everything else in the
+archive is unchanged from 0.1.7. `docs/` and `examples/` are Git-only and not in the archive.
+See [Autonomy profile and sub-agent delegation](#autonomy-profile-and-sub-agent-delegation) below.
 
 **Release 0.1.5 (historical record): published on npm on 2026-11-29T05:07:25.703Z UTC (14:07 JST).**
 It adds shared Japanese Markdown bold-spacing guidance for `technical-writing`

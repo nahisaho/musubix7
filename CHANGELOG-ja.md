@@ -6,6 +6,28 @@
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
+## 0.1.8 - 2026-11-29
+
+所有者依頼 [#45](https://github.com/nahisaho/musubix7/issues/45)、
+[#46](https://github.com/nahisaho/musubix7/issues/46)。
+
+- `sdd-tdd`に任意の自走プロファイルとサブエージェント委譲手順を追加しました
+  （`references/autonomy.md`（日本語）。`SKILL.md`と`references/hosts.md`から参照）
+  （[#45](https://github.com/nahisaho/musubix7/issues/45)）。プロファイルは依頼を完了まで進め、
+  通常の設計判断を「AI承認」と記し、公開・破壊的または不可逆な操作・方針の弱体化・所有者だけが答えられる質問・
+  アクセス不足・必須checkが実行できない場合は停止して報告します。委譲手順は、範囲を区切った作業を
+  hostのサブエージェントへ渡します。Skill文面の指針であり、強制する仕組みではありません。
+- リリース準備（[#46](https://github.com/nahisaho/musubix7/issues/46)）: `package.json`を0.1.8にし、
+  archiveに入る`README.md` / `README-ja.md`とこの変更履歴を、公開前後で真偽が変わる記述がないようにしました
+  （registryの状態は`npm view musubix7 dist-tags`に委ねます）。
+- 実際の0.1.7 archiveとの同梱ファイルの差分（entryごとに比較）: 追加は
+  `.github/skills/sdd-tdd/references/autonomy.md`、変更は`.github/skills/sdd-tdd/SKILL.md`・
+  `references/hosts.md`・`README.md`・`README-ja.md`・`package.json`です。それ以外のentry
+  （CLI、他のSkill、`ears.mjs`を含むhelper、GiNZA helper、license）は0.1.7とバイト一致します。
+  archiveは29 entries（0.1.7は28）です。Git限定の変更（`docs/`、`examples/`、test、変更履歴）はarchiveに含みません。
+- 未実施: 自走プロファイル・サブエージェント委譲の実host（Copilot/Claude）での実行、完全な自律のend-to-end実行、
+  Node 22実行、OS matrix、GiNZA再実行。
+
 ## 0.1.7 - 2026-11-29（npm公開済み・tag・GitHub Release作成済み）
 
 所有者依頼 [#42](https://github.com/nahisaho/musubix7/issues/42)、

@@ -6,6 +6,31 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
+## 0.1.8 - 2026-11-29
+
+Owner requests [#45](https://github.com/nahisaho/musubix7/issues/45) and
+[#46](https://github.com/nahisaho/musubix7/issues/46).
+
+- Added to `sdd-tdd` an optional autonomy profile and sub-agent delegation procedure
+  (`references/autonomy.md`, in Japanese; linked from `SKILL.md` and `references/hosts.md`)
+  ([#45](https://github.com/nahisaho/musubix7/issues/45)). The profile drives a request to
+  completion, labels ordinary design decisions "AI approval", and stops and reports at
+  publishing, destructive or irreversible operations, weakened policy, owner-only questions,
+  missing access, or a required check that cannot run. The delegation procedure hands bounded
+  work to the host's own sub-agents. It is guidance in Skill text, not an enforced mechanism.
+- Release preparation ([#46](https://github.com/nahisaho/musubix7/issues/46)): `package.json` is
+  0.1.8, and the archive-bound `README.md` / `README-ja.md` and this changelog contain no
+  statement that changes truth on publication (registry state is left to
+  `npm view musubix7 dist-tags`).
+- Shipped-file differences from the real 0.1.7 archive (compared entry by entry): added
+  `.github/skills/sdd-tdd/references/autonomy.md`; changed `.github/skills/sdd-tdd/SKILL.md`,
+  `references/hosts.md`, `README.md`, `README-ja.md` and `package.json`. All other entries
+  (CLI, other Skills, helpers including `ears.mjs`, GiNZA helper, licenses) are byte-identical
+  to 0.1.7. The archive has 29 entries (28 in 0.1.7). Git-only changes (`docs/`, `examples/`,
+  tests, changelogs) are not in the archive.
+- Not done: real-host (Copilot/Claude) runs of the autonomy profile or sub-agent delegation,
+  a full autonomous end-to-end run, Node 22 run, OS matrix, GiNZA rerun.
+
 ## 0.1.7 - 2026-11-29 (published on npm; tag and GitHub Release created)
 
 Owner requests [#42](https://github.com/nahisaho/musubix7/issues/42),
