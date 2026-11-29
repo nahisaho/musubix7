@@ -5,7 +5,48 @@ Node.jsとファイル操作の基礎を知る読者を想定します。
 題材はローカルタスクボード。実際にBot経路と直接Copilot CLI経路で別々に開発しました。
 完成例を試したい場合は [実行可能なcompanion](../examples/orca-task-board/) から始められます。
 
-## 1. 誰が何をするか
+## 目次
+
+1. [Botのメリットとデメリットから選ぶ](#1-botのメリットとデメリットから選ぶ)
+2. [役割と開発全体の流れ](#2-役割と開発全体の流れ)
+3. [前提と新規projectの準備](#3-前提と新規projectの準備)
+4. [Orcaへ接続してBotに依頼する](#4-orcaへ接続してbotに依頼する)
+5. [実アプリの仕様から設計とTDDを確認する](#5-実アプリの仕様から設計とtddを確認する)
+6. [起動と受入と完了後の変更](#6-起動と受入と完了後の変更)
+7. [再開する場所と困ったときの対応](#7-再開する場所と困ったときの対応)
+8. [Botを使わず直接Copilot CLIで進める](#8-botを使わず直接copilot-cliで進める)
+9. [証跡と再現の限界](#9-証跡と再現の限界)
+
+## 1. Botのメリットとデメリットから選ぶ
+
+Botを選ぶ前に、依頼を追跡できる利点と、接続・振り分け・設定を管理する負担を確認します。
+下表は今回の実行で観測した管理方法と、help/guideで確認した操作に基づく運用上の判断を整理したものです。
+再開・引継ぎの手掛かりは示しますが、Orca再起動後のBot復元は未実演です。
+
+| 観点 | Orca Bot経由 | 直接CLI |
+|---|---|---|
+| 作業の所有・追跡 | item/task/dispatchに依頼と担当が残る。今回はitem72からworkerへ実委譲 | 直接sessionとローカルspec/Doneが中心。item/dispatchは作らなかった |
+| 質問・報告 | 非同期ask/replyでcoordinator判断を受け、結果をBotへ返せる | 同じCLIで直接指示。ユーザーが質問・報告・未完了を整理する |
+| 再開・引継ぎ | Botのitem、chat、workspace、dispatchが手掛かりになる | resumeとspec/Doneで再開。sessionとファイルの対応を自分で残す |
+| 準備・運用負担 | project接続、context routing、Bot設定、必要時connector、調整の負担 | 小さい一人作業では入口が単純。長期・複数作業の管理は手動寄り |
+| 正しさ | installed Skillとhost test/受入が必要。追跡だけで保証しない | 同じSDD/TDD harnessとhost tools。直接対話だけで保証しない |
+
+継続する依頼、非同期作業、担当・再開先を残したい場合はBotが候補です。
+短い一人作業でその場で対話・確認できる場合は直接CLIが候補です。
+これは観測した入口・管理方法の違いからの選択指針で、測定済み生産性ランキングではありません。
+どちらでも仕様とtestへ同じ誤解が入る可能性があり、人の意味確認は残ります。
+
+今回の直接経路は **Bot workerが比較用に起動した直接CLI** です。
+Bot-managed成果の言い換えでも、独立した人間ユーザーの調査でもありません。
+アプリの比較範囲は共通のREQ-BOARD-001～005です。完成後の件数表示変更はBot側だけの追補で、比較に含めません。
+session・実装・test構成は別なので、test件数を品質比較には使いません。
+同等の工数・費用計測は行わず、速度・コスト・品質の普遍的優位は主張しません。
+
+Botを使う場合は、次の役割と流れを確認してから準備・依頼へ進みます。
+直接CLIを選ぶ場合は [第3節の準備](#3-前提と新規projectの準備) と
+[第8節の直接CLI手順](#8-botを使わず直接copilot-cliで進める) を参照してください。
+
+## 2. 役割と開発全体の流れ
 
 | 役割 | 責任 |
 |---|---|
@@ -30,7 +71,7 @@ ownerの依頼 → Botのitem → 対象project/workspaceのworker
 [Skillのワークフロー](../.github/skills/sdd-tdd/references/workflow.md)を参照してください。
 ここではBotに依頼してから生成物を見つけ、次の変更へ進む部分を具体化します。
 
-## 2. 前提と新規projectの準備
+## 3. 前提と新規projectの準備
 
 Orcaがこの機械で動き、対象フォルダに書込権限があることが前提です。
 [Copilot CLIの導入・認証](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started)と利用権限も
@@ -64,7 +105,7 @@ package名はmusubix7、bin名はmusubixです。ローカルbinを使うこと�
 実測環境はLinux、Node.js v24.22.1、npm 11.19.1、Copilot CLI 1.0.117です。
 他OS・版の成功を実証したものではありません。
 
-## 3. Orcaへ接続し、Botに依頼する
+## 4. Orcaへ接続してBotに依頼する
 
 ### projectを登録・選択する
 
@@ -139,7 +180,7 @@ Bot側のbot connectorsはサービスごとの実tool・権限主体・接続�
 itemの作成やworker起動だけでは完成ではないので、生成先と現在の未完了を確認します。
 別projectへ振り分けられたら、その部分を止めて正しい対象を伝えます。
 
-## 4. 実アプリの仕様・設計・TDDを確認する
+## 5. 実アプリの仕様から設計とTDDを確認する
 
 今回の題材と細部はworkerの **AI判断** です。ownerが元からこの業務ルールを指定した、とは主張しません。
 仕様は [.sdd/specs/task-board.md](../examples/orca-task-board/.sdd/specs/task-board.md) を正本とし、
@@ -164,7 +205,7 @@ import/setup失敗やskipはRedではありません。期待を弱めてGreen�
 共用title検証を使い回帰を確認し、追加のRefactorは不要と判断しました。
 具体的なhash、direct側の失敗試行も [公開用証跡要約](../examples/orca-task-board/execution.md) に残しています。
 
-## 5. 起動・受入・完了後の変更
+## 6. 起動と受入と完了後の変更
 
 このGit checkoutの完成companionを試す場合は次のコマンドを使います。依存installは不要です。
 これは **完成例の回帰・利用確認** であり、新規開発のRedではありません。
@@ -206,10 +247,29 @@ workerが実Orca orchestration askで提案し、coordinatorが「追加して�
 同じtestのtodo0/done1/all1表示がGreenとなり、既存7testの回帰も成功しました。
 API/schemaは不変、表示件数だけの変更です。direct側へは追加していないので、変更対応の優劣は比較しません。
 
-## 6. Botを使わず、直接Copilot CLIで進める
+## 7. 再開する場所と困ったときの対応
 
-別の未使用フォルダで第2節のinstall/initを行い、そのrootでcopilotを起動します。
-Orca Botへ送らず、CLI対話で/sdd-tddまたはSkill名を明示し、第3節のアプリ依頼例を入力します。
+Botチャットで「前回itemとworkspace、正本、Done、未完了、最新結果を示して再開してください」と伝えます。
+結果だけでなく、どのhostのどのworkspaceかを確認してください。
+必要ならBot側のbot chats --bot musubix7で実chat IDを確認し、別chatと混同しません。
+worker-show --dispatchで実dispatchの状態、worker-readで対象workerの出力を確認できます。
+これらはhelpで確認した診断用commandで、読者がworkerを重複起動する手順ではありません。
+今回worker-showは実行済みですが、Orca再起動後のBot復元そのものは未実演です。
+
+| 症状 | 対応 |
+|---|---|
+| Skillが見えない | app rootとskill list、配置先を確認。initは既存編集を強制上書きしない |
+| 質問待ち | 必要な回答を同じBot/chatへ返す。待機を失敗・完了扱いしない |
+| CLIが拒否・認証不可 | exact errorと未実施を記録しownerへ戻す。authの迂回や別hostへの無断変更をしない |
+| test失敗・setup error | 対象REQと実原因を確認。setup/skipをRed、失敗をDoneと呼ばない |
+| 保存エラー・壊れたJSON | server logと保存先を調べ、原データを保全。空配列への自動置換・削除をしない |
+| itemと結果が食い違う | task/dispatch、最新入力、spec、差分、結果の鮮度を照合し、不明な必須結果を再実行 |
+
+## 8. Botを使わず直接Copilot CLIで進める
+
+別の未使用フォルダで [第3節](#3-前提と新規projectの準備) のinstall/initを行い、そのrootでcopilotを起動します。
+Orca Botへ送らず、CLI対話で/sdd-tddまたはSkill名を明示し、
+[第4節のアプリ依頼例](#自然言語でアプリを依頼する) を入力します。
 仕様・設計・計画・Red/Green・受入・Doneを確認する工程は同じです。
 
 ```sh
@@ -249,44 +309,9 @@ copilot -p "$(cat direct-prompt.txt)" \
 テスト手段を修正し新反例を追加した後、改訂testのRed→同test Greenを確認しました。
 CLI自身のUI試験はDOM代替だったため、終了後にworkerがOrca browserで独立に基本受入・実restartを追加しました。
 
-この実行は **Bot workerが比較用に起動した直接CLI** です。
-Bot-managed成果の言い換えでも、独立した人間ユーザーの調査でもありません。
+比較の範囲と実行主体の区別は [第1節](#1-botのメリットとデメリットから選ぶ) のとおりです。
 Bot worker/直接CLIのhost提供modelはともにgpt-6.1-solですが、session・実装・test構成は別です。
 Bot側はOrcaのCopilot構造化worker、直接側は非対話のcopilot -pプロセスで、指示の受渡しと許可の入口も異なります。
-同等の工数・費用計測は行わず、速度・コスト・品質の普遍的優位は主張しません。
-
-## 7. メリット・デメリットと選び方
-
-| 観点 | Orca Bot経由 | 直接CLI |
-|---|---|---|
-| 作業の所有・追跡 | item/task/dispatchに依頼と担当が残る。今回はitem72からworkerへ実委譲 | 直接sessionとローカルspec/Doneが中心。item/dispatchは作らなかった |
-| 質問・報告 | 非同期ask/replyでcoordinator判断を受け、結果をBotへ返せる | 同じCLIで直接指示。ユーザーが質問・報告・未完了を整理する |
-| 再開・引継ぎ | Botのitem、chat、workspace、dispatchが手掛かりになる | resumeとspec/Doneで再開。sessionとファイルの対応を自分で残す |
-| 準備・運用負担 | project接続、context routing、Bot設定、必要時connector、調整の負担 | 小さい一人作業では入口が単純。長期・複数作業の管理は手動寄り |
-| 正しさ | installed Skillとhost test/受入が必要。追跡だけで保証しない | 同じSDD/TDD harnessとhost tools。直接対話だけで保証しない |
-
-継続する依頼、非同期作業、担当・再開先を残したい場合はBotが候補です。
-短い一人作業でその場で対話・確認できる場合は直接CLIが候補です。
-これは観測した入口・管理方法の違いからの選択指針で、測定済み生産性ランキングではありません。
-どちらでも仕様とtestへ同じ誤解が入る可能性があり、人の意味確認は残ります。
-
-## 8. 再開・ファイルの発見・困ったとき
-
-Botチャットで「前回itemとworkspace、正本、Done、未完了、最新結果を示して再開してください」と伝えます。
-結果だけでなく、どのhostのどのworkspaceかを確認してください。
-必要ならBot側のbot chats --bot musubix7で実chat IDを確認し、別chatと混同しません。
-worker-show --dispatchで実dispatchの状態、worker-readで対象workerの出力を確認できます。
-これらはhelpで確認した診断用commandで、読者がworkerを重複起動する手順ではありません。
-今回worker-showは実行済みですが、Orca再起動後のBot復元そのものは未実演です。
-
-| 症状 | 対応 |
-|---|---|
-| Skillが見えない | app rootとskill list、配置先を確認。initは既存編集を強制上書きしない |
-| 質問待ち | 必要な回答を同じBot/chatへ返す。待機を失敗・完了扱いしない |
-| CLIが拒否・認証不可 | exact errorと未実施を記録しownerへ戻す。authの迂回や別hostへの無断変更をしない |
-| test失敗・setup error | 対象REQと実原因を確認。setup/skipをRed、失敗をDoneと呼ばない |
-| 保存エラー・壊れたJSON | server logと保存先を調べ、原データを保全。空配列への自動置換・削除をしない |
-| itemと結果が食い違う | task/dispatch、最新入力、spec、差分、結果の鮮度を照合し、不明な必須結果を再実行 |
 
 ## 9. 証跡と再現の限界
 
@@ -299,7 +324,8 @@ raw logs、両fresh app、CLI transcript、screenshots、receiptは外部へ保�
 
 technical-writingを明示ロードしwrite/reviewを適用しました。
 既存local venvでGiNZA5.3.1/ja-ginza5.3.0、spaCy3.8.18、markdown-it-py4.0.0を実確認しました。
-新規installなしで最終本文を解析しました。code/fence、table、inline code/linkを含む段落等はhelperの保護対象です。
+新規installなしで構成改訂後の最終本文も解析しました。今回の変更は文書のみで、アプリの実行結果は初回記録の再利用です。
+code/fence、table、inline code/linkを含む段落等はhelperの保護対象です。
 GiNZA解析とhostの意味レビューは別で、解析が全文品質・技術的正しさを保証するものではありません。
 日本語太字は区切りの外側にASCII空白を置き、原文引用・code・識別子を保全しました。
 

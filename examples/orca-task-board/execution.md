@@ -83,9 +83,11 @@ Green: todo0/done1/all1で一覧と件数一致、exit0。関連回帰7/7。
 technical-writingは明示ロードしwrite/reviewを適用。
 既存venvでGiNZA5.3.1、ja-ginza5.3.0、spaCy3.8.18、markdown-it-py4.0.0の
 実import/model loadを確認しました。新規installなし。
-最終記事は10912 Unicode code points、19解析範囲/4823 code points、179文、25保護領域でした。
+初版記事（構成改訂前）は10912 Unicode code points、19解析範囲/4823 code points、179文、25保護領域でした。
 保護理由はinline保護段落11、fence10、table3、inline段落とtable重複1です。
-最終記事SHA256は47a3a4e9e94807cb7e2647ddcd325a48aefd8945b5fb17c6ba0671a771ca5085。
+初版記事SHA256は47a3a4e9e94807cb7e2647ddcd325a48aefd8945b5fb17c6ba0671a771ca5085。
 hostレビューでは実施済み解析の時制を直し、長い一文を分けました。GiNZAの文法誤り判定ではありません。
 解析JSON、位置/引用・理由・採否のreview記録を外部receiptに保存しました。
 コード・引用・識別子を保ち、日本語太字の外側ASCII空白をhostが確認します。
+構成改訂後の最終記事の解析JSONとreview記録は、改訂用の外部receiptに別途保存しています。
+アプリ・test・ブラウザの結果は上記の初回実行記録を再利用し、構成改訂では再実行していません。
