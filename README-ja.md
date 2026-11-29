@@ -86,7 +86,7 @@ Git sourceとnpm公開は別であり、公開済み0.1.5のarchiveは`v0.1.5` s
 ### npm でインストールする方法(推奨)
 
 [npmの0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5)は
-**2026-11-29の05:07:25.703 UTC**（**日本時間14:07**）に公開されました。
+2026-11-29の05:07:25.703 UTC（日本時間14:07）に公開されました。
 `npm view`で確認した時点でnpm `latest`は **0.1.5** で、
 [`v0.1.5`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.5)は存在します。
 このtagに対応するGitHub Releaseは作成していません。

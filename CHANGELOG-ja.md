@@ -21,8 +21,8 @@
 
 ## [0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) - 2026-11-29
 
-[#36](https://github.com/nahisaho/musubix7/issues/36) として**05:07:25.703Z UTC**
-（**日本時間14:07**）にnpmへ公開。`npm view`で`latest`とdist-tagsが**0.1.5**であることを確認。
+[#36](https://github.com/nahisaho/musubix7/issues/36) として 05:07:25.703Z UTC
+（日本時間14:07）にnpmへ公開。`npm view`で`latest`とdist-tagsが 0.1.5 であることを確認。
 registry archive（58,445 bytes、27 entries、SHA256
 `2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`）は
 準備済みarchiveとバイト単位で一致します。
