@@ -5,6 +5,35 @@ Node.jsとファイル操作の基礎を知る読者を想定します。
 題材はローカルタスクボード。実際にBot経路と直接Copilot CLI経路で別々に開発しました。
 完成例を試したい場合は [実行可能なcompanion](../examples/orca-task-board/) から始められます。
 
+## この記事の作り方
+
+この記事自体も、musubix7のOrca Botへ依頼して作りました。想定した手順の紹介ではなく、
+実際に観測した結果と、保存したログ・receiptに基づいて書いています。流れは次のとおりです。
+
+1. 所有者が自然言語で、公開musubix7を使ったBot経由と直接CLIの開発実践、および手順書作成をBotへ依頼しました。
+2. Botはこの依頼を **item** として追跡しました。実演環境の番号がitem72です（意味は [今回の依頼記録が管理したもの](#今回の依頼記録が管理したもの) を参照）。
+3. Botはprojectのworkspaceで、Orca Copilot workerを起動しました。
+4. workerは新しいdirectoryに公開musubix7@0.1.5を導入し、導入済みのSkillsとSDD/TDDの流れを実際に適用しました。
+5. workerはタスクボードを実際に構築し、Bot経路と、workerが比較用に起動した独立の直接CLI経路で確認しました。ブラウザ受入も実施しました。
+6. Botはworkerが返した証跡をもとに、この記事の内容を指示しました。
+7. その後の所有者のレビュー依頼（構成、メリット・デメリットの先出し、記事内で完結する説明、開発スタイルの案内、technical-writingによる添削）は、追加のBot itemとworkerで処理しました。workerはprojectのtechnical-writing Skillと既存のGiNZAを使っています。
+
+これは「依頼 → item → workspace/branch → worker → 証跡 → レビュー対応」という、Bot経由開発の一巡の例でもあります。
+ただし、品質の保証でも生産性の測定でもありません。すべての記事をこの方法で書く必要もありません。
+
+次の点は正確に区別してください。
+
+- coordinatorのBotは、作業を委譲して結果を確認する役でした。自分でアプリのコードを書いたわけではありません。
+- タスクボードの範囲や、Bot側に加えた件数表示の変更は **AIの判断** です。所有者の承認ではありません。
+- 記事の執筆・改訂は文書作業で、technical-writingで添削しました。アプリのSDD/TDDのRed/Greenとは別で、記事自体にRed/Greenを行った証跡はありません。
+- 直接CLI経路は、workerが起動した実験です。独立した人間ユーザーの調査ではありません。
+- 新規Bot作成、connector接続、Orca再起動後の復元、他OS、人間の受入、自然言語だけでのSkill自動起動は観測していません。
+
+自分で確かめるには、[companionの実行記録](../examples/orca-task-board/execution.md)、
+[自動試験](../examples/orca-task-board/board.test.mjs)、
+[完了記録](../examples/orca-task-board/.sdd/done.md)を読んでください。
+私有のsessionやローカルパスを、唯一の根拠にはしていません。証跡の範囲と限界は [9. 証跡と再現の限界](#9-証跡と再現の限界) にまとめました。
+
 ## 目次
 
 1. [Botのメリットとデメリットから選ぶ](#1-botのメリットとデメリットから選ぶ)
