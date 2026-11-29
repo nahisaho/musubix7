@@ -27,6 +27,23 @@ Botを選ぶ前に、依頼を追跡できる利点と、接続・振り分け�
 taskは委譲する作業の単位、dispatchはその作業をworkerへ割り当てた記録です。
 アプリ内のタスクカードとは別の、開発作業を管理するための用語です。
 
+今回追跡した依頼の名称は **「Orca Bot経由のmusubix7アプリ開発実践手順書」** です。
+所有者が求めた成果は、公開musubix7を使ってBot経由と直接CLIでアプリ開発を実践し、
+SDD/TDDと実ブラウザ受入の証跡を残し、両経路のメリット・デメリットをこの手順書で説明することでした。
+その題材としてworkerがローカルタスクボードを選びました。題材と業務ルールはAI判断であり、
+所有者が最初から個々のアプリ機能を指定したわけではありません。
+
+この **手順書作成・比較実践の依頼記録** が、実演環境のOrcaでitem72と呼ばれています。
+「72」はその環境でこの記録に付いていた番号で、私有の作業記録と実行証跡を対応付けるために登場します。
+musubix7の要件ID、アプリの機能名、実行するコマンド、製品共通の識別子ではありません。
+読者は自分の依頼に付いた別のitem番号を使い、72を作成・指定する必要はありません。
+
+この依頼で確認すべき完了条件は、導入とSkill適用、仕様・設計・計画、増分ごとのRed/Green、
+ブラウザ受入・保存後の再起動確認、結果と限界を含む比較記事がそろうことです。
+記録された結果はBot側7/7、直接CLI側14/14の自動試験成功と、両アプリの基本ブラウザ受入・再起動確認です。
+Bot側だけの完成後変更と、直接CLI自身のUI試験をworkerが実ブラウザで補った点は、後の節で分けて説明します。
+これは開発・文書の実行結果であり、人間の受入承認やOrca上のitemの最終状態を証明するものではありません。
+
 | 観点 | Orca Bot経由 | 直接CLI |
 |---|---|---|
 | 作業の所有・追跡 | item/task/dispatchで依頼・担当・作業状態をたどる | CLIの会話履歴と仕様・完了記録を中心にたどる |
@@ -42,7 +59,7 @@ Bot経由では依頼のitemと、workerへ割り当てたtask/dispatchを手掛
 あなたは目的・対象外・完了条件を伝え、Botは作業を振り分け、workerは仕様・テスト・実装と結果報告を進めます。
 依頼が増えたときに、どの報告がどの依頼への回答かをたどりやすくなるのが利点です。
 ただし、記録があるだけでは完成ではありません。あなたは報告と実際の差分・結果を照合し、未完了を確認します。
-今回のBot経路では、item72からworkerへ実委譲しました。
+今回のBot経路では、この手順書作成・比較実践の依頼をworkerへ実委譲しました。
 
 直接CLIでも会話履歴の保存や作業計画の管理はできます。今回の直接経路ではBotのitem/dispatchを作らず、
 CLIのsession（保存された対話の単位）と、仕様・完了記録を中心に管理しました。
@@ -116,9 +133,28 @@ Botを使う場合は、次の役割と流れを確認してから準備・依�
 |---|---|
 | あなた（owner） | 目的・対象外を伝え、重要な質問に答え、仕様・差分・利用結果を確認する |
 | Orca Bot | 依頼と作業itemを保持し、対象projectへ作業を振り分け、質問・報告を取りまとめる |
+| coordinator | Botからの作業を取りまとめるAI側の調整役。workerへの割当、質問への返信、結果の集約を行う |
 | worker | 指定workspaceで要件・設計・計画を作り、hostの編集・テスト・ブラウザ操作を実行する |
 | musubix7 Skills | SDD/TDDの順序、根拠・未確認・完了の扱いをhostへ指示する |
 | Copilot CLI | AIとの対話、ファイル編集、計画、コマンド実行、session保存を担う |
+
+この実演では既存Botを入口に、coordinatorがOrcaのCopilot workerへ作業を割り当てました。
+workerは別の対話で実作業を行い、質問や完了報告をcoordinatorへ返しました。
+hostはここでは編集・コマンド・ブラウザ操作などの実行機能を提供する側を指します。
+実行場所としてのhost localは「この機械」です。Botとの会話、作業用フォルダ、アプリの保存データは別物です。
+
+| 記録・識別子 | 何を識別するか／読者が見る場所 |
+|---|---|
+| Botのitem | 開発や文書作成の依頼。Botの作業一覧・チャットで、自分の依頼の名称と番号を確認する |
+| orchestrationのtask / dispatch | workerへ委譲する作業／その割当。担当と報告を照合するため、Botから該当IDを示してもらう |
+| run / session | 調整する実行のまとまり／Bot・worker・CLIそれぞれの対話。異なる対話のIDを取り違えない |
+| アプリのtask ID | タスクボードで作成したカードのUUID。保存JSONやAPIにあり、Botのitem番号とは無関係 |
+| .sddのREQ-BOARD-001など | アプリの受入条件を仕様・テストへ対応付ける教材の要件ID。Orcaの作業記録ではない |
+| BOARD-CHANGE-001 | 完成後の件数表示変更を追跡する教材の変更名。アプリのtask IDやBotのitem番号ではない |
+
+読者向けコマンドの山括弧付きの値は **自分の環境の値へ置き換える欄** です。
+過去のitem・task・dispatch・sessionの実IDは [証跡要約](../examples/orca-task-board/execution.md#歴史的実行の識別子) にまとめています。
+それらを読者の操作対象としてコピーしません。
 
 musubix7は独自モデルやアプリruntimeではありません。Botがすべてのコードを書く、Skillを入れるだけで
 必ず自動実行される、という仕組みでもありません。 **配置・ロード・適用・成功は別** です。
@@ -135,6 +171,13 @@ ownerの依頼 → Botのitem → 対象project/workspaceのworker
 [Skillのワークフロー](../.github/skills/sdd-tdd/references/workflow.md)を参照してください。
 ここではBotに依頼してから生成物を見つけ、次の変更へ進む部分を具体化します。
 
+「正本」は、そのアプリで現在の受入条件・判断・結果を確認する基準となるファイルです。
+この教材では [.sdd/specs/task-board.md](../examples/orca-task-board/.sdd/specs/task-board.md) が要件・設計・増分計画、
+[.sdd/done.md](../examples/orca-task-board/.sdd/done.md) が実結果と残リスク、
+[execution.md](../examples/orca-task-board/execution.md) が歴史的実行の識別子・コマンド・hashの要約です。
+新規開発では自分のproject内の対応するファイルをBotに示してもらいます。
+古い会話や私有itemへのリンクだけを正本の代わりにせず、変更後も仕様と結果の対応を確認します。
+
 ## 3. 前提と新規projectの準備
 
 Orcaがこの機械で動き、対象フォルダに書込権限があることが前提です。
@@ -144,6 +187,8 @@ Node.jsは22以上、npm、通常ブラウザを用意します。package取得�
 教材アプリは外部サービス・アカウント・実個人情報・デプロイを使いません。
 
 以下はPOSIXシェル用の **読者向け手順例** です。既存フォルダは削除せず、未使用名を選びます。
+APP_PROJECTはこれから作るアプリのフォルダを保持する環境変数です。
+例のフォルダ名は任意で、記事を収録したGit checkoutや実演者の作業フォルダとは別です。
 
 ```sh
 export APP_PROJECT="$HOME/musubix-task-board"
@@ -181,26 +226,29 @@ UIではOrcaで対象フォルダまたはGit projectを開き、開発場所と
 "$ORCA_CLI_COMMAND" repo add --path "$APP_PROJECT" --kind folder --json
 ```
 
-OrcaがexportしたORCA_CLI_COMMANDがあるターミナル向けです。値がないLinux環境では
+ORCA_CLI_COMMANDはOrcaがexportしたCLI実行ファイルのパスです。
+上の例は、その値があるターミナル向けです。値がないLinux環境では
 Orca IDEのCLIを確認し、orca-ideを使います。裸のorcaがOSのスクリーンリーダーを指す場合があるので、
 名前だけで起動しません。CLI利用時は、選んだ実行ファイルのhelpとSkill guideを先に確認します。
 
-既存durable projectをこのhostのフォルダへ結び付ける場合は、
+Orcaに記録済みのproject（durable project）をこの機械のフォルダへ結び付ける場合は、
 project listで実在IDを確認し、次の形を使います。存在しないproject IDを作り話で補いません。
+existing-project-idは一覧に出た自分のprojectのIDであり、アプリのtask IDではありません。
 
 ```sh
 "$ORCA_CLI_COMMAND" project list --json
 "$ORCA_CLI_COMMAND" project setup-existing-folder --project "<existing-project-id>" --host local --path "$APP_PROJECT" --kind folder --json
 ```
 
-今回のworkspaceは既にlocalへ登録されたgithub:nahisaho/musubix7で、mainと同じcommitから作成済みでした。
+実演者のworkspaceは既にこの機械へ登録済みのmusubix7 Git checkoutで、mainと同じcommitから作成済みでした。
 workerはworktree currentとworker-showで実登録・branch・dispatchを確認し、再登録しませんでした。
+これは実演時の前提であり、読者の新規アプリが登録済みであることを意味しません。
 
 ### 既存Botを選ぶ、または作成を提案する
 
 OrcaのBotチャットで、このprojectの開発を担当するBotを選びます。
 対象project/workspace、使うhost、作業範囲、質問・報告先を確認してください。
-Botがない場合は、既存Botのチャットへ次の **依頼例** を入力できます。
+対象projectを担当するBotがない場合は、利用できる別の既存Botのチャットへ次の **依頼例** を入力できます。
 
 ```text
 このローカルprojectのアプリ開発を担当するBotを作成する提案をしてください。
@@ -208,6 +256,10 @@ Botがない場合は、既存Botのチャットへ次の **依頼例** を入�
 対象は今開いたprojectだけ。公開・外部サービス接続・認証変更はしません。
 対象workspaceと作業範囲を作成前に示してください。
 ```
+
+依頼例の「この」「今開いた」は、直前に自分が選び、パスを確認したprojectを指します。
+Bot作成提案はアプリ開発の依頼とは別です。担当Botを追加する場合の説明であり、提案できる既存Botもなければ、
+OrcaのUIとその版のhelpで作成入口を確認してください。ここでは未実演のクリック手順を補いません。
 
 現在のCLIでBot作成は即時作成ではなくowner向けの提案カードです。
 Bot側はbot create --offer --name/--purpose/--worktreeの形を使い、
@@ -224,6 +276,8 @@ Bot側のbot connectorsはサービスごとの実tool・権限主体・接続�
 ### 自然言語でアプリを依頼する
 
 次はコピーして調整できる **依頼例** です。今回のowner会話の引用ではありません。
+第3節でSkillを配置したアプリのprojectを選んでから送ります。
+以下の細かな受入条件は実演でAIが決めた仕様を読者向けに明文化したもので、所有者の原文指示ではありません。
 
 ```text
 このprojectでsdd-tddを明示ロードし、配置済みSKILL.mdを読んで適用してください。
@@ -239,7 +293,8 @@ Bot側のbot connectorsはサービスごとの実tool・権限主体・接続�
 必要なRefactor/回帰、実ブラウザ受入、未実施を区別した結果報告まで進めてください。
 ```
 
-質問が来たら、結果を左右する不明点へ答えます。通常の細部をAIが決めた場合はAI判断と記録させ、
+質問が来たら、結果を左右する不明点へ答えます。仕様を確認して実装へ進める判断と、完成アプリの受入承認は別です。
+通常の細部をAIが決めた場合はAI判断と記録させ、
 自分の回答・承認と混同させません。itemは依頼の追跡単位、workerは実作業者です。
 itemの作成やworker起動だけでは完成ではないので、生成先と現在の未完了を確認します。
 別projectへ振り分けられたら、その部分を止めて正しい対象を伝えます。
@@ -257,6 +312,8 @@ REQ-BOARD-001～005へ作成/検証・遷移・絞込・保存・UIを対応付�
 生成物を見る順序は、仕様の受入例・反例→設計判断と制限→host計画の依存・完了条件→testと実結果→差分です。
 見た目が完成していても、保存・無効入力・再起動の受入が抜けていないかを確認します。
 今回はhostのsql todos/todo_depsに増分と依存を記録しました。独自schedulerは追加していません。
+これはAI作業用の計画記録で、アプリのtasks.jsonとは別です。読者がそのSQL表や実演時の計画IDを作る手順ではありません。
+次のI1～I3は開発を分けた増分の番号で、REQ IDとは別に、どの段階のRed/Greenかを示します。
 
 | 増分 | 実コマンド（Bot app root） | 観測したRed → 同test Green |
 |---|---|---|
@@ -271,8 +328,9 @@ import/setup失敗やskipはRedではありません。期待を弱めてGreen�
 
 ## 6. 起動と受入と完了後の変更
 
-このGit checkoutの完成companionを試す場合は次のコマンドを使います。依存installは不要です。
+記事を収録したmusubix7 Git checkoutのrootから、完成companionを試す場合は次のコマンドを使います。依存installは不要です。
 これは **完成例の回帰・利用確認** であり、新規開発のRedではありません。
+自分の新規アプリを試す場合は、そのアプリのREADMEとDoneに示された起動コマンド・保存先を使います。
 
 ```sh
 cd examples/orca-task-board
@@ -296,6 +354,9 @@ Doneは [.sdd/done.md](../examples/orca-task-board/.sdd/done.md) にまとめま
 ### 完成baselineから変更を依頼する
 
 次は **読者向け変更依頼例** です。
+「前回」は自分のアプリの基本受入が完了した時点を指します。
+対象project・仕様・test・Doneのパスを添えて送ります。BOARD-CHANGE-001とREQ-BOARD-006はこの教材の名前であり、
+自分の仕様ですでに使われていれば、既存IDを上書きせず未使用の変更名・要件IDを選びます。
 
 ```text
 前回の仕様・test・Doneを確認してsdd-tddで変更BOARD-CHANGE-001を進めてください。
@@ -313,10 +374,21 @@ API/schemaは不変、表示件数だけの変更です。direct側へは追加�
 
 ## 7. 再開する場所と困ったときの対応
 
-Botチャットで「前回itemとworkspace、正本、Done、未完了、最新結果を示して再開してください」と伝えます。
+依頼したBotの同じチャットで、再開したい依頼の名称と自分のitem番号を示し、
+「この依頼のworkspace、仕様とDoneのパス、未完了、最新結果を示して再開してください」と伝えます。
+別のチャットから戻る場合も、単に「前回」と言わず、対象の依頼とprojectのパスを明記します。
 結果だけでなく、どのhostのどのworkspaceかを確認してください。
-必要ならBot側のbot chats --bot musubix7で実chat IDを確認し、別chatと混同しません。
-worker-show --dispatchで実dispatchの状態、worker-readで対象workerの出力を確認できます。
+必要ならBot側へ、次の形で自分のBotのチャットと該当割当を確認するよう依頼できます。
+reader-bot-nameは自分が選んだBotの名前、reader-dispatch-idはその依頼に対してBotが示した割当IDです。
+item番号やアプリのtask IDをdispatch欄へ入れません。
+
+```sh
+"$ORCA_CLI_COMMAND" bot chats --bot "<reader-bot-name>" --json
+"$ORCA_CLI_COMMAND" orchestration worker-show --dispatch "<reader-dispatch-id>" --json
+"$ORCA_CLI_COMMAND" orchestration worker-read --dispatch "<reader-dispatch-id>" --limit 20 --json
+```
+
+チャット一覧では対象project・依頼に対応するchat IDを確認し、別chatと混同しません。
 これらはhelpで確認した診断用commandで、読者がworkerを重複起動する手順ではありません。
 今回worker-showは実行済みですが、Orca再起動後のBot復元そのものは未実演です。
 
@@ -331,7 +403,9 @@ worker-show --dispatchで実dispatchの状態、worker-readで対象workerの出
 
 ## 8. Botを使わず直接Copilot CLIで進める
 
-別の未使用フォルダで [第3節](#3-前提と新規projectの準備) のinstall/initを行い、そのrootでcopilotを起動します。
+Bot経路も試した場合は、[第3節](#3-前提と新規projectの準備) のexport行のフォルダ名を
+そのアプリと別の未使用名に変えて、install/initを行います。直接経路だけなら最初に用意したフォルダで構いません。
+そのrootでcopilotを起動します。
 Orca Botへ送らず、CLI対話で/sdd-tddまたはSkill名を明示し、
 [第4節のアプリ依頼例](#自然言語でアプリを依頼する) を入力します。
 仕様・設計・計画・Red/Green・受入・Doneを確認する工程は同じです。
@@ -346,8 +420,12 @@ copilot
 Botのitem管理はないため、session ID、未完了、正本、報告を自分で管理してください。
 
 今回の直接経路は、本当に別のfresh directoryへ0.1.5をinstall/initした後、
-実CLIのdocumented -p entry pointで独立開発しました。次は **実コマンドの形を一般化したもの** です。
-promptは共通のREQ-001～005と「別の完成実装を読まない、Bot/item/dispatch/subagentを使わない」を指定しました。
+実CLIのdocumented -p entry pointで独立開発しました。次は **歴史的実行例のコマンド形** です。
+通常の読者向け手順は上の対話形式です。次の例を試すなら、direct-prompt.txtを自分で用意する必要があります。
+これは第4節の依頼例に相当する仕様と制限を書いた入力ファイルで、initが生成するものではありません。
+--share、--log-dirとリダイレクト先は対話・ログの出力先で、既存ファイルと衝突しない名前を選びます。
+実演のpromptは共通の基本要件（仕様のREQ-BOARD-001～005）と
+「別の完成実装を読まない、Bot/item/dispatch/subagentを使わない」を指定しました。
 
 ```sh
 copilot -p "$(cat direct-prompt.txt)" \
@@ -379,12 +457,17 @@ Bot側はOrcaのCopilot構造化worker、直接側は非対話のcopilot -pプ�
 
 ## 9. 証跡と再現の限界
 
-実Bot経路はowner依頼→既存musubix7 Bot→item72→Orca Copilot worker→installed Skills→native開発です。
+実Bot経路はownerの手順書作成・比較実践の依頼→既存musubix7 Botの依頼記録→
+coordinatorの割当→Orca Copilot worker→installed Skillsの読取・適用→開発です。
+ここで開発を実行したのはhostの編集・テスト機能であり、musubix7独自runtimeではありません。
 item/task/dispatch/session、コマンド・hash、実質問経路、試行失敗は
 [公開用証跡要約](../examples/orca-task-board/execution.md)へ分離しました。
-raw logs、両fresh app、CLI transcript、screenshots、receiptは外部へ保全し所有者へ渡します。
+raw logs、両fresh app、CLI transcript、screenshots、receiptは公開記事の外のローカル証跡として保全し所有者へ渡しています。
 私有会話・認証設定・秘密は公開しません。一般読者はこのガイドの依頼例とcompanionで再現でき、
 所有者のローカルパスへのアクセスを前提にしません。
+元のowner→Bot→依頼記録の来歴は、委譲時の作業説明と所有者から提示された依頼名・内容に基づきます。
+元の私有会話の全文、itemの最終状態、人間の受入承認はこの記事から独立検証できません。
+この限界は残しますが、依頼の内容や教材の完了条件を知るために、その私有会話を読む必要はありません。
 
 technical-writingを明示ロードしwrite/reviewを適用しました。
 既存local venvでGiNZA5.3.1/ja-ginza5.3.0、spaCy3.8.18、markdown-it-py4.0.0を実確認しました。

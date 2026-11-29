@@ -13,11 +13,23 @@ installed binのmusubix initに成功、npm registry latestも0.1.5と実確認�
 BotはOrcaのCopilot構造化worker、directは非対話copilot -pプロセスです。
 Git baselineは04cc365e521f8b0af3eb625c99c45c26725c3583でorigin/mainと同一でした。
 
-Bot: item72、run_3bd28cecf8fb、task_aa47af96fcc6、dispatch ctx_c707dd0f222e。
+## 歴史的実行の識別子
+
+Botの依頼記録の名称は「Orca Bot経由のmusubix7アプリ開発実践手順書」です。
+公開musubix7でBot経由と直接CLIの開発を実践し、SDD/TDD・実ブラウザ受入の証跡と
+メリット・デメリットを手順書へまとめる依頼を追跡しました。ローカルタスクボードの題材・細部はworkerのAI判断です。
+その記録に実演環境で付いていた番号がitem72です。アプリのカードIDや.sddの要件IDではなく、
+読者が指定する共通番号でもありません。自分の依頼には自分の環境で付いた別の番号を使います。
+以下は当時の記録を照合するための実IDで、実行コマンドの入力値ではありません。
+
+Botの依頼／調整run／委譲task／割当dispatch：
+item72、run_3bd28cecf8fb、task_aa47af96fcc6、dispatch ctx_c707dd0f222e。
 coordinator session 7efa50e7-d5c1-4d8d-8923-40efbddc1820、
 worker session 597b1c40-aec6-4cda-beda-2d7af1298a82。
 worker-showは実dispatchのinput_accepted/live/workingを返しました。
 元のowner→Bot→itemの来歴はdispatch briefで提示された情報であり、私有原文会話を転載していません。
+依頼名・内容は所有者からの説明も反映しています。itemの最終状態や人間の受入承認は確認していません。
+coordinatorは割当・質問返信・結果集約を担うAI調整役、workerは指定workspaceで開発を実行するAI作業者です。
 
 direct: 別の空ディレクトリ、Copilot -pによる新規session
 8a36c4b4-7f41-4831-bce7-18b43e3b7141。Bot item/dispatchを作らず、別の完成アプリを読まず独立生成。
@@ -68,8 +80,9 @@ direct CLI自身のUI試験はDOM代替でしたが、終了後にworkerが実�
 
 ## 完成後の変更と文書
 
-worker実質問msg_2823d1540690に対してcoordinator返信msg_5d6db5042f72が
-表示中件数・0件表示をAI採用。人間の追加依頼・承認ではありません。
+workerが完成した基本タスクボードに表示中件数・0件表示を加える提案を送り、
+coordinatorがAI判断で採用しました。人間の追加依頼・承認ではありません。
+歴史的照合ID：実質問msg_2823d1540690、返信msg_5d6db5042f72。
 外部check-browser-count.mjsはRed/Green間で不変、最終SHA256：
 
 ```text

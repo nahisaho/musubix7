@@ -2,7 +2,7 @@
 
 [Orca Bot経由の日本語開発手順書](../../docs/orca-bot-app-development-guide-ja.md)の実行可能な教材です。
 Botから委譲されたworkerが新規開発した実装を収録しています。
-既存shopping-siteのコピーではなく、Node標準機能だけで作りました。
+既存アプリのコピーではなく、Node標準機能だけで作りました。
 musubix7は開発手順のSkillとして使い、アプリのruntimeには使いません。
 
 Node.js 22以上を想定し、実測はLinux/Node.js v24.22.1です。依存installなしで、このディレクトリから実行できます。

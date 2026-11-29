@@ -16,7 +16,10 @@ title検証はcreateと保存schemaで共用しI3で回帰確認。追加の挙�
 既存7testの関連回帰も成功。API/schema/基本要件は不変。
 direct側はこの変更を実施せず、変更対応の比較は未実施。
 
-実経路はBot item72→task_aa47af96fcc6→ctx_c707dd0f222e→Copilot worker。
+実経路はBotの「Orca Bot経由のmusubix7アプリ開発実践手順書」という依頼記録から、
+coordinatorの割当を経てCopilot workerへ委譲したものです。
+歴史的照合ID：Botの依頼item72→委譲task_aa47af96fcc6→割当dispatch ctx_c707dd0f222e。
+item72はこのアプリのtask IDやREQ IDではなく、読者の操作対象でもありません。
 全helper servers/browser pagesは終了。人間の受入承認・公開・main統合は未実施。
 raw logs、独立direct実装、実質問・回答、screenshotsは外部receiptへ保全。
 公開用のコマンド・hash・制限は [execution.md](../execution.md) を参照。

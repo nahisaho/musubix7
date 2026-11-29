@@ -1,6 +1,8 @@
 # Local task board
 
-AI承認（2026-11-29）：題材・細部はworkerの教材上の判断であり所有者の原文要件ではない。
+AI側の仕様判断（2026-11-29）：題材・細部はworkerの教材上の判断であり所有者の原文要件ではない。
+Botの手順書作成・比較実践の依頼を受けて具体化したアプリ仕様で、人間の受入承認ではない。
+以下のREQ IDはアプリの受入条件を識別し、Botの依頼item番号やアプリのカードIDとは区別する。
 一人・一つのNodeプロセスで使うローカル教材。認証、実個人情報、外部サービス、公開は対象外。
 
 | ID | 受入条件・反例 | テスト |
@@ -30,8 +32,9 @@ host Skill toolのロード元はrepoであり、installed Skillの読取・適�
 
 ## BOARD-CHANGE-001 (baseline完成後)
 
-workerの実質問msg_2823d1540690へcoordinatorがAI判断で採用（返信msg_5d6db5042f72）。
-人間の追加依頼・承認ではない。共通REQ-001～005のBot/direct比較を変更前で区切る。
+workerが表示中件数・0件表示の追加を提案し、coordinator（AI調整役）がAI判断で採用した。
+歴史的照合ID：実質問msg_2823d1540690、返信msg_5d6db5042f72。
+人間の追加依頼・承認ではない。共通REQ-BOARD-001～005のBot/direct比較を変更前で区切る。
 表示件数は既存listのlength、render成功時のみ更新。API/schema/既存受入は不変。
 追加のserver queryやDBなし、filter毎の一覧の件数と一致すること。
 実browser assertion Red→同test Green→既存7test回帰。direct経路へこの変更は適用しない。
