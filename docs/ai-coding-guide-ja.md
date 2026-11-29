@@ -1,484 +1,294 @@
 # musubix7によるAI Codingガイド
 
-**中規模のショッピングサイトで問題になる複合料金、在庫、注文の原子性、二重注文対策**を、
-実際に作ったローカルWebサイトで学びます。要件定義→設計→テストのRed→実装のGreen→
-回帰→HTTP・ブラウザ確認→完了記録までを、実行した結果と再現手順で説明します。
+このガイドは、**ソフトウェアエンジニアがmusubix7のSkillを使い、自然言語でAIに
+要件整理・設計・テスト・実装を依頼して、自分のアプリを開発する**ための手順です。
+題材は商品一覧、カート、複合割引・送料、在庫、注文を持つローカルショッピングサイトです。
+画面だけでなく、注文失敗時の原子性と二重注文防止を扱います。
 
-対象読者はNode.jsとシェルの基本を知り、AIへコード生成を頼むだけでなく、
-仕様と受入条件で開発を確かめたい人です。実装・テスト・画面・途中状態は
-[実行可能なcompanion](../examples/shopping-site/)に収めています。
-コードを省略した断片だけで完成を主張する記事ではありません。
+**まず第1〜8節で自分のプロジェクトを開発してください。**
+完成コードのコピーは必須ではありません。比較・動作確認用の
+[companion全文](../examples/shopping-site/)と実演結果は付録へ分けています。
+別のアプリを作る場合は、題材・業務ルール・受入例を自分のものに置き換え、
+同じ「仕様→計画→Red→Green→回帰→利用確認→完了」の順序を使います。
 
-所有者は題材を「中規模程度の複雑な処理をするショッピングサイト」と指定しました。
-商品数、価格、割引、送料などは**AIが選んだ教材仕様**であり、
-利用者から確認済みの業務ルールではありません。
-商品3点に絞り、複雑さを料金と状態遷移へ集中させました。
-認証、実決済、個人情報、外部サービス、配送連携、公開・デプロイは対象外です。
-商用ショッピングサイトが完成したという意味ではありません。
+## 1. 前提と、誰が何をするか
 
-## 1. 実演の環境と根拠
+Node.jsとシェルの基本を知り、ファイルとテスト結果を確認できる読者を想定します。
+主経路は**GitHub Copilot CLI**です。Orcaの知識・利用、Git checkout、
+ブラウザ自動化、外部APIキーは不要です。
+Copilotの導入・認証・利用権限は
+[公式手順](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started)
+で準備し、通常のブラウザも用意してください。
+npm packageの取得とAIホストの利用にはネットワークが必要です。
 
-2026-11-29に、次の環境で実際に開発・実行しました。
+以下のシェル例はLinux/macOS系のPOSIXシェル向けです。
+公開musubix7のNode.js要件は`>=22`、実演環境はNode.js **v24.22.1**、
+npm **11.19.1**、Copilot CLI **1.0.117**、Linux x86_64です。
+Windowsや他のNode.js版での実演成功を主張するものではありません。
 
-| 項目 | 実測・扱い |
+| 担当 | 役割 |
 |---|---|
-| OS | Linux x86_64 |
-| Node.js | v24.22.1 |
-| npm | 11.19.1 |
-| 開発実行者 | GitHub Copilot CLI 1.0.117 |
-| 公開package | `npm install musubix7@latest`で解決した**0.1.4** |
-| 実演root | `/tmp/demo-musubix7/shopping-site` |
-| アプリのframework | なし。Node.js標準HTTP、`node:test`、HTML/CSS/JavaScript |
-| Skill配置CLIの前提 | 公開packageの`engines.node`は`>=22`。本実演の検証はNode.js 24のみ |
-| ブラウザ | Orcaの組み込みブラウザを実使用。**Orcaは製品・アプリの必須条件ではない** |
+| あなた | 目的と対象外を伝える、重要な質問に回答する、仕様・差分・結果を確認する |
+| Copilotなどのホスト | ファイルを読む、質問する、計画する、テスト・コードを書く、コマンドを実行する |
+| musubix7の`sdd-tdd` Skill | ホストへ開発の順序、REQ/TEST対応、Red/Green、完了判断の指示を与える |
 
-musubix7は独自モデルやアプリ生成サービスではなく、要件・仕様・計画・テスト・完了判断を
-つなぐAgent Skillsです。ファイル編集、計画、コマンド実行、対話はホストが行います。
-ホストの導入・認証・利用権限は
-[Copilot CLIの公式手順](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started)
-などで別途準備します。
+musubix7は独立したアプリ生成エンジンではありません。
+`musubix init`はSkillの指示ファイルを配置します。開発はホストがその指示を適用して行います。
+**配置・発見・ロード・適用・テスト成功は別**です。
+自然言語を書くだけでSkillが必ず自動発火する、という保証はありません。
+今回は明示ロードと指示の適用を実測しましたが、デモrootでの対話的`/sdd-tdd`は未実施です。
 
-| 本記事の情報 | 区分 |
+本文の入力は次のように区別します。
+
+| 表示 | 入力する場所 |
 |---|---|
-| install、Red/Green、回帰、HTTP、ブラウザの結果 | 今回の実行で観測した事実 |
-| 料金ルール、設計、対象外 | 実装前に仕様化したAI判断 |
-| 次節の所有者依頼・題材変更・Skillロード記録 | 保存した会話・ホストのtool/Skillイベントで確認した事実 |
-| 「読者向け」「説明例」と記した開発依頼、質問・回答、継続依頼 | 実際には入力していない例。実行履歴と区別する |
-| Claude操作、対話的`/sdd-tdd`、圧縮・再開 | 利用案内。今回の実行成功を主張しない |
+| `sh`コードブロック | シェル。原則として作成したアプリrootで実行 |
+| `/sdd-tdd` | 起動したAIホストの対話画面。シェルには入力しない |
+| 「AIへの依頼」の`text`ブロック | AIホストへ自然言語として入力 |
+| 「実測」・「実演」 | 著者の実行結果。読者の成功結果ではない |
 
-記事の執筆には`technical-writing`のwrite手順を使い、直接関係するSkill・導入CLIと
-実演の仕様、コード、テスト、実行結果を根拠にしました。
-日本語添削のreviewは未実施で、Python/GiNZAは導入・実行していません。
-製品の過去のテスト結果を、このアプリの成功根拠へ流用していません。
+**本文の開発依頼・質問への回答例は、読者用に作った例であり実行済み会話ではありません。**
+実際に受けた依頼とSkill適用の記録は付録Bにあります。
+実決済、認証、個人情報、外部サービス、配送連携、公開・デプロイは今回の対象外です。
+単一プロセスの教材であり、商用サイトやセキュリティ保証の完成を意味しません。
 
-## 2. 安全な実演先を用意して公開版を導入する
+## 2. 新しいプロジェクトで導入し、ホストを起動する
 
-### 既存ディレクトリを保全する
+### シェル：自分専用の未使用ディレクトリを作る
 
-実演には`/tmp/demo-musubix7`を使いました。
-先行して作ったTODOの実演とcommit・証拠を保全し、
-未作成と確認した`shopping-site`サブディレクトリへ分離しました。
-そのため、完成後のこの環境では同じ場所へ初期化・コピーを再実行しません。
+最初に環境を確認します。Node.js/npm/Copilotが見つからない、または認証できない場合は
+ここで導入・認証を解決します。Skillの問題として先へ進めないでください。
 
 ```sh
-ls -ld /tmp/demo-musubix7
-ls -ld /tmp/demo-musubix7/shopping-site
+node --version
+npm --version
+copilot --version
 ```
 
-既存・非空・リンクの場所が自分のものと確認できなければ停止します。
-**削除、reset、既存ファイルへの一括上書きで解決してはいけません。**
-新しい環境で再現するならrootを新規作成し、既存環境なら自分の未使用パスを選び、
-以後のパスも揃えます。
-
-新しい環境では、まず次を実行します。既存パスなら`mkdir`が停止します。
+以下では`$HOME/musubix-shopping`を使います。
+既存なら別の未使用名を選び、**削除・reset・一括上書きはしません**。
+著者の`/tmp/demo-musubix7/shopping-site`は保全済みなので再初期化しません。
+別名を選んだ場合は、以後の`cd`もそのアプリrootへ置き換えてください。
 
 ```sh
-mkdir /tmp/demo-musubix7
-```
-
-実演でのサブディレクトリ作成・install・initは次の順序です。
-`&&`で前段の失敗時に後続を止めます。
-
-```sh
-mkdir /tmp/demo-musubix7/shopping-site &&
-cd /tmp/demo-musubix7/shopping-site &&
+export SHOP_PROJECT="$HOME/musubix-shopping"
+test ! -e "$SHOP_PROJECT" &&
+test ! -L "$SHOP_PROJECT" &&
+mkdir "$SHOP_PROJECT" &&
+cd "$SHOP_PROJECT" &&
 npm init -y &&
 npm install musubix7@latest &&
 test -f node_modules/.bin/musubix &&
 npx --no-install musubix init
 ```
 
+前段が失敗すると`&&`で後続を止めます。
+失敗した場所を確認し、ディレクトリ作成から無条件にやり直さないでください。
 package名は`musubix7`、bin名は`musubix`です。
-local binを確認して`--no-install`を付けることで、
-bin欠落時に無関係な同名packageを取得する操作を避けます。
-binがなければ、install結果を確認してから進めます。
+local binを確認したうえで`--no-install`を付け、別の同名packageの取得を避けます。
 
 ```sh
-node --version
-npm --version
-copilot --version
+pwd
 npm ls --depth=0
 ls -l node_modules/.bin/musubix
+copilot skill list
 ```
 
-実測の抜粋です。
+**確認してから進むこと：**
+`pwd`が新しいアプリroot、依存にmusubix7、init結果に成功と配置先があること、
+Skill一覧に`sdd-tdd`があることです。
+実演の`latest`は**0.1.4**を解決し、initは`ok:true`、`changed:true`でした。
+将来も同版になるとは限りません。自分の版・`package.json`・`package-lock.json`を保全します。
+同じmanifest/lockからの再導入には`npm ci`を使います。
 
-```text
-shopping-site@1.0.0 /tmp/demo-musubix7/shopping-site
-└── musubix7@0.1.4
-```
-
-`init`のJSONは`ok:true`、`changed:true`となり、各Skillの
-`identity:"musubix7@0.1.4"`と両ホストへのコピーを確認しました。
-`latest`は動く指定なので、将来も0.1.4になるとは限りません。
-実際の`package.json`と`package-lock.json`、解決した版を記録します。
-保存したmanifest/lockで同じ依存を導入し直す場合は`npm ci`を使います。
-
-### 配置とSkill適用を分けて確かめる
-
-| Skill | Copilot CLI | Claude Code |
+| Skill | Copilot用配置 | Claude用配置 |
 |---|---|---|
 | `sdd-tdd` | `.github/skills/sdd-tdd/` | `.claude/skills/sdd-tdd/` |
 | `existing-code-requirements` | `.github/skills/existing-code-requirements/` | `.claude/skills/existing-code-requirements/` |
 | `technical-writing` | `.github/skills/technical-writing/` | `.claude/skills/technical-writing/` |
 
-baselineは`.sdd/skill-install.json`と、ECR・文書Skill用の
-`.sdd/skill-install-existing-code-requirements.json`、
-`.sdd/skill-install-technical-writing.json`です。
-`init`はGit操作、依存install、モデル選択、認証変更、Skill実行を行いません。
-衝突や途中I/O失敗を成功扱いにせず、
-[安全な再実行](../README-ja.md#配置先と安全な再実行)の説明に沿って差分を確認します。
+新規アプリ開発で使うのは`sdd-tdd`です。既存コードの要件整理Skillは今回不要です。
+initはGit操作、依存install、モデル選択、認証変更、Skill実行を行いません。
+配置の衝突やI/O失敗は[安全な再実行](../README-ja.md#配置先と安全な再実行)に従って確認します。
 
-新規開発なので選ぶSkillは`sdd-tdd`です。
-ECRは既存コードからの要件整理向けで、今回の自動前処理ではありません。
+### シェルからホストを起動し、対話画面でSkillを指定する
+
+同じアプリrootのシェルで起動します。
+別のシェルを開いた場合は、まず`cd "$HOME/musubix-shopping"`してください。
 
 ```sh
-cd /tmp/demo-musubix7/shopping-site
-copilot skill list
+copilot
 ```
 
-実測では3つのproject Skillsが表示されました。
-ただし**配置・発見・ロード・手順の適用は別の確認**です。
-今回のホスト提供Skill loaderは製品worktree側の`sdd-tdd`をロードしました。
-導入先の本文を明示的に読み、同じ本文とのbytes一致を確認し、
-仕様→native計画→Red/Green→証拠という指示を適用しました。
-デモrootで対話的`/sdd-tdd`の自動展開を実証したわけではありません。
-
-読者の対話開始用の**シェルコマンド**は`copilot`です。
-起動後、**ホスト内slash command**として次を入力します。シェルには入力しません。
+ホストの対話画面で、ドキュメントにある明示呼出しを入力します。
 
 ```text
 /sdd-tdd
 ```
 
-またはSkill名を明示した自然言語を使い、対象の`SKILL.md`が読まれたことを確認します。
-利用不能なら、明示的なファイル読取とslash commandの未確認を区別して記録します。
-配置やプロンプトだけでAIの遵守・実装・テスト成功が保証されるわけではありません。
+ホストのヘルプで利用可能か確認し、対象Skillがロードされたという表示・読取を確認します。
+この操作は[ホスト差分](../.github/skills/sdd-tdd/references/hosts.md)に記載された利用方法です。
+著者の対話的成功を示すコマンドログではありません。
+slash commandが使えない・本文を確認できない場合は、次を自然言語で依頼します。
 
-Claude Codeなら導入先rootで`claude`を起動し、
-`.claude/skills/sdd-tdd/SKILL.md`と`/sdd-tdd`の利用状況を確認します。
-本実演ではClaudeの起動・開発は未実施です。
-具体的な操作例は[ホスト差分](../.github/skills/sdd-tdd/references/hosts.md)を参照してください。
-
-### 依頼からSkill適用・自動作業まで：今回の実測ウォークスルー
-
-**観測できたのは、Copilot自身によるSkillの明示ロードと、その指示を適用した作業です。**
-自然言語だけから導入先Skillが自動発火したという実証ではありません。
-ここで「自動作業」と呼ぶのは、受けた依頼に対してCopilotがtoolを選び、
-ファイルを読み書きし、コマンドを実行して結果を確かめた部分です。
-人間が以下の各工程を一行ずつ操作したわけではありませんが、
-Skill単独で動く別のアプリ生成エンジンがあるわけでもありません。
-
-#### 実際に受けた自然言語と、その出所
-
-最初の所有者依頼は、調整役からこの開発セッションへ渡された作業依頼の
-`Owner requests:`部分に、次のとおり保存されています。
-
-> docs/ ディレクトリ以下に、「musubix7によるAI Codingガイド」という記事を書きます。要件定義から実装、テストまで、どのように開発していくかを手順を詳細に示します。実際に/tmp/demo-musubix7にmusubix7をインストールして、アプリ開発をしながら、その結果をもとに記事を作成します。GitHub Markdown書式で、日本語で作成。
-
-この依頼そのものはアプリの業務ルールを指定していません。
-先行するTODO題材は、調整役の小規模教材の推奨を受けたAIの選択でした。
-その後、所有者からこのセッションへ次の**直接の題材変更**が届きました。
-
-> 開発するのは中規模程度の複雑な処理をするショッピングサイトにします。
-
-Copilotは旧TODOを削除して進むのではなく、調整役へ範囲の確認を送り、
-返答を待ちました。実際の質問から、判断部分を抜粋します。
-
-> 商品一覧/カート/在庫整合性/複合割引・送料/注文確定を持つローカルWebサイト、実決済・外部サービス・公開なし、実assertion Red→Greenとブラウザ実演から記事を差し替える変更として進める判断を提案しますが、この境界で同じIssue #34・item60を継続してよいですか（新dispatchが必要なら送ってください）？
-
-調整役の返答には、次の指示がありました。
-
-> 提示された商品一覧/カート/在庫整合性/複合割引・送料/注文確定のローカルWeb範囲で進め、実決済・外部サービス・公開は対象外。旧TODO・commit・証拠を保全してshopping-siteサブディレクトリへ分離し、記事はショッピングサイト題材へ変更してください。
-
-これは**作業範囲・保全方法についての調整役との実際の往復**です。
-送料や割引率について所有者に質問して回答を得た履歴ではありません。
-価格、数量制限、SAVE500、送料境界、JSON保存はAIが教材仕様として選びました。
-所有者の題材指定、調整役の作業指示、AIの業務・設計判断を混同しません。
-また、調整役の長い作業依頼全体を、デモrootで利用者が対話的に入力した
-「ショッピングサイト開発プロンプト」として見せることもしません。
-
-#### 何を「発火」と呼べるかを記録で分ける
-
-保存したホストイベントには、CopilotがSkill loaderへ送った次の呼出しがあります。
-これは**実際のtool呼出しの引数**であり、シェルや読者用プロンプトではありません。
-
-```json
-{"skill":"technical-writing"}
-{"skill":"sdd-tdd"}
-```
-
-各呼出しの後に`skill.invoked`と`skill.context_delivered_ref`を確認しました。
-`skill.invoked`の`source`は`project`、`trigger`は**`agent-invoked`**です。
-読まれたのは製品worktree側の`.github/skills/<Skill名>/SKILL.md`で、
-`sdd-tdd`の初回ロードは先行TODO開発の段階でした。
-題材変更後はその指示を引き継ぎ、shopping-siteに導入した本文も明示的に読みました。
-新しいshopping対話で再び自動ロードされた、とは記録していません。
-
-| 確認対象 | 今回の観測 | 意味・限界 |
-|---|---|---|
-| 配置 | `npx --no-install musubix init`で両ホストのSkillを配置 | 指示ファイルの導入。アプリ開発の開始ではない |
-| 発見 | shopping-siteで`copilot skill list`が3つのproject Skillsを表示 | ホストが見つけたこと。本文のロード・遵守までは証明しない |
-| 明示ロード | ホストのSkill tool呼出しと`agent-invoked`イベント | CopilotがSkillを指定して本文を取り込んだこと |
-| 導入本文の適用 | shopping-siteの`SKILL.md`を明示読取し、ロード済み本文とbytes一致を確認 | 導入版の指示と仕様→計画→Red/Green→完了の作業を対応付けられる |
-| 利用者の`/sdd-tdd` | デモでの対話入力・展開は未実施 | 上の明示ロードと同じ履歴にはしない |
-| 自然言語だけによる自動選択 | 導入先の独立した対話セッションでは未検証 | 自動発火の条件や必ず選ばれるという保証は示せない |
-
-`technical-writing`は記事作成のwrite手順、`sdd-tdd`は新規アプリ開発の順序と
-根拠の扱いへ適用しました。`existing-code-requirements`は発見されましたが使用していません。
-ブラウザ確認には別の`orca-cli`を明示ロードして使いました。
-これはOrca環境の操作用であり、musubix7が提供する開発Skillでも必須依存でもありません。
-
-#### Skillの指示を受け、ホストが何を実行したか
-
-次の表は、**この実演で実行した工程**です。各行ごとに利用者が新しいプロンプトを
-入力したという意味ではありません。Copilotが依頼・Skill本文・現在の結果を読み、
-native toolで次の操作へ進めました。コマンド結果はホストが回収しました。
-
-| 依頼・判断の入口 | 適用した指示 | Copilotが実行した作業 | ファイル・観測された出力 |
-|---|---|---|---|
-| 実導入して記事を書く | 配置と適用を混同せず根拠を確認 | 既存パスを確認、npm導入、local bin確認、init、Skill一覧・本文読取 | 公開0.1.4、manifest/lock、両ホストのSkill配置 |
-| 所有者のショッピング題材変更と調整役の返答 | 対象・非対象、未解決点、AI判断を分離 | 旧TODOを保全し、新rootの目的・反例・設計を実装前に記述 | `.sdd/specs/shopping-site.md`、REQ-SHOP-001〜009 |
-| 仕様を順に満たす | 仕様からnative計画、依存、実際の進捗 | native `todos`/`todo_deps`へ新taskを登録・更新 | `shop-spec`→`shop-pricing`→`shop-orders`→`shop-http`、完了条件 |
-| 複合料金を実装する | 意味あるassertion Red→同じGreen | 料金4件を先に作成、起動可能stubへ`npm test`、最小の料金処理を編集、同じテストを再実行 | `tests/domain.test.mjs`、`src/shop.mjs`、003/004：0pass・4fail→4pass |
-| 在庫・注文・保存を実装する | 失敗原子性、互換性、明示エラーを検証 | 注文5件を追加してRed、全行検査・保存成功後commit・key再送を実装、再実行 | 005/006/007：4pass・5fail→9pass、再起動・I/O失敗・破損拒否 |
-| HTTPと操作画面を作る | 境界・負のケースを観測 | HTTP3件を追加して501 stubでRed、HTTP処理を編集、追加ボタン0の画面Red確認後にUI実装 | `src/server.mjs`、`public/`、008/009：9pass・3fail→12pass、画面入口0→3 |
-| 重複を整理し利用結果を確認する | 既存Green基準のrefactorと関連回帰 | `checkoutResult`抽出、`npm test`、HTTP script実行、実ブラウザ操作・assertion | 回帰12pass、HTTP18件、ブラウザ3フロー/6assertions |
-| 成果を記事と再現手順へ残す | `technical-writing`のwrite、事実・例・未実施を区別 | 実装・ログを限定読取、記事とcompanion作成、別rootで再現、リンク・文書確認 | 本記事、`examples/shopping-site/`、同じRed/GreenとHTTP結果、外部receipt |
-| 完了・保全 | 正本・入力・結果・制限を照合してDone | `.sdd/context.md`記述、native task更新、自分のserver停止、ローカルcommit | 実演data保全。所有者の受入・公開とは別のAI判断のDone |
-
-表のREQ略記は`REQ-SHOP-`を省略しています。
-各増分の具体的なassertion・編集内容・出力は後続の節で確認できます。
-順序はSkillが指示し、実際の探索・ファイル編集・テスト実行はCopilotの
-`view`/`apply_patch`/`bash`などのnative toolが担いました。
-musubix7のCLIに「料金実装」「注文テスト」「記事作成」の専用コマンドがあるわけではありません。
-Skillがあっても、根拠を伴わない成功報告や不正なRedを受け入れない確認は必要です。
-
-#### 読者が同じ進め方を依頼する最小プロンプト
-
-以下は**読者向けの新しい入力例・今回未入力**です。
-上の実測履歴を再現した会話ログではなく、各段階でホストへ頼む内容を示しています。
-新規開発の最初からなら、次節の一つの依頼例でまとめて頼めます。
-
-| 段階 | ホストへ入力する自然言語の例 |
-|---|---|
-| 要件確認 | 「sdd-tddを使ってください。目的と対象外を整理し、結果に影響する不明だけ一問ずつ聞いて、回答待ちの部分は実装しないでください。通常判断はAI判断と記してください」 |
-| 正本 | 「確認済みの回答とAI判断を分け、`.sdd/specs/shopping-site.md`へREQ ID、例・反例、TEST対応、設計判断を先に記してください」 |
-| 計画・状態 | 「正本からnative taskと依存・完了条件を作り、着手・完了の実際の状態を更新してください。使えない機能は報告してください」 |
-| 実装 | 「料金から一増分ずつ、起動可能な状態でassertion Redを観測し、同じテストがGreenになる最小実装へ進んでください。実コマンドと件数を残してください」 |
-| 回帰 | 「既存Greenを基準に必要な重複だけ整理し、同じテストと影響する検証を再実行してください。skip・未実施を成功に含めないでください」 |
-| 完了 | 「REQと現在の結果を照合し、正本への参照・実結果・未実施・制限・次の操作を短く残してください。公開や破壊的操作は行わないでください」 |
-
-この実演では、利用者が工程別の開発プロンプトを追加で打つ代わりに、
-Copilotが受領した作業依頼と明示ロード済みSkillをもとにtool呼出しを続けました。
-上の例を入力すれば必ず同じ自動選択・結果になる、という保証はありません。
-質問が返った場合は一問への回答を正本へ反映してから次へ進みます。
-本記事の架空の送料質問を、この実演で実際に得た回答に読み替えないでください。
-
-## 3. 要件定義：複雑さを観測可能なルールにする
-
-### 最初の依頼例
-
-以下は**説明用の入力例**であり、実際のプロンプト履歴ではありません。
-自然言語が製品コードを自動実行するものでもありません。
+**AIへの依頼：明示読取による代替**
 
 ```text
-sdd-tddを使い、このrootでローカルのショッピングサイトをゼロから作ってください。
-商品一覧、カート、数量割引・クーポン・送料の複合計算、注文時の在庫チェック、
-注文失敗時の原子性、同じ注文の再送による二重減算防止、JSON永続化が対象です。
-実決済、外部サービス、認証、個人情報、公開は不要です。
-判断に影響する不明だけを一問ずつ確認し、AIの教材判断と人間の回答を区別してください。
-.sdd/specs/shopping-site.mdに目的・対象外・REQ ID・例/反例・テスト対応・設計を先に記し、
-native計画、意味あるassertion Red→同じGreen、回帰、実HTTP、実ブラウザ、Doneまで進めてください。
-テストの保存先は隔離し、既存データを消さず、未実施やskipを成功扱いにしないでください。
+このプロジェクトの.github/skills/sdd-tdd/SKILL.mdを読み、
+必要な参照文書を確認して、その手順をこの開発へ明示的に適用してください。
+読んだファイルと、仕様→計画→assertion Red→同じGreen→回帰→完了の順序を示してください。
+ファイルを読めなければ停止して理由を伝えてください。
 ```
 
-### 不明点は一問ずつ尋ねる
+**確認：** ホストが対象ファイルを読めていることを確かめます。
+Skill一覧だけをロードの証明にしません。読取もできなければアクセス・配置を解決して停止します。
+ホストから操作許可を求められたら内容を確認し、必要な操作だけ許可します。
+モデルや権限を変更する特別な設定はこのガイドの要件ではありません。
 
-実業務で価格が変わるなら、送料の判定順を想像で補わないでください。
-次は**架空の説明例**です。この実演でこの質問・回答は行っていません。
+Claude Codeを選ぶ場合は、Copilotの代わりに同rootで`claude`を起動し、
+`/sdd-tdd`または`.claude/skills/sdd-tdd/SKILL.md`の明示読取を使います。
+Claudeの導入・認証は別途必要で、本実演では未使用です。両ホストを同時に使う必要はありません。
 
-| 順序 | 説明例 | 反映 |
-|---|---|---|
-| 質問1 | AI「送料無料の判定はクーポン適用前ですか、後ですか？」 | 未回答の間は送料の該当部分を確定・実装しない |
-| 回答1 | 利用者「適用後の商品額で判定してください」 | REQ-SHOP-004へ適用順と境界例を記す |
-| 質問2 | 回答1を反映後、AI「同じ注文キーで異なるカートを送った場合は？」 | 二重注文と入力変更を区別する |
-| 回答2 | 利用者「エラーにし、元の注文は変えないでください」 | REQ-SHOP-006へ409とデータ保全を記す |
+## 3. 自然言語で目的を伝え、要件の回答を正本へ反映する
 
-既知の回答を聞き直さず、回答がなければ該当部分をblockerとして残します。
-今回の通常判断は教材としてAIが選択し、**AI承認**と記しました。
-所有者のサイト題材の指定を、具体的な割引率の人間承認へ読み替えていません。
+### AIへの依頼：まず仕様まで。まだ実装させない
 
-### 唯一の正本と受入条件
-
-正本はアプリrootの`.sdd/specs/shopping-site.md`です。
-[companionの正本全文](../examples/shopping-site/.sdd/specs/shopping-site.md)には
-目的、読者、対象外、仮定、設計、REQ/TEST対応、完了条件を収めています。
-この記事は説明であり、別の競合する仕様を作るものではありません。
-
-教材の料金ルールは次です。価格は税込・JPYの整数です。
-
-| SKU | 商品 | 単価 | 初期在庫 |
-|---|---|---:|---:|
-| BOOK | 設計の本 | 3200円 | 8 |
-| MUG | マグカップ | 1800円 | 6 |
-| CABLE | USBケーブル | 1200円 | 10 |
+以下をホストへ入力します。教材の通常ルールはAIが選んだもので、
+商用の業務承認ではありません。送料の判定順だけを質問例として残しています。
+自分のアプリでは、既知の要件を記し、未決事項だけを質問対象にしてください。
 
 ```text
-subtotal = 単価 × 数量の合計
-bulkDiscount = subtotal >= 10000 ? floor(subtotal / 10) : 0
-SAVE500は数量割引後が5000円以上の場合だけ500円引き
-shipping = 両割引後の商品額 >= 8000 ? 0 : 600
-total = subtotal - bulkDiscount - couponDiscount + shipping
+sdd-tddを使い、この新規rootにローカルショッピングサイトを作ってください。
+目的は、複合料金・在庫・注文の失敗を仕様とテストで確かめることです。
+Node.js標準HTTP、JavaScript ES modules（.mjs）、node:test、HTML/CSS/JSを使います。
+framework、DB、実決済、認証、個人情報、外部サービス、公開は対象外です。
+
+教材商品はBOOK「設計の本」3200円/在庫8、MUG「マグカップ」1800円/在庫6、
+CABLE「USBケーブル」1200円/在庫10。税込JPY整数、数量1〜20、SKU重複は拒否します。
+小計10000円以上ならfloor(小計/10)を数量割引します。
+SAVE500は数量割引後5000円以上なら500円引き、それ未満はエラーです。
+送料は商品額8000円以上なら0、それ以外600円ですが、判定順はまだ決めていません。
+見積りは在庫を予約せず、注文時に全行の現在在庫を検査してください。
+失敗時は在庫も注文も部分更新せず、JSON保存成功後だけ成功にしてください。
+同じ注文keyと同じcartの再送は再減算せず、異なるcartなら409にしてください。
+破損データを黙って初期化してはいけません。
+
+結果に影響する不明だけ一問ずつ質問し、回答待ちの部分は確定・実装しないでください。
+通常判断は理由付きAI判断と記し、私の回答と混同しないでください。
+まず.sdd/specs/shopping-site.mdへ目的、対象外、安定REQ ID、例・反例、
+TEST対応、簡潔な設計を記し、私が確認できるよう要点と未決事項を示してください。
+まだアプリの実装には進まないでください。
 ```
 
-各行の数量は1〜20の整数、SKU重複は拒否します。
-空カート、未知SKU、非数・小数・範囲外の数量、未知couponは400、
-現在在庫を超える注文は409です。見積りは在庫を予約しません。
+### 質問が返ったら、一問へ回答して反映を確認する
 
-特に次の2例を受入条件へ先に記しました。
+次は**読者用の対話例・実演では未実施**です。ホストが必ず同じ文面で質問するとは限りません。
 
-| 入力 | 計算 | 期待total |
-|---|---|---:|
-| BOOK×2＋MUG×2、SAVE500 | 10000−1000−500、送料0 | 8500円 |
-| BOOK×2＋MUG×1、couponなし | 8200、送料0 | 8200円 |
-| 同じカート、SAVE500 | 8200−500＝7700、送料600 | 8300円 |
-
-**クーポンで送料無料の境界を下回り、総額が増える**という非直感的な結果も、
-この教材では意図したルールです。AIが「便利そうだから」と適用順を変えないよう、
-仕様・テスト・画面の注意書きで揃えました。
-
-主な対応は次のとおりです。詳細は正本を参照します。
-
-| REQ | 確認するもの | TEST・観測 |
+| 順序 | 入力・出力の例 | 次へ進む条件 |
 |---|---|---|
-| REQ-SHOP-001/002 | 商品・在庫、入力検査 | PRICE-INVALID、SHOP-ORDER、HTTP-FLOW |
-| REQ-SHOP-003/004 | 複合割引、送料境界 | PRICE-COMPOSITE/BOUNDARY/SHIPPING、ブラウザ |
-| REQ-SHOP-005 | 全行在庫検査、注文の原子性、競合 | SHOP-ATOMIC、HTTP-CONCURRENT |
-| REQ-SHOP-006 | 冪等性、同key異cart、再起動後再送 | SHOP-IDEMPOTENCY/ORDER、HTTP-FLOW |
-| REQ-SHOP-007 | 永続化、I/O失敗、破損拒否 | SHOP-IO/CORRUPT/ORDER |
-| REQ-SHOP-008/009 | HTTP境界、画面の正常・失敗フロー | HTTP-ERRORS、実ブラウザ |
+| AIの質問 | 「送料無料の判定は数量割引・クーポンの適用前ですか、後ですか？」 | 未回答なら判定順の実装は停止 |
+| あなたの回答 | 「両方の割引を適用した後の商品額で判定してください。クーポンで総額が増える境界も教材の仕様にします」 | 回答をREQ-SHOP-004と境界例へ反映 |
+| AIの反映 | 「BOOK2＋MUG1はcouponなし8200円、SAVE500ありは7700＋送料600＝8300円です」 | あなたが意図・数値を確認 |
 
-表のTEST名は実際のテスト名の`TEST-`接頭辞を省略しています。
+別の重要な不明があれば、反映後に次の一問へ答えます。
+回答できなければ、その部分を未決として保留します。
+実演では料金・送料はAIの教材判断で確定しており、所有者の回答を捏造していません。
 
-## 4. native計画と設計を作る
+**AIが出すもの：** `.sdd/specs/shopping-site.md`という唯一の正本です。
+同じ仕様を別名で複製させず、次の受入例が入っているか読んで確認します。
 
-仕様は「何を満たすか」、計画は「どの順で、何を確認して終えるか」です。
-実演ではホスト提供のnative `todos`と`todo_deps`へ依存・完了条件・実際の進捗を記録しました。
-製品に専用の`musubix task list`コマンドがあるわけではありません。
-読者は自分のホストの計画・task機能を使います。
-利用不能なら短い引継ぎへ残し、独自schedulerを作りません。
-
-次は**アプリ実演完了・記事執筆開始時**の実際の計画です。
-
-- [x] `shop-spec`：導入、正本、REQ/TEST対応、AI承認の設計。
-- [x] `shop-pricing`：仕様後、料金4件のRed→同じGreen。
-- [x] `shop-orders`：料金後、注文・保存5件追加のRed→Green。
-- [x] `shop-http`：注文後、HTTP3件追加のRed→Green、UIと実ブラウザ。
-- [ ] `shop-guide`：実測に基づく記事とcompanionの作成（作業中）。
-- [ ] `shop-delivery`：掲載source再現、文書・リンク確認、commit・receipt。
-
-旧TODOのDoneを、新しいサイトの成功に使い回していません。
-新しい`SHOP-001`と新しいtaskを作り、旧履歴は保全しました。
-
-### 最小の設計を選ぶ
-
-| 責務 | ファイル・判断 |
+| 入力・状況 | 確認する期待 |
 |---|---|
-| 商品 | [`src/catalog.mjs`](../examples/shopping-site/src/catalog.mjs)：固定商品・価格・初期在庫 |
-| 業務・保存 | [`src/shop.mjs`](../examples/shopping-site/src/shop.mjs)：正規化、料金、在庫、注文、冪等性、JSON transaction |
-| HTTP | [`src/server.mjs`](../examples/shopping-site/src/server.mjs)：JSON境界、status、静的UI |
-| 起動 | [`src/start.mjs`](../examples/shopping-site/src/start.mjs)：loopbackだけにlisten |
-| 画面 | [`public/app.js`](../examples/shopping-site/public/app.js)：操作、見積り、注文結果、失敗表示 |
-| 検証 | [`tests/`](../examples/shopping-site/tests/)：業務9件＋HTTP3件、隔離storage |
+| BOOK2＋MUG2、SAVE500 | 10000−1000−500、送料0、total8500 |
+| BOOK2＋MUG1、couponなし/あり | total8200 / total8300、送料0 / 600 |
+| 空cart、未知SKU、重複、小数・非数qty、未知coupon | 400、状態不変 |
+| BOOKは足りるが後続SKUが不足 | 409、全在庫と注文と保存fileが不変 |
+| 同key・同cartを再送、行順だけ変更、再起動 | 同じ注文、再減算なし |
+| 同key・異cart | 409、元の注文を変更しない |
+| 保存失敗、不正JSON/schema/履歴と在庫の不整合 | 明示エラー、成功応答・自動resetなし |
 
-TypeScriptやframeworkは有用ですが、この実演では追加ビルド・framework依存を避けました。
-メモリだけでは再起動後の注文再送を扱えないためJSON保存を選びました。
-DBは複数writer向けですが、今回の単一Node processには同期transactionが最小です。
+REQ/TEST対応の目安は次です。自分の生成物でも対応が追えることを確認します。
 
-注文は次の順序で実行します。
+| REQ | 内容 | 実演のTEST（`TEST-`接頭辞を省略） |
+|---|---|---|
+| REQ-SHOP-001/002 | 商品・入力・在庫 | PRICE-INVALID、SHOP-ORDER、HTTP-FLOW |
+| REQ-SHOP-003/004 | 複合料金・送料 | PRICE-COMPOSITE/BOUNDARY/SHIPPING |
+| REQ-SHOP-005 | 全行検査・原子性・競合 | SHOP-ATOMIC、HTTP-CONCURRENT |
+| REQ-SHOP-006/007 | 冪等性・保存・破損拒否 | SHOP-IDEMPOTENCY/ORDER/IO/CORRUPT |
+| REQ-SHOP-008/009 | HTTP境界・画面 | HTTP-FLOW/ERRORS、ブラウザ正常/負フロー |
+
+正本の比較用全文は[companionの仕様](../examples/shopping-site/.sdd/specs/shopping-site.md)にあります。
+コピーして確認済み扱いにするのではなく、自分の回答が反映された正本を確認してください。
+
+## 4. 設計と作業計画を確認してから着手する
+
+**AIへの依頼**
+
+```text
+正本の未決事項と回答の反映を確認し、実装前の設計とnative作業計画を示してください。
+料金→注文と永続化→HTTP→UI→限定refactorと回帰→利用確認→完了に分け、
+依存、完了条件、未着手/作業中/完了を実際の状態で管理してください。
+native計画機能がなければ短い引継ぎに残し、独自schedulerは作らないでください。
+以下のファイルと実行契約を採用できるか確認し、必要な違いがあれば先に説明してください。
+src/catalog.mjs、src/shop.mjs、src/server.mjs、src/start.mjs、
+public/index.html・app.js・style.css、tests/domain.test.mjs・http.test.mjs・helpers.mjs。
+npm testはnode --test --test-reporter=tap tests/*.test.mjs、
+npm startはnode src/start.mjs。SHOP_PORT（default4173、0は空きport）と
+SHOP_DATA_FILE（default data/store.json）で起動を指定し、loopbackだけにlistenしてください。
+```
+
+**あなたが確認する設計：**
+料金を正規化・計算、shopを在庫・保存、serverをHTTP境界、UIを操作・表示へ分けます。
+メモリだけでは再起動後の再送を扱えないためJSON保存を使います。
+複数writer向けにはDBが適しますが、この単一Nodeプロセスの教材には同期transactionを選びました。
 
 ```text
 key検査 → cart正規化 → 保存済みkey照合
-  同key・同cartなら保存済み結果（在庫を再減算しない）
-  同key・異cartなら409
-新注文なら料金計算 → 現在の全行在庫検査 → candidate作成
+  同key・同cart：保存済み結果。異cart：409
+新注文：料金計算 → 全行の現在在庫検査 → candidate作成
   → 同ディレクトリの一意tempへ書込 → rename
-  → 保存成功後だけメモリ状態を置換 → 成功応答
+  → 成功後だけメモリ状態を置換 → 成功応答
 ```
 
-**在庫を1行ずつ変更しながら検査しない**ことが重要です。
-BOOKを減らした後にCABLE不足が分かるような部分更新を避けます。
-同期区間に`await`を置かず、単一process内の競合HTTP注文を直列に確定します。
-別processや電源断に対する保証とは別です。
+先行SKUを減らしながら後続SKUを検査する設計は止めます。
+同期commit区間に`await`を置かず、単一プロセス内の競合注文を直列確定します。
+別プロセスや電源断の保証とは区別してください。
 
-## 5. 読者がコードと途中状態を再現する準備
+次は**読者用の着手前チェックリスト**です。著者の完了状態ではありません。
 
-companionには完成sourceに加え、実演時のrunnable stub・途中状態を収めています。
-`steps/`は**`src/`や`public/`へコピーして使う教材用スナップショット**で、
-直接起動するentrypointではありません。
-完成codeを読めば済む場合は、以下のTDD再演を行う必要はありません。
+- [ ] 要件と設計の未決事項を解決、または該当作業を保留した。
+- [ ] 料金4件のRed→同じGreenを確認する。
+- [ ] 注文・保存5件を追加し、Red→Greenを確認する。
+- [ ] HTTP3件を追加し、Red→Greenを確認する。
+- [ ] UIの操作・失敗表示を確認する。
+- [ ] 限定refactor後の回帰と、実HTTP・通常ブラウザで受入を確認する。
+- [ ] 現在地・結果・制限を記録して完了判断する。
 
-この記事とexamplesを含む**手元checkoutのroot**で、source位置を控えます。
-examplesはnpm packageへ同梱されていません。`node_modules/musubix7/examples`を探さないでください。
+製品に`musubix task list`のような専用CLIはありません。
+ホストの計画・task表示を使い、実際に満たした項目だけ完了へ変えます。
 
-```sh
-export MUSUBIX_SOURCE="$PWD"
+## 5. AIへ増分ごとのテストと実装を依頼する
+
+この節では**完成sourceをコピーせず、AIにテストとコードを書かせます**。
+各増分でAIにRedの実結果を提示させてからGreenへ進めます。
+読者の生成物が著者と同じファイル契約・テスト分割なら下のコマンドを使えます。
+異なる場合は、AIに実際のrunner・対象名を説明させ、正本に対応した範囲を実行します。
+著者の件数は比較基準であり、プロンプトで同じコードや結果が必ず出る保証ではありません。
+
+### 増分A：料金を先にテストする
+
+**AIへの依頼**
+
+```text
+正本のREQ-SHOP-002/003/004から料金の4件を先にtests/domain.test.mjsへ書いてください。
+複合料金と明細、送料逆転、割引/coupon境界、無効/曖昧なcartを検査します。
+TEST-PRICEを名前に含め、tests/helpers.mjsで専用storageを作り、利用者dataは使わないでください。
+import可能・実行可能なstubを用意し、npm testで不足する挙動のassertion Redを観測して、
+失敗した期待と実測、件数、exitを示して一旦止めてください。実装はまだ完成させないでください。
 ```
 
-前節のinstall/initを済ませた、**新規・自分専用のアプリroot**からコピーします。
-`src`などが既存なら上書きせず停止し、以下は未作成の場合だけ実行します。
-製品のmanifest/lockや導入済みSkillをコピーで上書きしません。
-
-```sh
-cd /tmp/demo-musubix7/shopping-site &&
-test ! -e src &&
-test ! -L src &&
-test ! -e public &&
-test ! -L public &&
-test ! -e tests &&
-test ! -L tests &&
-test ! -e scripts &&
-test ! -L scripts &&
-test ! -e steps &&
-test ! -L steps &&
-test ! -e .sdd/specs &&
-test ! -L .sdd/specs &&
-cp -R "$MUSUBIX_SOURCE/examples/shopping-site/src" \
-  "$MUSUBIX_SOURCE/examples/shopping-site/public" \
-  "$MUSUBIX_SOURCE/examples/shopping-site/tests" \
-  "$MUSUBIX_SOURCE/examples/shopping-site/scripts" \
-  "$MUSUBIX_SOURCE/examples/shopping-site/steps" . &&
-cp -R "$MUSUBIX_SOURCE/examples/shopping-site/.sdd/specs" .sdd/ &&
-npm pkg set 'scripts.test=node --test --test-reporter=tap tests/*.test.mjs' \
-  'scripts.start=node src/start.mjs'
-```
-
-`.mjs`なのでnpm初期設定の`type:"commonjs"`でも実行できます。
-UIの`app.js`はHTMLの`type="module"`からブラウザで実行します。
-依存manifest/lockはこのrootのinstall結果を保ちます。
-
-再演用に、自分の完成sourceを未使用の名前へ控えます。
-既存・リンクのbackupがあれば停止してください。
-
-```sh
-test ! -e src/shop.final.mjs &&
-test ! -L src/shop.final.mjs &&
-test ! -e src/server.final.mjs &&
-test ! -L src/server.final.mjs &&
-cp src/shop.mjs src/shop.final.mjs &&
-cp src/server.mjs src/server.final.mjs
-```
-
-## 6. 増分A：料金の4件をRedから作る
-
-実演では、仕様を書いた後、まず料金の4件を
-[`domain.test.mjs`](../examples/shopping-site/tests/domain.test.mjs)へ書きました。
-最初のstubは起動・import可能で、`quote()`が0円の結果を返します。
-8500円を期待するassertionが実際に失敗しました。
-ファイル欠落・import・構文・compiler失敗をRedの代用にしていません。
-
-複合ルールを確認する実際のテストの抜粋です。
+**AIが作るもの：** 商品定義、shopの起動可能stub、料金テスト、npm test設定。
+確認すべきassertionの実演例です。
 
 ```js
 const quote = shop.quote(cart([['BOOK', 2], ['MUG', 2]], 'SAVE500'));
@@ -487,65 +297,41 @@ assert.deepEqual(costs(quote), {
 });
 ```
 
-4件は複合計算・明細、送料の逆転、適用境界、無効・曖昧なcartを検査します。
-保存先は各テストが`mkdtempSync`で作る専用ディレクトリです。
-テスト後にそのディレクトリだけを片付け、利用者のdataに触れません。
+**確認：** 8500を期待してstubが0を返すなど、要求された挙動の不足で失敗していることです。
+import・構文・setupエラーなら、それを直してからRedを取り直します。
+テストが最初から成功する場合は、既存実装や検査不足を確認し、人工的な失敗を作らせません。
 
-途中状態を使った読者の再演コマンドです。
-完成済みテストから対象4件を選ぶので、実演時に4件を順に書いた履歴とは区別します。
-
-```sh
-cp steps/shop-stub.mjs src/shop.mjs
-node --test --test-reporter=tap --test-name-pattern='TEST-PRICE' tests/domain.test.mjs
-```
-
-実演の`npm test`の**Red実測抜粋**です。
+Redを確認後、次を入力します。
 
 ```text
-# tests 4
-# pass 0
-# fail 4
-# skipped 0
+確認した料金Redに対し、正規化と料金計算の最小実装を行ってください。
+同じテストと期待値を変えず再実行し、Greenの件数・skip・exitを示してください。
+注文保存はまだ実装せず、この増分の結果とtask状態を記録してください。
 ```
 
-exitは1、各失敗は実行済みassertionの`ERR_ASSERTION`でした。
-ここから最小の正規化・料金計算・在庫検査を実装して、同じ4件をGreenにしました。
-再演では実際の途中実装を使います。
+**シェルでの焦点確認：** 別シェルをアプリrootで開きます。
 
 ```sh
-cp steps/shop-pricing.mjs src/shop.mjs
+cd "$HOME/musubix-shopping"
 node --test --test-reporter=tap --test-name-pattern='TEST-PRICE' tests/domain.test.mjs
 ```
 
-実測は**4件pass、fail 0、skip 0、exit 0**でした。
-料金計算の核は、正本の順序をそのままコードへ写しています。
+著者の実演は`npm test`で**0pass/4fail→同じ4pass、skip0**でした。
+Greenでも注文・HTTPは未完成です。全体Doneへ進めません。
 
-```js
-const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-const bulkDiscount = subtotal >= 10000 ? Math.floor(subtotal / 10) : 0;
-if (cart.coupon && subtotal - bulkDiscount < 5000) {
-  throw new ShopError(400, 'SAVE500 requires at least 5000 yen after bulk discount');
-}
-const couponDiscount = cart.coupon ? 500 : 0;
-const discounted = subtotal - bulkDiscount - couponDiscount;
-const shipping = discounted >= 8000 ? 0 : 600;
+### 増分B：注文・保存の失敗を先に検査する
+
+**AIへの依頼**
+
+```text
+料金Greenを基準にREQ-SHOP-005/006/007の5件をdomainテストへ追加してください。
+注文/在庫の永続化と再起動、後続SKU不足の全状態保全、同key再送と異cart409、
+隔離fixtureでのrename失敗とメモリ保全、破損JSON/schema/在庫不整合の起動拒否を扱います。
+新しいassertion Redを実行して示し、一旦止めてください。
+初回ENOENTと破損を区別し、既存データのresetや利用者fileへの障害注入は禁止です。
 ```
 
-この時点では注文保存はまだstubです。料金がGreenでも全体Doneではありません。
-
-## 7. 増分B：注文・保存の5件を先に追加する
-
-実装前に、次の5件を同じdomainテストへ追加しました。
-
-| TEST | 新しい期待・負のケース |
-|---|---|
-| SHOP-ORDER | 注文と在庫を保存し、再起動後も同keyで同じ注文を返す |
-| SHOP-ATOMIC | BOOKは足りても後続CABLEが不足したら、在庫もfileも変更しない |
-| SHOP-IDEMPOTENCY | 行順だけ異なるcartは同一と扱い、同key異cartは409・元bytes保全 |
-| SHOP-IO | 自分専用fixtureでrename失敗を起こし、メモリ在庫不変・自分のtempをcleanup |
-| SHOP-CORRUPT | 不正JSON、schema不正、注文と在庫の不整合は起動時拒否・resetなし |
-
-原子性テストの実際のassertionです。
+原子性の実演assertionは次でした。
 
 ```js
 const before = shop.products();
@@ -557,138 +343,263 @@ assert.deepEqual(shop.products(), before);
 assert.equal(existsSync(options.file), false);
 ```
 
-再演では料金実装のまま、全domain 9件を実行します。
-
-```sh
-node --test --test-reporter=tap tests/domain.test.mjs
-```
-
-実演のRedは**9件中4件pass・5件fail、skip 0、exit 1**でした。
-注文stubが在庫を変えず、保存・再送・拒否も実装していないという挙動の不足です。
-assertionより前の環境エラーで失敗件数を作っていません。
-
-最小実装では、正規化したcartとkeyを注文履歴へ保存し、
-再送は保存済み結果を返します。全行在庫検査後にcandidateを作り、
-temp/rename成功後だけメモリを置換します。
-不正JSONを空状態へresetしません。初回のENOENTだけを未保存状態と扱います。
-
-```sh
-cp steps/shop-before-refactor.mjs src/shop.mjs
-node --test --test-reporter=tap tests/domain.test.mjs
-```
-
-実測は**同じ9件pass、fail 0、skip 0、exit 0**でした。
-I/O失敗はメモリ上の在庫まで含めて確認しています。
-HTTP境界では内部エラーの原因をserverへ記録し、利用者には500を返します。
-黙って新しいstoreへfallbackする実装ではありません。
-
-## 8. 増分C：HTTPの3件と画面を作る
-
-HTTPの実装前に[`http.test.mjs`](../examples/shopping-site/tests/http.test.mjs)の3件を追加しました。
-最初のserver stubは実際にlistenし、JSONで501を返します。
-200/201/400などを期待するassertionが失敗しました。
-接続・import失敗をRedと呼んでいません。
-
-```sh
-cp steps/server-stub.mjs src/server.mjs
-npm test
-```
-
-実測Redは**12件中9件pass・3件fail、skip 0、exit 1**でした。
-
-| TEST | HTTPで検証する業務結果 |
-|---|---|
-| HTTP-FLOW | 見積り8500、新注文201、同key再送200、異cart409、在庫は1回だけ減る |
-| HTTP-CONCURRENT | 最後の在庫2に2件の注文を並行送信し、201と409が1件ずつ、在庫0 |
-| HTTP-ERRORS | JSON不正400、Content-Type不正415、16KiB超413、key欠落400、未知route404、I/O失敗500・原因記録 |
-
-実装後、同じ全12件を実行しました。
-
-```sh
-cp src/server.final.mjs src/server.mjs
-npm test
-```
-
-実測は**12件pass、fail 0、skip 0、exit 0**でした。
-HTTPでは自分専用storageとloopbackの空きportを使い、テスト後に自分のserverをcloseします。
-
-### ブラウザの入口も不足を観測してから実装する
-
-APIがGreenになった後、200で表示できるplaceholderの画面を開きました。
-実ブラウザで「cart操作を始める追加ボタンが3つある」というassertionを実行し、
-**実際は0で失敗**しました。
+**確認後のAIへの依頼**
 
 ```text
-BROWSER-ADD: cannot start cart flow; expected 3 add buttons, observed 0
+同じテストを保ち、全行検査→candidate→temp/rename→メモリ置換の順で実装してください。
+keyは8〜80文字の英数/_/-、cartはSKU順に正規化し、
+同key同cartは保存済み注文、異cartは409にしてください。
+書込・cleanup失敗を隠さず、保存履歴と在庫を起動時に検査してください。
+domain全件を再実行し、料金回帰と新しいGreen、制限、task状態を示してください。
 ```
-
-これはUIの入口不足を確認したブラウザassertionであり、
-node:testの12件に混ぜた件数ではありません。
-その後、HTML/CSS/JSを実装し、同じ入口assertionの成功を確認しました。
-画面を表示しただけで業務処理が成功したとはせず、次節の実フローまで進めます。
-
-読者が再演する場合は、自分の未使用backupを確認して次のようにplaceholderへ切り替えます。
 
 ```sh
-test ! -e public/index.final.html &&
-test ! -L public/index.final.html &&
-cp public/index.html public/index.final.html &&
-cp steps/index-placeholder.html public/index.html
-npm start
+node --test --test-reporter=tap tests/domain.test.mjs
 ```
 
-表示されたloopback URLをブラウザで開き、cart操作を開始できないことを確認します。
-別のシェルで次を実行し、ページを再読み込みします。
+著者の実演は**4pass/5fail→同じ9pass、skip0**でした。
+**止める条件：** エラーでも成功応答する、先行SKUだけ減る、破損を空データにする、
+既存テストの期待を実装に合わせて弱める場合です。正本の期待で修正を依頼します。
+
+### 増分C：HTTPとUIを順に作る
+
+**AIへの依頼：HTTPのRedまで**
+
+```text
+REQ-SHOP-008のHTTPテスト3件をtests/http.test.mjsへ先に追加してください。
+GET /api/products、POST /api/quote、POST /api/ordersを提供します。
+注文はIdempotency-Key header、bodyは{"lines":[{"sku":"BOOK","quantity":2}],"coupon":""}です。
+新注文201、同key再送200、異cart/在庫不足409を検査してください。
+並行注文は最後の在庫を1件だけが買え、勝者は固定しません。
+JSON不正400、Content-Type不正415、16KiB超413、key欠落400、未知route404、
+内部I/O失敗500（serverへ原因記録）も検査します。
+隔離storageとloopback空きportを使い、自分のserverをcloseしてください。
+listen可能な501 stubでassertion Redを観測し、一旦止めてください。
+```
+
+**確認後のAIへの依頼：HTTPのGreenとUI**
+
+```text
+同じHTTPテストがGreenになる境界処理を実装し、npm test全件を再実行してください。
+その後、まず起動可能placeholderの操作不足を確認してください。
+確認後にREQ-SHOP-009のpublic/index.html・app.js・style.cssを作ってください。
+商品数量→追加→coupon→見積り→注文、明細と現在在庫、エラーalertを表示します。
+金額はserverが正本、成功後cartを空にして在庫を再取得、失敗時cartを保全してください。
+通信再試行は同cartなら同key、成功/入力変更後はkeyを更新してください。
+操作中の入力変更による古い見積りを防ぎ、見積り失敗時は注文できないようにしてください。
+UI実装後に同じ操作を再確認してください。
+ブラウザ操作が使えなければ、私が通常ブラウザで確認できる手順を示してください。
+```
 
 ```sh
-cp public/index.final.html public/index.html
-```
-
-画面とserverのコード全文はcompanionにあります。
-ボタン無効化だけに二重注文防止を任せず、
-同cartの通信再試行では同じkeyを使い、server側の永続化したkeyで保護します。
-このclient keyの保持は同ページ内だけです。リロード後の復元は未実装です。
-
-### Green後の限定refactor
-
-実演では新規注文と再送の応答組立ての重複だけを`checkoutResult`へまとめました。
-仕様、保存schema、テスト期待は変更しません。
-
-```js
-function checkoutResult(order, replayed) {
-  return { order: structuredClone({ id: order.id, quote: order.quote }), replayed };
-}
-```
-
-`src/shop.mjs`の再送・新規注文のreturnを、それぞれ
-`checkoutResult(previous, true)`と`checkoutResult(order, false)`へ置き換えます。
-完成sourceを復元する再演でも同じ結果になります。
-
-```sh
-cp src/shop.final.mjs src/shop.mjs
 npm test
 ```
 
-**refactor後に再実行した12件はpass、fail 0、skip 0、exit 0**でした。
-人工的なRedや、実装に合わせた期待値の弱体化は行っていません。
-後述の実HTTPと最終ブラウザ確認も、この最終sourceで実行しています。
+著者のHTTP実演は**9pass/3fail→同じ12pass、skip0**です。
+ブラウザではplaceholderの追加ボタンが期待3・実測0で失敗し、実装後に入口を確認しました。
+これはnode:test12件とは別です。
+読者はブラウザ自動化を導入する必要はなく、次節の手動受入で業務結果を確認できます。
 
-## 9. 実HTTPで注文・競合・再起動を確認する
+### Green後だけ、限定refactorと回帰を依頼する
 
-自動テストとは別に、実HTTPを使う
-[`scripts/http-demo.mjs`](../examples/shopping-site/scripts/http-demo.mjs)を実行しました。
-自分のloopback serverを起動し、実際に`fetch`し、結果をassertしてcloseします。
-保存fileは確認用に残します。
-
-```sh
-node scripts/http-demo.mjs data/http-demo.json
+```text
+現在のGreenを基準に、必要な重複だけ整理してください。
+仕様・保存schema・テスト期待は変えず、全npm testと影響する確認を再実行してください。
+変更が不要なら不要と説明してください。人工Redや新機能は追加しないでください。
 ```
 
-**既存のfile・ディレクトリ・リンクは拒否**します。
-この実演の`http-demo.json`は残してあるので、再実行するなら自分の新しいfile名を指定します。
-同じ出力にするために既存dataを消す必要はありません。
+著者は応答組立てだけを`checkoutResult`へ抽出し、**同じ12pass、fail0、skip0、exit0**でした。
+自分のプロジェクトでもテストの終了コードと未実施を確認します。
 
-18リクエストの実測を要約します。
+### 生成ファイルと、失敗時の確認先
+
+この契約で開発した場合の主要ファイルです。作成はAIへ依頼し、あなたが読みます。
+
+```text
+musubix-shopping/
+├── package.json / package-lock.json / node_modules/
+├── .github/skills/ / .claude/skills/
+├── .sdd/specs/shopping-site.md
+├── src/       # catalog.mjs、shop.mjs、server.mjs、start.mjs
+├── public/    # index.html、app.js、style.css
+├── tests/     # domain.test.mjs、http.test.mjs、helpers.mjs
+└── data/      # 利用確認用。テストfixtureとは分離
+```
+
+| 症状 | 次の操作・停止条件 |
+|---|---|
+| binやSkillがない | install/initの出力・cwd・配置を確認。無関係なpackage取得で代替しない |
+| hostが本文を読めない | 第2節の明示読取を試し、アクセスできなければ停止 |
+| `npm test`設定やimportが失敗 | AIに実行契約とsetup修正を依頼。挙動Redには数えない |
+| 一部がfail/skip、テストが消える | 失敗とREQを対応付けて修正。同じテストのGreenまで次増分を保留 |
+| 「成功」とだけ報告される | command、件数、exit、失敗/未実施、入力ファイルを提示させる |
+| store破損・I/Oエラー | 原本を保全、原因を確認。自動resetや破壊的復旧を依頼しない |
+
+## 6. 完成アプリを起動し、通常ブラウザとAPIで確認する
+
+### 新しい確認用storageで起動する
+
+AIに`npm start`と環境変数の契約が実装されたことを確認します。
+既存dataを消して初期値に戻すのではなく、新しいfileを選びます。
+以下はアプリrootのシェルで実行します。既存・リンクなら停止します。
+
+```sh
+test ! -e data/reader-browser.json &&
+test ! -L data/reader-browser.json &&
+SHOP_PORT=0 SHOP_DATA_FILE=data/reader-browser.json npm start
+```
+
+**期待する出力形式：** `Shopping site: http://127.0.0.1:<実際のport>`。
+`SHOP_PORT=0`なら空きportを使います。4173などを決め打ちせず、出力URLを開いてください。
+起動エラーなら、端末の原因・保存先・契約を確認して停止します。
+同じアプリの複数プロセスで同じfileを書かせないでください。
+
+### あなたのブラウザで受入を確認する
+
+新storageの初期在庫から、次の順に操作します。
+UIのラベルは生成物で違っても、金額・状態は正本で確認します。
+
+| フロー | あなたが操作すること | 確認する期待 |
+|---|---|---|
+| 正常注文 | BOOK2とMUG2追加→SAVE500→見積り→注文 | 小計10000、割引1000/500、送料0、total8500。cart空、BOOK6/MUG4 |
+| 在庫不足 | BOOK7追加→見積り | 不足のalert、cart7・在庫6保全、注文不可 |
+| 送料境界 | cartをBOOK2＋MUG1へ変更、couponなし/ありで見積り | なし8200/送料0、あり8300/送料600 |
+
+注文番号は新規fileの実演では`ORD-0001`でした。
+既存fileで試す場合は番号・在庫が異なります。
+画面表示だけで原子性・競合・冪等性を合格にせず、domain/HTTPテストとも照合します。
+
+### APIの再送を確認する
+
+ブラウザ確認後、別シェルでアプリrootへ移動し、起動ログのURLを設定します。
+この代入例のportは**自分の起動ログの値へ置き換えてから**実行してください。
+
+```sh
+export SHOP_URL='http://127.0.0.1:4173'
+curl -i "$SHOP_URL/api/orders" \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: reader-order-one' \
+  --data '{"lines":[{"sku":"BOOK","quantity":2},{"sku":"MUG","quantity":2}],"coupon":"SAVE500"}'
+```
+
+同じコマンドをもう一度送信すると、新規は201、同cart再送は200で同じ注文を返し、
+在庫がもう一度減らないことを確認できます。この操作は**実注文を作ります**。
+教材の自分専用serverだけで行い、既存keyや不足在庫なら結果が違う理由を確認します。
+未使用keyで異cartを試すのではなく、同keyのbodyを変更した再送は409になることを確認します。
+確認後、起動した端末でCtrl+Cを押して自分のserverを止めます。データは保全します。
+
+HTTP18件の自動確認も必要なら、次をAIへ依頼できます。
+これは読者向けの依頼で、著者のscriptを自動取得する指示ではありません。
+
+```text
+scripts/http-demo.mjsを作り、新しい専用storage以外は拒否して、loopback serverで
+複合/境界見積り、注文と再送、key衝突、後続SKU不足、不正入力、
+並行注文、同file再起動後の再送をassertしてください。
+拒否前後の保存bytes不変も確認し、自分のserverを必ずcloseし、storageは残してください。
+実際のrequest数・status集計・最終在庫を報告してください。
+```
+
+著者の完成scriptは付録Aにあり、18件（正常12・期待エラー6）を実測しました。
+読者が別scriptを生成した場合、その件数を著者の18件に読み替えません。
+
+## 7. 要件と結果を照合して完了を判断する
+
+**AIへの依頼**
+
+```text
+正本の各REQと現在のコード・テスト・利用確認を照合し、完了/未完了/未実施を示してください。
+native taskを実状態へ更新し、.sdd/context.mdに正本とsourceへの参照、
+実コマンド・件数・exit、決定、未実施、制限、次の操作を短く残してください。
+記録名はこのプロジェクトで選んだ引継ぎ先で、製品の自動生成と称しないでください。
+別の実演結果や古いDoneを自分の実行成功として使わないでください。
+公開・デプロイ・破壊的復旧は行わないでください。
+```
+
+**あなたが満たしたものだけチェックします。**
+
+- [ ] 唯一の正本に目的・対象外・回答とAI判断・REQ/TEST対応がある。
+- [ ] 各新増分のassertion Red→同じGreenを記録した。
+- [ ] 現在の全テストが成功し、fail/skip/未実施を区別した。
+- [ ] 在庫・失敗原子性・再送・再起動・破損拒否を確認した。
+- [ ] 通常ブラウザの正常・在庫不足・送料境界を自分で確認した。
+- [ ] serverを停止し、dataと結果・制限を保全した。
+
+AI判断のDoneは、あなたの受入や商用承認、公開完了とは別です。
+ログがない・入力が変わった結果は成功根拠にせず、必要な確認をやり直します。
+必須の独立レビューやproject checksがある場合は、それを省略してDoneにしません。
+
+## 8. 次の変更も、完成baselineから進める
+
+アプリを一度完成させた後は、旧仕様と結果を消さず変更単位を作ります。
+次は**未実施の継続依頼例**であり、今回の教材へ注文取消を実装したという意味ではありません。
+
+```text
+sdd-tddで変更SHOP-002を進めてください。
+.sdd/specs/shopping-site.md、.sdd/context.md、関連src/tests/public、
+package.jsonとlockを必要な範囲だけ読み、現在の入力と旧Doneを照合してください。
+変更は「注文取消を1回だけ許可して在庫を戻す」です。
+不明は一問ずつ聞き、旧REQ IDを保全して新要件と二重取消の反例を正本へ先に反映してください。
+保存schemaと既存注文履歴の互換性、移行/rollbackの必要性を評価し、
+破壊的操作は行わず、新task、assertion Red→同じGreen、影響回帰、完了記録を追加してください。
+完成baselineが不足すれば先に報告してください。
+```
+
+中断時は正本・現在地・未完了を残し、再開時に現行ファイルと照合します。
+ホストの`/compact`や`/resume`を使うなら利用可能性をヘルプで確認してください。
+本実演では未実施です。セッション操作自体は検証や完了判断の代わりになりません。
+仕様・tests・Doneのない既存サイトには完成baselineがあると仮定しません。
+
+## 付録A：完成companionの確認と、任意のTDD再演
+
+ここは**自分のAI開発とは別の経路**です。
+著者の完成実装を動かす・比較する場合だけ使ってください。
+source・tests・UI・正本と実演時の途中状態は
+[examples/shopping-site](../examples/shopping-site/)にあります。
+examplesはnpm公開packageには同梱されていません。
+この記事とexamplesを含むローカルcheckoutを用意し、そのrootのシェルで始めます。
+
+### 空の比較用プロジェクトへコピーする
+
+自分の開発済みアプリへ上書きしません。
+未使用の別rootでinstall/initし、コピーします。`mkdir`が失敗したら停止します。
+
+```sh
+export MUSUBIX_SOURCE="$PWD"
+test -f "$MUSUBIX_SOURCE/examples/shopping-site/src/start.mjs" &&
+mkdir "$HOME/musubix-shopping-companion" &&
+cd "$HOME/musubix-shopping-companion" &&
+npm init -y &&
+npm install musubix7@latest &&
+test -f node_modules/.bin/musubix &&
+npx --no-install musubix init &&
+test ! -e src && test ! -L src &&
+test ! -e public && test ! -L public &&
+test ! -e tests && test ! -L tests &&
+test ! -e scripts && test ! -L scripts &&
+test ! -e steps && test ! -L steps &&
+test ! -e .sdd/specs && test ! -L .sdd/specs &&
+cp -R "$MUSUBIX_SOURCE/examples/shopping-site/src" \
+  "$MUSUBIX_SOURCE/examples/shopping-site/public" \
+  "$MUSUBIX_SOURCE/examples/shopping-site/tests" \
+  "$MUSUBIX_SOURCE/examples/shopping-site/scripts" \
+  "$MUSUBIX_SOURCE/examples/shopping-site/steps" . &&
+cp -R "$MUSUBIX_SOURCE/examples/shopping-site/.sdd/specs" .sdd/ &&
+npm pkg set 'scripts.test=node --test --test-reporter=tap tests/*.test.mjs' \
+  'scripts.start=node src/start.mjs'
+```
+
+このrootは第2〜6節の自作rootとは別です。以後のコマンドはこの比較用rootで実行します。
+manifest/lockと導入Skillをコピーで上書きせず、自分のinstall結果を保ちます。
+`.mjs`はnpm初期設定の`type:"commonjs"`でも実行でき、
+UIの`app.js`はHTMLの`type="module"`で実行します。
+
+```sh
+npm test
+node scripts/http-demo.mjs data/companion-http.json
+```
+
+期待は12pass/skip0と次のHTTP集計です。fileが既存なら新しい名前を選びます。
+scriptは既存file・ディレクトリ・リンクを拒否し、自分のserverをcloseしてdataを残します。
 
 ```json
 {
@@ -701,170 +612,187 @@ node scripts/http-demo.mjs data/http-demo.json
 }
 ```
 
-主な確認順です。
-
-| 操作 | 実測・受入 |
-|---|---|
-| 初期商品、複合見積り、送料境界2例 | 200、8500/8200/8300 |
-| 新規注文・同key再送 | 201→200、同じORD-0001、在庫は1回だけ減る |
-| key衝突、後続SKU不足、不正JSON、SKU重複、key欠落 | 409/400、前後のstore bytes不変 |
-| BOOK在庫を2まで減らして2件を並行送信 | 201と409が各1件。在庫0、部分注文なし |
-| serverをcloseし、同fileで再起動して再送 | 200で元のORD-0001。在庫0のまま |
-
-競合のどちらが勝つかは未規定です。勝者・配列順を固定するテストにはしていません。
-期待エラー6件は受入条件を満たした拒否であり、テストの失敗ではありません。
-
-自分でAPIを試す場合は`npm start`が表示したURLに合わせて、例えば次を実行します。
-以下の4173は起動のdefaultで、実演のブラウザ確認では空きportを使いました。
-同じkeyを使うので、2回目は同じcartなら再送になります。
+ブラウザ確認はHTTP用fileを流用せず、新しいfileで起動します。
 
 ```sh
-curl -i http://127.0.0.1:4173/api/orders \
-  -H 'Content-Type: application/json' \
-  -H 'Idempotency-Key: reader-order-one' \
-  --data '{"lines":[{"sku":"BOOK","quantity":2},{"sku":"MUG","quantity":2}],"coupon":"SAVE500"}'
+test ! -e data/companion-browser.json &&
+test ! -L data/companion-browser.json &&
+SHOP_PORT=0 SHOP_DATA_FILE=data/companion-browser.json npm start
 ```
 
-このリクエストは実際に注文を作ります。自分専用のデモserverでだけ実行してください。
-在庫や既存keyにより初回のstatusは変わるため、
-再現性を確認する場合は上の専用HTTP scriptと新しいstorageを使います。
+表示URLで第6節の3フローを確認し、Ctrl+Cで停止します。
+実装全文の入口は[shop](../examples/shopping-site/src/shop.mjs)、
+[server](../examples/shopping-site/src/server.mjs)、
+[起動](../examples/shopping-site/src/start.mjs)、
+[UI](../examples/shopping-site/public/app.js)、
+[tests](../examples/shopping-site/tests/)です。
 
-## 10. 実ブラウザで主要ユーザーフローを確認する
+### 途中状態からRed/Greenを再演する場合
 
-実演ではOrcaのversion-matched browser guideを読み、
-自分のpageを固定してfill/click/selectを実行しました。
-最終sourceで**3ユーザーフロー、6つのブラウザassertionが成功**しました。
-同時点のconsole取得結果は0件でした。
-ブラウザはHTTPデモと別の自分専用storageを使っています。
+`steps/`は実演時のsnapshotで、`src/`へコピーして使います。直接起動するものではありません。
+**完成した自作アプリでは行わず、上で作った比較用rootだけ**で行います。
+完成sourceを未使用backupへ控えます。
 
-読者は`npm start`のURLを通常のブラウザで開き、同じ操作を確認できます。
-Orcaや特定のブラウザ自動化toolをアプリの前提にする必要はありません。
+```sh
+test ! -e src/shop.final.mjs && test ! -L src/shop.final.mjs &&
+test ! -e src/server.final.mjs && test ! -L src/server.final.mjs &&
+cp src/shop.mjs src/shop.final.mjs &&
+cp src/server.mjs src/server.final.mjs
+```
 
-| フロー | 具体的な操作 | 実測 |
+各Redコマンドは**挙動assertionでexit1になることが期待**です。
+失敗を見たうえで次のGreenへ進み、setupエラーなら停止します。
+
+```sh
+cp steps/shop-stub.mjs src/shop.mjs
+node --test --test-reporter=tap --test-name-pattern='TEST-PRICE' tests/domain.test.mjs
+```
+
+```sh
+cp steps/shop-pricing.mjs src/shop.mjs
+node --test --test-reporter=tap --test-name-pattern='TEST-PRICE' tests/domain.test.mjs
+```
+
+料金は0pass/4fail→4passです。次は料金実装のまま全domain9件を実行します。
+
+```sh
+node --test --test-reporter=tap tests/domain.test.mjs
+```
+
+```sh
+cp steps/shop-before-refactor.mjs src/shop.mjs
+node --test --test-reporter=tap tests/domain.test.mjs
+```
+
+注文は4pass/5fail→9passです。次はlisten可能なHTTP stubへ切り替えます。
+
+```sh
+cp steps/server-stub.mjs src/server.mjs
+npm test
+```
+
+```sh
+cp src/server.final.mjs src/server.mjs
+npm test
+```
+
+HTTPは9pass/3fail→12passです。最後に完成shopへ戻して回帰します。
+
+```sh
+cp src/shop.final.mjs src/shop.mjs
+npm test
+```
+
+12passを確認します。完成済みtestsを選んで再演するこの操作は、
+読者自身が新しいtestを先に書いたTDD履歴にはなりません。
+UI placeholderは`steps/index-placeholder.html`にも残していますが、
+通常の開発経路・完成確認では切り替える必要はありません。
+
+## 付録B：実際の依頼・Skill適用と、実演結果
+
+2026-11-29、著者は公開musubix7@latestを
+`/tmp/demo-musubix7/shopping-site`へ導入し、0.1.4を解決しました。
+旧TODOを削除せず別サブディレクトリへ分離しました。
+実演source、manifest/lock、Skill配置、dataと外部ログを保全しています。
+配布companionと別の再現rootのsource/spec/tests12ファイルは実演とbytes一致を確認しました。
+
+### 自然言語の実際の出所と、AIの判断
+
+最初の所有者依頼は、調整役が開発セッションへ渡した依頼の所有者要求部分に保存されています。
+
+> docs/ ディレクトリ以下に、「musubix7によるAI Codingガイド」という記事を書きます。要件定義から実装、テストまで、どのように開発していくかを手順を詳細に示します。実際に/tmp/demo-musubix7にmusubix7をインストールして、アプリ開発をしながら、その結果をもとに記事を作成します。GitHub Markdown書式で、日本語で作成。
+
+その後、所有者から直接、次が届きました。
+
+> 開発するのは中規模程度の複雑な処理をするショッピングサイトにします。
+
+AIは商品/カート/在庫/複合料金/注文のローカルWeb範囲を調整役へ提案し、
+旧TODOの保全と同じ作業の継続について質問して、返答を待ちました。
+調整役はその範囲を指示し、実決済・外部サービス・公開を対象外としました。
+価格・割引率・送料・数量制限はAIの教材判断です。所有者に業務承認を得た履歴ではありません。
+本文の送料の質問・回答、工程別プロンプトもこの履歴ではありません。
+長い作業依頼を、デモrootで利用者が入力した対話的開発プロンプトとして見せてはいません。
+
+### ロードと、ホストが実行した作業
+
+保存イベントには、ホストのSkill toolへCopilotが送った引数と、
+`skill.invoked`、`skill.context_delivered_ref`があります。
+以下は**実際のtool引数**で、読者がシェルへ入力するものではありません。
+
+```json
+{"skill":"technical-writing"}
+{"skill":"sdd-tdd"}
+```
+
+`source:project`、`trigger:agent-invoked`で、
+製品worktree側の`.github/skills/<Skill名>/SKILL.md`をロードしました。
+初回`sdd-tdd`は旧TODO段階で、題材変更後は保持した指示を使い、
+shopping-siteに導入した本文も明示読取・bytes一致確認して適用しました。
+`copilot skill list`は導入先の3project Skillsを発見しました。
+**独立したデモ対話で自然言語だけから自動発火した観測、
+利用者の対話的`/sdd-tdd`展開はありません。**
+
+| 依頼・適用 | ホストが実行した作業 | ファイル・実測出力 |
 |---|---|---|
-| 正常注文 | BOOKを2、MUGを2追加→SAVE500→見積り→注文 | 小計10000、数量割引1000、coupon500、送料0、total8500。ORD-0001、BOOK6/MUG4、cart空 |
-| 在庫不足 | 注文後、BOOKを7追加→見積り | `Insufficient stock: BOOK`をalert表示。cart数量7、BOOK在庫6を保全、注文ボタン無効 |
-| 送料境界 | cartをBOOK2＋MUG1へ変更→couponなし/ありを順に見積り | なし8200・送料0、あり8300・送料600 |
+| 導入・Skill確認 | パス確認、npm install、bin確認、init、一覧・本文読取 | 0.1.4、manifest/lock、両ホストの配置 |
+| `sdd-tdd`の仕様・計画 | 正本を実装前に作成、native taskと依存を記録 | `.sdd/specs/shopping-site.md`、REQ-SHOP-001〜009 |
+| テスト先行の指示 | tests作成→stubでassertion Red→編集→同じGreen | domain9件、HTTP3件 |
+| 回帰・利用確認 | 応答重複の限定refactor、npm test、実HTTP・ブラウザ操作 | 回帰12pass、HTTP18件、browser3フロー/6assertions |
+| `technical-writing` write | sourceと結果を限定読取、記事・companion・再現確認 | 本記事、全文source、外部receipt |
+| 完了・保全 | 現在地と制限の記録、task更新、server停止 | `.sdd/context.md`、保全data |
 
-正常フローの実際の画面です。画面だけでなく、注文明細・API在庫と保存stateも照合しました。
+これらはCopilotがnative読取・編集・計画・実行toolを使って進めた自動作業です。
+各行ごとに人間が開発プロンプトを入力したわけではなく、
+musubix7の専用「注文実装CLI」が実行したわけでもありません。
+ブラウザは環境操作用の別Skill`orca-cli`を明示ロードし、Orcaブラウザを使いました。
+読者にOrcaや同じ自動化toolを要求するものではありません。
 
-![最終sourceで注文を確定した実ブラウザ画面。ORD-0001、合計8500円、BOOK在庫6・MUG在庫4。](assets/ai-coding-shopping-order.png)
+### 実演の受入結果
 
-UIの入口assertionと、金額・注文・在庫・失敗保全・送料境界のassertionは別です。
-ボタンが見つかったことを、複雑な業務処理の検証の代用にはしていません。
-browser用serverと自分のpageは検証後に停止・closeしました。
-起動したreaderのserverも、確認が済んだらCtrl+Cで終了してください。
-
-## 11. Done、現在地、継続開発
-
-実演の主要ファイルです。完成source、正本、tests、途中状態はcompanionから再現できます。
-node_modules、lock、実データ、私有ログは製品repoへコピーしていません。
-
-```text
-/tmp/demo-musubix7/shopping-site/
-├── package.json / package-lock.json / node_modules/
-├── .github/skills/ / .claude/skills/
-├── .sdd/
-│   ├── skill-install*.json
-│   ├── specs/shopping-site.md
-│   └── context.md
-├── src/             # catalog、shop、server、start
-├── public/          # HTML、CSS、ブラウザJS
-├── tests/           # domain 9件、HTTP 3件、専用fixture
-├── scripts/http-demo.mjs
-└── data/            # HTTP用とブラウザ用を分離して保全
-```
-
-### 実行済みの根拠をまとめる
-
-| 段階 | コマンド・範囲 | tests | pass | fail | skip | exit |
+| 段階 | 実演コマンド | tests | pass | fail | skip | exit |
 |---|---|---:|---:|---:|---:|---:|
 | A Red | `npm test`：料金 | 4 | 0 | 4 | 0 | 1 |
-| A Green | 同じテスト | 4 | 4 | 0 | 0 | 0 |
+| A Green | 同じtests | 4 | 4 | 0 | 0 | 0 |
 | B Red | `npm test`：注文5件追加 | 9 | 4 | 5 | 0 | 1 |
-| B Green | 同じテスト | 9 | 9 | 0 | 0 | 0 |
+| B Green | 同じtests | 9 | 9 | 0 | 0 | 0 |
 | C Red | `npm test`：HTTP3件追加 | 12 | 9 | 3 | 0 | 1 |
-| C Green | 同じテスト | 12 | 12 | 0 | 0 | 0 |
+| C Green | 同じtests | 12 | 12 | 0 | 0 | 0 |
 | refactor回帰 | `npm test`：最終source | 12 | 12 | 0 | 0 | 0 |
 
-これとは別に、実HTTPは18リクエスト（正常12・期待エラー6）、
-最終ブラウザは3フロー・6assertions成功です。
-各Red/Green間でテストのbytes一致を確認しました。
-完全ログと各段階のsource/test snapshotは外部作業artifactの
-`red-a.log`/`green-a.log`、`red-b.log`/`green-b.log`、`red-c.log`/`green-c.log`、
-`refactor-regression.log`、`http-receipt.json`、`browser-final/receipt.json`へ保存しました。
-記事には実測の抜粋を載せ、非公開sessionのパスや全文transcriptをコピーしていません。
+各Red/Green間のtestsのbytes一致を確認しました。
+HTTP18件は200×9、201×3、400×3、409×3、最終orders3・BOOK在庫0でした。
+拒否前後のstore bytes不変、競合の201/409各1件、再起動後の再送200を確認しました。
+競合の勝者・response順は固定していません。
 
-対象範囲のアプリは次を照合して**AI判断でDone**としました。
-ownerの記事受入、Issue/itemのclosure、人間の業務承認、公開完了は別です。
+最終ブラウザは入口、複合見積り、注文/在庫、在庫不足保全、送料境界2例の
+**6assertions、3フローが成功**し、console取得は0件でした。
+注文時はORD-0001、8500円、BOOK6/MUG4でした。
+画面だけでなくAPI在庫・保存stateも照合しました。
+UI入口Redは追加ボタン期待3・実測0で、node:test12件とは別に記録しました。
 
-- [x] 唯一の正本、安定REQ ID、例・反例、TEST対応がある。
-- [x] 各増分の意味あるassertion Red→同じGreenを観測した。
-- [x] 最終sourceの12件がpass、skip 0。
-- [x] 部分更新拒否、競合在庫、冪等性、再起動、I/O失敗と破損拒否を確認した。
-- [x] 実HTTPと実ブラウザを照合し、制限と現在地を残した。
-- [x] 検証用serverを停止し、デモdataと証拠を保全した。
+![実演の最終sourceで注文を確定した画面。ORD-0001、8500円、BOOK在庫6・MUG在庫4。](assets/ai-coding-shopping-order.png)
 
-### 中断・再開と変更単位
+完全ログ・snapshot・receiptは外部作業artifactへ保存し、
+製品repoへ私有パス・全文transcript・node_modules・lock・dataをコピーしていません。
+記事執筆は`technical-writing`のwrite手順で行い、日本語添削review/GiNZAは未実施です。
+過去の製品テストをこのアプリの成功根拠へ流用していません。
 
-実演では`.sdd/context.md`へ、正本・sourceの参照、判断、実結果、未実施、制限、次の操作を記しました。
-この名前は今回選んだ短い引継ぎ先で、musubix7が自動生成するセッションファイルではありません。
-読者も自分の実結果を記録します。配布された完成履歴を自分の実行成功に読み替えないでください。
+## 付録C：制限と参考資料
 
-```markdown
-正本: .sdd/specs/shopping-site.md / 変更: SHOP-001
-実行済み: npm test 12/12 pass、skip 0、exit 0。
-実HTTP: 正常12、期待エラー6。再起動後再送200、競合で在庫負数なし。
-実ブラウザ: 正常注文・在庫不足・送料境界、3フロー/6assertions。
-未実施: Claude、対話的Skill展開、圧縮・再開、他OS、商用運用。
-次: 現在の入力・環境・commandを照合し、新しい変更IDとnative taskを作る。
-```
+JSON transactionは**単一Nodeプロセス・同一ローカルFS**向けです。
+別プロセスwriter、ネットワークFS、fsyncによる電源断耐性は保証しません。
+専用fixtureでrename失敗を確認しましたが、全てのストレージ障害の検証ではありません。
+商品・料金ルールは固定で、起動時に保存履歴と現ルールを照合します。
+価格・ルール変更には履歴/schema互換性を検討する必要があり、移行機能は未実装です。
 
-Copilotの`/compact`、`/resume`などはホストのセッション操作です。
-本実演では実行していません。利用時はホストのヘルプを確認し、操作前に現在地を残し、
-操作後に現行の仕様・code・tests・設定・環境と照合します。
-利用不能なら正本と短い引継ぎを明示して続けます。
-圧縮・再開自体をテストやDoneの代わりにしてはいけません。
+client keyのページreload後復元、認証、実決済、個人情報、商用運用、性能、
+他OS、独立レビュー、Claude実行、対話的Skill activation、圧縮・再開は未実施です。
+追加typecheck/lint/formatterは設定しておらず、実行済みとはしません。
+自分のprojectに必須checkがあれば適用し、未確認・fail・skipをDoneに含めないでください。
 
-次は**継続依頼の説明例・未実施**です。今回の範囲に返品機能を追加するものではありません。
-
-```text
-sdd-tddで変更SHOP-002を進めてください。
-.sdd/specs/shopping-site.md、.sdd/context.md、現行src/tests/public、
-package.jsonとlockを必要な範囲だけ読み、旧Doneと現在の入力・結果を照合してください。
-変更は「注文取消を1回だけ許可して在庫を戻す」に限定します。
-完成baselineが不足すれば先に報告してください。
-旧REQ IDと旧Doneを保全し、新要件・二重取消の反例・TEST対応を正本へ先に反映してAI承認し、
-保存schemaと旧注文履歴の互換性・移行の必要性も評価し、破壊的な復旧を勝手に行わず、
-新しいnative task、assertion Red→同じGreen、影響回帰、変更のDoneまで記録してください。
-```
-
-関連入力・環境・commandが変わった旧結果はstaleです。
-必要な検証を再実行し、有効な旧結果を再利用する場合だけ出典と照合理由を記します。
-仕様・tests・Doneのない既存サイトに、完成baselineがあると仮定してはいけません。
-
-## 12. 制限と再現性
-
-JSON transactionは**単一Node process・同一ローカルFS**向けです。
-別processの同時writer、ネットワークFS、fsyncによる電源断耐性は保証しません。
-自分専用fixtureでrename失敗を確認しましたが、全てのディスク・権限・中断障害を検証したわけではありません。
-破損時は原本を保全して修復方針を決め、自動resetや破壊的復旧を行いません。
-商品・料金ルールは固定で、起動時に注文履歴を現ルールと照合します。
-商品価格やルールを変更する場合は履歴・schemaの互換性を検討します。移行機能は未実装です。
-
-client keyのリロード後復元、認証、決済、個人情報、商用運用、性能、他OS、
-独立レビューは未実施です。
-追加の型検査・lint・format toolは設定しておらず、実行済みとはしません。
-実際のプロジェクトに必須checkがあるなら省略せず、失敗・skip・未確認をDoneにしないでください。
-
-記事とcompanionに含めた途中状態を使う再演は、
-現在の完成sourceへ人工的に「新規開発の履歴」を付けることではありません。
-今回の実際の順序は外部ログ・snapshotで残し、読者の再演結果とは区別しています。
-companionからも同じrunnerとHTTP scriptで結果を確認できる構成にしました。
-
-入口は[README-ja](../README-ja.md)、[`sdd-tdd`](../.github/skills/sdd-tdd/SKILL.md)、
+入口は[README-ja](../README-ja.md)、[sdd-tdd本文](../.github/skills/sdd-tdd/SKILL.md)、
 [ワークフロー](../.github/skills/sdd-tdd/references/workflow.md)、
 [インタビュー](../.github/skills/sdd-tdd/references/interview.md)、
 [検証](../.github/skills/sdd-tdd/references/verification.md)です。
-Git文書とnpm公開物は同じ配布ではありません。
-導入先の`node_modules/musubix7`と配置したSkillも読み、実際の版・根拠・未確認を分けて開発してください。
+Git上の文書とnpm公開物は配布内容が異なります。
+導入した版とSkill、現在のファイルと実結果を確認して、自分の開発を進めてください。
