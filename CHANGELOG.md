@@ -6,12 +6,18 @@ Selected release history. Published dates below are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
-## 0.1.7 - 2026-11-29 (prepared; npm publication, tag and GitHub Release pending)
+## 0.1.7 - 2026-11-29 (published on npm; tag and GitHub Release created)
 
-Owner requests [#42](https://github.com/nahisaho/musubix7/issues/42) and
-[#43](https://github.com/nahisaho/musubix7/issues/43). This entry records a prepared state: the
-source is integrated into `main`, but npm publication, the `v0.1.7` tag and the GitHub Release have
-not been done and need separate owner approval. Update this heading and text after they happen.
+Owner requests [#42](https://github.com/nahisaho/musubix7/issues/42),
+[#43](https://github.com/nahisaho/musubix7/issues/43) and
+[#44](https://github.com/nahisaho/musubix7/issues/44). The
+[`v0.1.7` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.7) (commit `684cc2d`) and the
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.7) exist. The owner
+published 0.1.7 to npm manually; the registry time is **08:01:08.953Z UTC** (**17:01:08 JST**)
+and `latest` is 0.1.7 as checked on 2026-11-29 08:03 UTC. The registry archive
+(`musubix7-0.1.7.tgz`, 66,577 bytes, 28 entries, SHA256
+`634cfa542e7ad6da626c82161ba75c7dfaa81d0825de2b9c6f54da6681930f10`) matches the archive
+attached to the Release and the shipped files at the tag (all 28 entries compared).
 
 - Added the optional `sdd-tdd` helper `scripts/ears.mjs check [--strict] <spec.md>...`: it
   reads only the given files and checks the sentence form of `REQ ID | EARS requirement | ...`
@@ -29,7 +35,7 @@ not been done and need separate owner approval. Update this heading and text aft
   `references/helpers.md`, `references/interview.md`, `references/workflow.md`, `README.md`,
   `README-ja.md` and `package.json`. All other entries (CLI, other Skills, `contract.mjs`,
   `tdd.mjs`, GiNZA helper, licenses) are byte-identical to 0.1.6.
-- Prepared archive `musubix7-0.1.7.tgz`: 66,577 bytes, 28 entries (27 in 0.1.6), SHA256
+- Archive `musubix7-0.1.7.tgz`: 66,577 bytes, 28 entries (27 in 0.1.6), SHA256
   `634cfa542e7ad6da626c82161ba75c7dfaa81d0825de2b9c6f54da6681930f10`. Git-only changes (`docs/`, `examples/`, tests, changelogs) are not in the archive.
 - Not done: real-host (Copilot/Claude) runs of the EARS check, Node 22 run, OS matrix, GiNZA rerun.
 

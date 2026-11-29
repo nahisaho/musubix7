@@ -6,12 +6,18 @@
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
-## 0.1.7 - 2026-11-29（準備済み。npm公開・tag・GitHub Releaseは未実施）
+## 0.1.7 - 2026-11-29（npm公開済み・tag・GitHub Release作成済み）
 
 所有者依頼 [#42](https://github.com/nahisaho/musubix7/issues/42)、
-[#43](https://github.com/nahisaho/musubix7/issues/43)。この項は準備済みの状態の記録です。
-sourceは`main`へ統合済みですが、npm公開・`v0.1.7` tag・GitHub Releaseは未実施で、所有者の別承認が必要です。
-実施後にこの見出しと本文を更新します。
+[#43](https://github.com/nahisaho/musubix7/issues/43)、
+[#44](https://github.com/nahisaho/musubix7/issues/44)。
+[`v0.1.7` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.7)（commit `684cc2d`）と
+[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.7)を作成しました。
+所有者が0.1.7をnpmへ手動公開しました。registry時刻は08:01:08.953Z UTC（日本時間17:01:08）で、
+`latest`は2026-11-29 08:03（UTC）の確認時点で0.1.7です。registry archive
+（`musubix7-0.1.7.tgz`、66,577 bytes、28 entries、SHA256
+`634cfa542e7ad6da626c82161ba75c7dfaa81d0825de2b9c6f54da6681930f10`）は、Release添付のarchiveおよび
+tagの同梱ファイルと一致します（28 entriesすべてを比較）。
 
 - `sdd-tdd`に任意の補助`scripts/ears.mjs check [--strict] <spec.md>...`を追加しました。指定された
   ファイルだけを読み、`REQ ID | EARS要件 | ...`の行の文の形を5つのEARS型と複合形に照らして検査します
@@ -28,7 +34,7 @@ sourceは`main`へ統合済みですが、npm公開・`v0.1.7` tag・GitHub Rele
   `references/helpers.md`・`references/interview.md`・`references/workflow.md`・`README.md`・
   `README-ja.md`・`package.json`です。他のentry（CLI、他のSkill、`contract.mjs`、`tdd.mjs`、GiNZA helper、
   ライセンス）は0.1.6とバイト一致です。
-- 準備済みarchive`musubix7-0.1.7.tgz`: 66,577 bytes、28 entries（0.1.6は27）、SHA256
+- archive`musubix7-0.1.7.tgz`: 66,577 bytes、28 entries（0.1.6は27）、SHA256
   `634cfa542e7ad6da626c82161ba75c7dfaa81d0825de2b9c6f54da6681930f10`。Git限定の変更（`docs/`、`examples/`、test、変更履歴）はarchiveに含まれません。
 - 未実施: EARS形検査の実host（Copilot/Claude）での実行、Node 22での実行、OS matrix、GiNZAの再実行。
 
