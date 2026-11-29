@@ -7,16 +7,16 @@ Node.jsとファイル操作の基礎を知る読者を想定します。
 
 ## この記事の作り方
 
-この記事自体も、musubix7のOrca Botへ依頼して作りました。想定した手順の紹介ではなく、
-実際に観測した結果と、保存したログ・receiptに基づいて書いています。流れは次のとおりです。
+この記事自体も、musubix7のOrca Botへ依頼して作りました。実演で観測した結果と、保存したログ・receiptに基づいて書いています。
+ただし、各節の依頼例や操作例は読者向けの例で、実演の引用ではありません。流れは次のとおりです。
 
 1. 所有者が自然言語で、公開musubix7を使ったBot経由と直接CLIの開発実践、および手順書作成をBotへ依頼しました。
 2. Botはこの依頼を **item** として追跡しました。実演環境の番号がitem72です（意味は [今回の依頼記録が管理したもの](#今回の依頼記録が管理したもの) を参照）。
-3. Botはprojectのworkspaceで、Orca Copilot workerを起動しました。
+3. Botはprojectのworkspaceで、Orca Copilot worker（指定された開発場所で実作業を行うAI作業者。[第1節](#1-botのメリットとデメリットから選ぶ) で説明）を起動しました。
 4. workerは新しいdirectoryに公開musubix7@0.1.5を導入し、導入済みのSkillsとSDD/TDDの流れを実際に適用しました。
 5. workerはタスクボードを実際に構築し、Bot経路と、workerが比較用に起動した独立の直接CLI経路で確認しました。ブラウザ受入も実施しました。
-6. Botはworkerが返した証跡をもとに、この記事の内容を指示しました。
-7. その後の所有者のレビュー依頼（構成、メリット・デメリットの先出し、記事内で完結する説明、開発スタイルの案内、technical-writingによる添削）は、追加のBot itemとworkerで処理しました。workerはprojectのtechnical-writing Skillと既存のGiNZAを使っています。
+6. Botはworkerが返した証跡をもとに、この記事の内容を指示しました。この来歴の限界は第9節に従います。
+7. その後の所有者のレビュー依頼（構成、メリット・デメリットの先出し、記事内で完結する説明、開発スタイルの案内、technical-writingによる添削）は、追加のBot依頼とworkerで処理しました。workerはprojectのtechnical-writing Skillと既存のGiNZAを使っています。
 
 これは「依頼 → item → workspace/branch → worker → 証跡 → レビュー対応」という、Bot経由開発の一巡の例でもあります。
 ただし、品質の保証でも生産性の測定でもありません。すべての記事をこの方法で書く必要もありません。
