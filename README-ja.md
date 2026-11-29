@@ -9,6 +9,8 @@ GitHub Copilot CLI と Claude Code で利用できます。どちらか一方の
 
 [実践記事：musubix7によるAI Codingガイド（Gitソース）](https://github.com/nahisaho/musubix7/blob/main/docs/ai-coding-guide-ja.md) — ショッピングサイトの複合料金・在庫・注文を実際に作り、要件定義からRed→Green、HTTP・ブラウザ確認、完了記録までを再現します。
 
+[Orca Bot経由のアプリ開発手順（日本語）](docs/orca-bot-app-development-guide-ja.md) — ローカルタスクボードの実開発と直接Copilot CLIでの独立実行を基に、依頼・SDD/TDD・受入・継続変更と両方式の違いを説明します。
+
 **0.1.5は未公開候補（Unreleased）です。2026-11-29の確認時点でnpm `latest`は0.1.4です。**
 候補には`technical-writing`のwrite/review共通の日本語Markdown太字spacing規約と、
 英日リリース説明の更新を含みます。CLI、3つのSkill、optionalのOrca handoff、

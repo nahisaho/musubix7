@@ -1,0 +1,307 @@
+# Orca Bot経由でmusubix7を使うアプリ開発手順
+
+Orca Botへ自然言語で依頼し、仕様・テスト・実装・結果を確認しながら、小さなアプリを作る手順です。
+Node.jsとファイル操作の基礎を知る読者を想定します。
+題材はローカルタスクボード。実際にBot経路と直接Copilot CLI経路で別々に開発しました。
+完成例を試したい場合は [実行可能なcompanion](../examples/orca-task-board/) から始められます。
+
+## 1. 誰が何をするか
+
+| 役割 | 責任 |
+|---|---|
+| あなた（owner） | 目的・対象外を伝え、重要な質問に答え、仕様・差分・利用結果を確認する |
+| Orca Bot | 依頼と作業itemを保持し、対象projectへ作業を振り分け、質問・報告を取りまとめる |
+| worker | 指定workspaceで要件・設計・計画を作り、hostの編集・テスト・ブラウザ操作を実行する |
+| musubix7 Skills | SDD/TDDの順序、根拠・未確認・完了の扱いをhostへ指示する |
+| Copilot CLI | AIとの対話、ファイル編集、計画、コマンド実行、session保存を担う |
+
+musubix7は独自モデルやアプリruntimeではありません。Botがすべてのコードを書く、Skillを入れるだけで
+必ず自動実行される、という仕組みでもありません。 **配置・ロード・適用・成功は別** です。
+
+```text
+ownerの依頼 → Botのitem → 対象project/workspaceのworker
+  → installed Skillの明示読取・適用
+  → 要件 → 設計 → hostの作業計画
+  → 増分ごとの実assertion Red → 同じtest Green → 必要なRefactor/関連回帰
+  → アプリ全体の受入 → 証跡付き報告 → ownerの確認
+```
+
+詳細なSDD/TDDは [既存AI Codingガイド](ai-coding-guide-ja.md)、
+[Skillのワークフロー](../.github/skills/sdd-tdd/references/workflow.md)を参照してください。
+ここではBotに依頼してから生成物を見つけ、次の変更へ進む部分を具体化します。
+
+## 2. 前提と新規projectの準備
+
+Orcaがこの機械で動き、対象フォルダに書込権限があることが前提です。
+[Copilot CLIの導入・認証](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started)と利用権限も
+別途必要です。認証情報は自分の環境に置き、Botへの依頼やGitへ貼り付けません。
+Node.jsは22以上、npm、通常ブラウザを用意します。package取得とAI利用にはネットワークが必要ですが、
+教材アプリは外部サービス・アカウント・実個人情報・デプロイを使いません。
+
+以下はPOSIXシェル用の **読者向け手順例** です。既存フォルダは削除せず、未使用名を選びます。
+
+```sh
+export APP_PROJECT="$HOME/musubix-task-board"
+test ! -e "$APP_PROJECT" &&
+test ! -L "$APP_PROJECT" &&
+mkdir "$APP_PROJECT" &&
+cd "$APP_PROJECT" &&
+npm init -y &&
+npm install musubix7@latest &&
+./node_modules/.bin/musubix init
+npm list musubix7
+copilot --version
+copilot skill list
+```
+
+package名はmusubix7、bin名はmusubixです。ローカルbinを使うことで、導入失敗時に無関係な同名packageを
+取得しません。initはSkillを配置するだけで、認証・開発・テストは実行しません。
+配置先・再実行時の保全は [インストール説明](../README-ja.md#インストール) を参照してください。
+
+実演では両方のfresh directoryで `npm install musubix7@0.1.5` とinstalled binのinitを実行し、
+導入版 **0.1.5** を確認しました。2026-11-29のregistry latestも0.1.5でした。
+既存READMEの公開状態説明は準備時点の記録を含むため、導入時の実版も必ず控えてください。
+実測環境はLinux、Node.js v24.22.1、npm 11.19.1、Copilot CLI 1.0.117です。
+他OS・版の成功を実証したものではありません。
+
+## 3. Orcaへ接続し、Botに依頼する
+
+### projectを登録・選択する
+
+UIではOrcaで対象フォルダまたはGit projectを開き、開発場所と実行hostを確認します。
+既存projectを使うなら、他workspaceと取り違えないよう名前・パス・branchを確認してください。
+新しい普通のフォルダを登録するCLI例は次のとおりです。 **登録例であり、今回の実行ログではありません** 。
+
+```sh
+"$ORCA_CLI_COMMAND" repo add --path "$APP_PROJECT" --kind folder --json
+```
+
+OrcaがexportしたORCA_CLI_COMMANDがあるターミナル向けです。値がないLinux環境では
+Orca IDEのCLIを確認し、orca-ideを使います。裸のorcaがOSのスクリーンリーダーを指す場合があるので、
+名前だけで起動しません。CLI利用時は、選んだ実行ファイルのhelpとSkill guideを先に確認します。
+
+既存durable projectをこのhostのフォルダへ結び付ける場合は、
+project listで実在IDを確認し、次の形を使います。存在しないproject IDを作り話で補いません。
+
+```sh
+"$ORCA_CLI_COMMAND" project list --json
+"$ORCA_CLI_COMMAND" project setup-existing-folder --project "<existing-project-id>" --host local --path "$APP_PROJECT" --kind folder --json
+```
+
+今回のworkspaceは既にlocalへ登録されたgithub:nahisaho/musubix7で、mainと同じcommitから作成済みでした。
+workerはworktree currentとworker-showで実登録・branch・dispatchを確認し、再登録しませんでした。
+
+### 既存Botを選ぶ、または作成を提案する
+
+OrcaのBotチャットで、このprojectの開発を担当するBotを選びます。
+対象project/workspace、使うhost、作業範囲、質問・報告先を確認してください。
+Botがない場合は、既存Botのチャットへ次の **依頼例** を入力できます。
+
+```text
+このローカルprojectのアプリ開発を担当するBotを作成する提案をしてください。
+目的はmusubix7のSkillを使った仕様・TDD・結果確認です。
+対象は今開いたprojectだけ。公開・外部サービス接続・認証変更はしません。
+対象workspaceと作業範囲を作成前に示してください。
+```
+
+現在のCLIでBot作成は即時作成ではなくowner向けの提案カードです。
+Bot側はbot create --offer --name/--purpose/--worktreeの形を使い、
+ownerがカードのCreate botを選んだときに作成します。Editで確認・修正し、不要ならNot nowを選びます。
+この実演では **既存musubix7 Botを使用し、新しいBotを作成していません** 。
+UIによる新規Bot作成・設定のクリック操作も今回の実測範囲外です。
+
+GitHub/Slack等の通知を利用する場合だけconnectorを接続します。
+Bot側のbot connectorsはサービスごとの実tool・権限主体・接続状態を示し、
+--offer github等はownerへConnectカードを出します。今回のローカル教材には追加connectorは不要です。
+認証をagentが迂回したり、秘密をログへexportしたりしません。
+上の登録・Bot作成・connectorの説明は現在のhelp/guideで確認した操作で、実際の作成・接続成功とは区別します。
+
+### 自然言語でアプリを依頼する
+
+次はコピーして調整できる **依頼例** です。今回のowner会話の引用ではありません。
+
+```text
+このprojectでsdd-tddを明示ロードし、配置済みSKILL.mdを読んで適用してください。
+ローカルタスクボードを新規開発します。ブラウザで作成、状態進行、絞込、保存を使いたいです。
+タイトルはtrim後1～80 Unicode code points。空白のみ、非文字列、81文字は理由付き拒否。
+状態はtodo→doing→doneのみ。同状態はno-op。逆行・未知状態・未知IDは明示拒否。
+フィルタはall/todo/doing/done。未知フィルタは拒否。
+成功変更をローカルJSONへ保存し、再起動後もID・タイトル・状態を復元。
+無効操作は保存不変。壊れたJSON・保存失敗を空データへ黙って置換しないでください。
+単一利用者・単一Nodeプロセス、127.0.0.1 HTTP、Node標準機能とHTML/CSS/JSだけに限定。
+アカウント、実個人情報、外部サービス、デプロイは対象外。
+仕様・設計・host計画を先に作り、増分ごとの実assertion Red→同じtest Green、
+必要なRefactor/回帰、実ブラウザ受入、未実施を区別した結果報告まで進めてください。
+```
+
+質問が来たら、結果を左右する不明点へ答えます。通常の細部をAIが決めた場合はAI判断と記録させ、
+自分の回答・承認と混同させません。itemは依頼の追跡単位、workerは実作業者です。
+itemの作成やworker起動だけでは完成ではないので、生成先と現在の未完了を確認します。
+別projectへ振り分けられたら、その部分を止めて正しい対象を伝えます。
+
+## 4. 実アプリの仕様・設計・TDDを確認する
+
+今回の題材と細部はworkerの **AI判断** です。ownerが元からこの業務ルールを指定した、とは主張しません。
+仕様は [.sdd/specs/task-board.md](../examples/orca-task-board/.sdd/specs/task-board.md) を正本とし、
+REQ-BOARD-001～005へ作成/検証・遷移・絞込・保存・UIを対応付けました。
+
+設計は業務store→HTTP→UIです。DB/frameworkではなく同期JSONを選び、少量の単一プロセスに限定しました。
+保存候補を一時ファイルへ書いてrename成功後にmemoryへ反映するので、保存失敗を成功表示しません。
+複数writerや電源断時の完全durabilityは保証しません。タイトルはUTF-16のlengthではなくcode pointsで数えます。
+
+生成物を見る順序は、仕様の受入例・反例→設計判断と制限→host計画の依存・完了条件→testと実結果→差分です。
+見た目が完成していても、保存・無効入力・再起動の受入が抜けていないかを確認します。
+今回はhostのsql todos/todo_depsに増分と依存を記録しました。独自schedulerは追加していません。
+
+| 増分 | 実コマンド（Bot app root） | 観測したRed → 同test Green |
+|---|---|---|
+| I1 作成・入力検証 | `node --test board.test.mjs` | 0/2成功 → 2/2成功。task未返却と未拒否のassertion失敗 |
+| I2 遷移・filter | 同上 | 2/4成功 → 4/4成功。null遷移と余分なtaskの失敗 |
+| I3 保存・HTTP・UI | 同上 | 4/7成功 → 7/7成功。復元なし、不正JSON未拒否、501≠201 |
+
+Red/Greenのexitは1→0、skipなし、各ペアのtest SHA256は一致しました。
+import/setup失敗やskipはRedではありません。期待を弱めてGreenにしていないかも確認してください。
+共用title検証を使い回帰を確認し、追加のRefactorは不要と判断しました。
+具体的なhash、direct側の失敗試行も [公開用証跡要約](../examples/orca-task-board/execution.md) に残しています。
+
+## 5. 起動・受入・完了後の変更
+
+このGit checkoutの完成companionを試す場合は次のコマンドを使います。依存installは不要です。
+これは **完成例の回帰・利用確認** であり、新規開発のRedではありません。
+
+```sh
+cd examples/orca-task-board
+npm test
+npm start
+```
+
+表示されたURLを通常ブラウザで開き、空白のみ・81文字の拒否、前後空白のtrim、
+作成→進行中→完了、各filter、停止して同じ保存先で再起動を確認します。停止はCtrl+Cです。
+保存場所とAPIは [companion README](../examples/orca-task-board/README.md) とsourceから確認できます。
+今回はOrca CLIの実fill/click/selectで操作し、実Nodeプロセスを停止・再起動して、
+同じID/title/statusをAPIのbyte比較と画面のassertionで確認しました。
+Bot全体の自動試験は7/7、基本ブラウザ受入も成功。補助server/pageは最後に終了しました。
+
+![件数表示の追加後に実ブラウザで確認したタスクボード](assets/orca-bot-task-board.png)
+
+Doneは [.sdd/done.md](../examples/orca-task-board/.sdd/done.md) にまとめました。
+人間による受入承認とは別です。Botの報告には仕様、変更ファイル、実コマンド・結果、残リスク、
+次に開く場所を含めてもらいます。
+
+### 完成baselineから変更を依頼する
+
+次は **読者向け変更依頼例** です。
+
+```text
+前回の仕様・test・Doneを確認してsdd-tddで変更BOARD-CHANGE-001を進めてください。
+filterに連動する表示中の件数をUIへ追加し、0件も明示してください。
+既存REQ IDと基本動作を保持し、新REQ-BOARD-006を先に仕様・計画へ追加。
+実assertion Red→同test Green→関連回帰→画面確認を実施し、前回結果の再利用と今回実行を分けて報告してください。
+```
+
+今回もこの変更を実施しました。ただし、人間からの追加依頼ではありません。
+workerが実Orca orchestration askで提案し、coordinatorが「追加してください。」とAI判断で採用しました。
+質問・返信IDと判断境界は公開証跡要約に記録しています。
+既存baseline完成後、新REQと計画を追加し、実ブラウザtestの0件表示でnull≠期待値のRedを観測。
+同じtestのtodo0/done1/all1表示がGreenとなり、既存7testの回帰も成功しました。
+API/schemaは不変、表示件数だけの変更です。direct側へは追加していないので、変更対応の優劣は比較しません。
+
+## 6. Botを使わず、直接Copilot CLIで進める
+
+別の未使用フォルダで第2節のinstall/initを行い、そのrootでcopilotを起動します。
+Orca Botへ送らず、CLI対話で/sdd-tddまたはSkill名を明示し、第3節のアプリ依頼例を入力します。
+仕様・設計・計画・Red/Green・受入・Doneを確認する工程は同じです。
+
+```sh
+cd "$APP_PROJECT"
+copilot
+```
+
+対話での/sdd-tddはシェルのコマンドではありません。
+再開時は同じrootでcopilot --resumeを使い、CLIが示すsessionを選んで現在の仕様・差分・結果を再照合します。
+Botのitem管理はないため、session ID、未完了、正本、報告を自分で管理してください。
+
+今回の直接経路は、本当に別のfresh directoryへ0.1.5をinstall/initした後、
+実CLIのdocumented -p entry pointで独立開発しました。次は **実コマンドの形を一般化したもの** です。
+promptは共通のREQ-001～005と「別の完成実装を読まない、Bot/item/dispatch/subagentを使わない」を指定しました。
+
+```sh
+copilot -p "$(cat direct-prompt.txt)" \
+  --allow-tool write \
+  --allow-tool 'shell(node:*)' \
+  --allow-tool 'shell(npm:*)' \
+  --allow-tool 'shell(mkdir:*)' \
+  --deny-tool task \
+  --deny-tool 'shell(orca:*)' \
+  --deny-tool 'shell(git:*)' \
+  --deny-tool 'shell(gh:*)' \
+  --share direct-session.md \
+  --log-dir direct-host-logs \
+  --output-format json > direct-host.jsonl 2> direct-host.stderr
+```
+
+これは実験用の許可範囲であり、汎用推奨のallow-allではありません。writeとnodeの許可は編集・実行能力を持ち、
+指示・denyだけで完全な隔離を保証しません。通常は対話で必要な操作を確認して許可します。
+新規認証・共有設定変更はせず、既存認証で実行しました。拒否された場合は原因を確認し、迂回しません。
+
+直接CLIはinstalled sdd-tddを明示ロード・読取・適用し、3増分と14/14の全自動受入を実行しました。
+第3増分の最初の「green」名ログは7成功/1失敗で、Greenとは認定していません。
+テスト手段を修正し新反例を追加した後、改訂testのRed→同test Greenを確認しました。
+CLI自身のUI試験はDOM代替だったため、終了後にworkerがOrca browserで独立に基本受入・実restartを追加しました。
+
+この実行は **Bot workerが比較用に起動した直接CLI** です。
+Bot-managed成果の言い換えでも、独立した人間ユーザーの調査でもありません。
+Bot worker/直接CLIのhost提供modelはともにgpt-6.1-solですが、session・実装・test構成は別です。
+Bot側はOrcaのCopilot構造化worker、直接側は非対話のcopilot -pプロセスで、指示の受渡しと許可の入口も異なります。
+同等の工数・費用計測は行わず、速度・コスト・品質の普遍的優位は主張しません。
+
+## 7. メリット・デメリットと選び方
+
+| 観点 | Orca Bot経由 | 直接CLI |
+|---|---|---|
+| 作業の所有・追跡 | item/task/dispatchに依頼と担当が残る。今回はitem72からworkerへ実委譲 | 直接sessionとローカルspec/Doneが中心。item/dispatchは作らなかった |
+| 質問・報告 | 非同期ask/replyでcoordinator判断を受け、結果をBotへ返せる | 同じCLIで直接指示。ユーザーが質問・報告・未完了を整理する |
+| 再開・引継ぎ | Botのitem、chat、workspace、dispatchが手掛かりになる | resumeとspec/Doneで再開。sessionとファイルの対応を自分で残す |
+| 準備・運用負担 | project接続、context routing、Bot設定、必要時connector、調整の負担 | 小さい一人作業では入口が単純。長期・複数作業の管理は手動寄り |
+| 正しさ | installed Skillとhost test/受入が必要。追跡だけで保証しない | 同じSDD/TDD harnessとhost tools。直接対話だけで保証しない |
+
+継続する依頼、非同期作業、担当・再開先を残したい場合はBotが候補です。
+短い一人作業でその場で対話・確認できる場合は直接CLIが候補です。
+これは観測した入口・管理方法の違いからの選択指針で、測定済み生産性ランキングではありません。
+どちらでも仕様とtestへ同じ誤解が入る可能性があり、人の意味確認は残ります。
+
+## 8. 再開・ファイルの発見・困ったとき
+
+Botチャットで「前回itemとworkspace、正本、Done、未完了、最新結果を示して再開してください」と伝えます。
+結果だけでなく、どのhostのどのworkspaceかを確認してください。
+必要ならBot側のbot chats --bot musubix7で実chat IDを確認し、別chatと混同しません。
+worker-show --dispatchで実dispatchの状態、worker-readで対象workerの出力を確認できます。
+これらはhelpで確認した診断用commandで、読者がworkerを重複起動する手順ではありません。
+今回worker-showは実行済みですが、Orca再起動後のBot復元そのものは未実演です。
+
+| 症状 | 対応 |
+|---|---|
+| Skillが見えない | app rootとskill list、配置先を確認。initは既存編集を強制上書きしない |
+| 質問待ち | 必要な回答を同じBot/chatへ返す。待機を失敗・完了扱いしない |
+| CLIが拒否・認証不可 | exact errorと未実施を記録しownerへ戻す。authの迂回や別hostへの無断変更をしない |
+| test失敗・setup error | 対象REQと実原因を確認。setup/skipをRed、失敗をDoneと呼ばない |
+| 保存エラー・壊れたJSON | server logと保存先を調べ、原データを保全。空配列への自動置換・削除をしない |
+| itemと結果が食い違う | task/dispatch、最新入力、spec、差分、結果の鮮度を照合し、不明な必須結果を再実行 |
+
+## 9. 証跡と再現の限界
+
+実Bot経路はowner依頼→既存musubix7 Bot→item72→Orca Copilot worker→installed Skills→native開発です。
+item/task/dispatch/session、コマンド・hash、実質問経路、試行失敗は
+[公開用証跡要約](../examples/orca-task-board/execution.md)へ分離しました。
+raw logs、両fresh app、CLI transcript、screenshots、receiptは外部へ保全し所有者へ渡します。
+私有会話・認証設定・秘密は公開しません。一般読者はこのガイドの依頼例とcompanionで再現でき、
+所有者のローカルパスへのアクセスを前提にしません。
+
+technical-writingを明示ロードしwrite/reviewを適用しました。
+既存local venvでGiNZA5.3.1/ja-ginza5.3.0、spaCy3.8.18、markdown-it-py4.0.0を実確認しました。
+新規installなしで最終本文を解析しました。code/fence、table、inline code/linkを含む段落等はhelperの保護対象です。
+GiNZA解析とhostの意味レビューは別で、解析が全文品質・技術的正しさを保証するものではありません。
+日本語太字は区切りの外側にASCII空白を置き、原文引用・code・識別子を保全しました。
+
+新規Bot作成・connector接続、OS間互換、独立ユーザー研究、Orca再起動復元、商用運用は未実演です。
+musubix7 runtime、tag、package versionは変更せず、main統合・push・Release・公開は行いません。

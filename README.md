@@ -9,6 +9,8 @@ English | [日本語](README-ja.md)
 
 [Hands-on AI coding guide (Japanese, Git source)](https://github.com/nahisaho/musubix7/blob/main/docs/ai-coding-guide-ja.md) — Build a shopping site with compound pricing, inventory and orders, from requirements through Red/Green, HTTP/browser checks, and completion records.
 
+[Orca Bot application development guide (Japanese)](docs/orca-bot-app-development-guide-ja.md) — Develop a local task board, compare a separate direct Copilot CLI run, and review specifications, TDD, browser acceptance, and a follow-up change.
+
 **0.1.5 is an Unreleased candidate; npm `latest` is still 0.1.4 as checked on 2026-11-29.**
 The candidate adds shared Japanese Markdown bold-spacing guidance for
 `technical-writing` write/review and updates bilingual release documentation.
